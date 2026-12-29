@@ -2,6 +2,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef, StrictMode, useState, type ReactElement } from "react";
+import { flushSync } from "react-dom";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -254,6 +255,24 @@ describe("Dialog", () => {
       expect(spy).toHaveBeenCalledTimes(n);
       unmount();
     }
+  });
+  it("바깥을 눌러 닫을 때 조상의 onClick은 닫히기 전의 상태를 본다", () => {
+    const seen: boolean[] = [];
+    function App() {
+      const [open, setOpen] = useState(true);
+      return (
+        <div onClick={() => seen.push(open)}>
+          {/* 브라우저에서는 리스너 사이에 다시 그릴 수 있다. jsdom에서는 flushSync로 흉내 낸다 */}
+          <Dialog open={open} onOpenChange={(v) => flushSync(() => setOpen(v))} title="t" actions={[]} />
+        </div>
+      );
+    }
+    show(<App />, "android");
+    const box = role("dialog");
+    fireEvent.pointerDown(box);
+    fireEvent.click(box);
+    expect(box.dataset.state).toBe("closing");
+    expect(seen).toEqual([true]);
   });
   it("closes: false면 눌러도 열려 있다", async () => {
     const onSelect = vi.fn();

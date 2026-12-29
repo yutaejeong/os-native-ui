@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
+import { settled } from "../behaviors/dom.js";
 import { useIsoLayoutEffect } from "../behaviors/index.js";
+import { PATHS } from "../icons.js";
 import { parts } from "../parts.js";
 
 export type Size = "small" | "medium" | "large";
@@ -61,19 +63,6 @@ export function useFormReset(ref: RefObject<HTMLElement | null>, onReset: () => 
   }, [ref]);
 }
 
-/** React의 onChange가 불리도록 입력의 값을 바꾼다 */
-export function setInputValue(input: HTMLInputElement, value: string) {
-  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-}
-
-/** 붙어 있는 애니메이션과 transition이 끝나면 풀린다. 끝없이 도는 것(진행 표시)은 기다리지 않는다 */
-export async function settled(el: Element | null) {
-  const running = el?.getAnimations?.({ subtree: true }) ?? [];
-  const finite = running.filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
-  await Promise.all(finite.map((a) => a.finished.catch(() => {})));
-}
-
 /** 닫힌 뒤에도 나가는 애니메이션이 끝날 때까지 그려 둔다 */
 export function usePresence(open: boolean, ref: RefObject<Element | null>) {
   const [mounted, setMounted] = useState(open);
@@ -87,16 +76,6 @@ export function usePresence(open: boolean, ref: RefObject<Element | null>) {
     };
   }, [open, mounted, ref]);
   return { mounted: mounted || open, state: open ? "open" : "closing" } as const;
-}
-
-/** 요소를 top layer에 올린다. popover가 없는 브라우저에서는 그 자리에 뜬다 */
-export function showPopover(el: HTMLElement) {
-  if (!el.showPopover) return;
-  el.setAttribute("popover", "manual");
-  if (!el.matches(":popover-open")) el.showPopover();
-}
-export function hidePopover(el: HTMLElement) {
-  if (el.hidePopover && el.matches(":popover-open")) el.hidePopover();
 }
 
 const press = parts("press");
@@ -119,15 +98,6 @@ export function Lens({ as: Tag, part, children }: { as: "li" | "span"; part: (na
   );
 }
 
-/** 직접 그린 아이콘. 24 격자이고 굵기는 CSS가 정한다 */
-const PATHS = {
-  check: "M5 12.5l4.5 4.5L19 7.5",
-  minus: "M6 12h12",
-  close: "M6 6l12 12M18 6L6 18",
-  search: "M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM16 16l4.5 4.5",
-  chevron: "M9 5l7 7l-7 7",
-  menu: "M4 7h16M4 12h16M4 17h16",
-} as const;
 const icon = parts("icon");
 
 /** name은 내장 아이콘, children은 소비자의 아이콘. 뜻은 옆의 라벨이 전하므로 숨긴다. as는 컴포넌트의 부분 */

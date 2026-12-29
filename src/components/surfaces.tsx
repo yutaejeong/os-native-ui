@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { scrollerOf } from "../behaviors/dom.js";
 import { usePress } from "../behaviors/index.js";
 import { parts } from "../parts.js";
 import { Icon, Press, useMergedRef, type Named, type Size, type Tone } from "./util.js";
@@ -170,14 +171,6 @@ export interface AppBarProps extends Omit<ComponentPropsWithoutRef<"header">, "t
 }
 
 const bar = parts("app-bar");
-
-/** 자신을 담은 스크롤 영역. 없으면 null(뷰포트) */
-function scrollerOf(el: HTMLElement) {
-  for (let n = el.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
-    if (/auto|scroll|overlay/.test(getComputedStyle(n).overflowY)) return n;
-  }
-  return null;
-}
 
 /** 스크롤되는 내용의 맨 앞에 둔다. 루트는 display: contents라 막대가 스크롤 영역 전체에서 위에 붙어 있다 */
 export const AppBar = forwardRef<HTMLElement, AppBarProps>(function AppBar(
