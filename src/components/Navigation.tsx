@@ -43,6 +43,13 @@ export interface NavigationProps<V extends string = string>
   toggleLabel?: string;
   /** 내용으로 건너뛰는 링크의 글자 */
   skipLabel?: string;
+  /**
+   * 옆에 서는 막대(Android의 레일, Windows의 창)의 머리. 새로 만들기 단추나 검색을 둔다. 함수면 라벨이 보이는지 받는다.
+   * 막대가 위나 아래에 있을 때는 보이지 않으므로 같은 일을 하는 길을 화면에도 둔다
+   */
+  header?: ReactNode | ((expanded: boolean) => ReactNode);
+  /** 넓어도 접힌 채 시작한다. 여닫는 단추로 펼친다. 기본값 false */
+  defaultCollapsed?: boolean;
   /** 막대가 옮겨 주는 내용 */
   children?: ReactNode;
 }
@@ -50,7 +57,7 @@ export interface NavigationProps<V extends string = string>
 const nav = parts("navigation");
 
 export const Navigation = forwardRef<HTMLDivElement, NavigationProps>(function Navigation(
-  { label, items, value, defaultValue, onValueChange, toggleLabel, skipLabel, className, children, ...rest },
+  { label, items, value, defaultValue, onValueChange, toggleLabel, skipLabel, header, defaultCollapsed = false, className, children, ...rest },
   outer,
 ) {
   const id = useId();
@@ -63,16 +70,17 @@ export const Navigation = forwardRef<HTMLDivElement, NavigationProps>(function N
   const index = items.findIndex((i) => i.value === current);
 
   /** 단추로 바꾼 상태. 없으면 너비를 따른다 */
-  const [state, setState] = useState<"expanded" | "collapsed">();
+  const [state, setState] = useState<"expanded" | "collapsed" | undefined>(defaultCollapsed ? "collapsed" : undefined);
   const [expanded, setExpanded] = useState(false);
+  const watch = !!toggleLabel || typeof header === "function";
   useEffect(() => {
-    if (!toggleLabel) return;
+    if (!watch) return;
     // 지금 펼쳐져 있는지는 CSS(너비와 디자인)가 정하므로 결과를 읽는다
     const read = () => {
       const el = list.current?.querySelector(".nui-navigation__label");
-      // 접힌 창은 항목의 이름을 지키려고 라벨을 없애지 않고 잘라 가린다
+      // 접힌 창은 항목의 이름을 지키려고 라벨을 없애지 않고 잘라 가리고, 접힌 레일은 아이콘 아래에 둔다
       const css = el && getComputedStyle(el);
-      setExpanded(!!css && (el.checkVisibility?.() ?? css.display !== "none") && (css.clipPath || "none") === "none");
+      setExpanded(!!css && (el.checkVisibility?.() ?? css.display !== "none") && (css.clipPath || "none") === "none" && getComputedStyle(el!.parentElement!).flexDirection !== "column");
     };
     read();
     if (typeof ResizeObserver === "undefined") return;
@@ -80,7 +88,7 @@ export const Navigation = forwardRef<HTMLDivElement, NavigationProps>(function N
     ro.observe(root.current!);
     ro.observe(bar.current!);
     return () => ro.disconnect();
-  }, [state, toggleLabel, root, navigationPane]);
+  }, [state, watch, root, navigationPane]);
 
   /** 내용 위에 겹쳐 연 창. 넓은 화면에서는 닫아도 펼친 그대로라 구분할 필요가 없다 */
   const pane = navigationPane && state === "expanded";
@@ -123,6 +131,7 @@ export const Navigation = forwardRef<HTMLDivElement, NavigationProps>(function N
           <Toggle buttonRef={toggle} label={toggleLabel} expanded={expanded} controls={`${id}-p`} onClick={() => setState(expanded ? "collapsed" : "expanded")} />
         )}
         <div {...nav("pane")} id={`${id}-p`}>
+          {header && <div {...nav("header")}>{typeof header === "function" ? header(expanded) : header}</div>}
           <ul
             {...nav("list")}
             ref={list}

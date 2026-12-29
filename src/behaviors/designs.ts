@@ -25,6 +25,7 @@ export const behaviors: Record<Design, DesignBehavior> = {
     // 문턱과 속도는 공개된 수치가 없다. 모두 추정
     swipe: { mode: "both", modes: ["reveal", "execute", "both"], distance: (width) => width / 2, velocity: null },
     refresh: { threshold: 64, ratio: 0.5 },
+    submenu: { beside: false, offset: 4 }, // 추정
     contextMenu: { offset: 8, longPress: { delay: 500, slop: 10 }, showDisabled: false, showHint: false }, // offset은 추정
   },
   android: {
@@ -41,6 +42,7 @@ export const behaviors: Record<Design, DesignBehavior> = {
     menuOffset: 4, // 추정
     swipe: { mode: "reveal", modes: ["reveal", "execute", "both"], distance: () => 56, velocity: 0.125 },
     refresh: { threshold: 80, ratio: 0.5 },
+    submenu: { beside: true, offset: 4 }, // 추정
     contextMenu: { offset: 0, longPress: { delay: 400, slop: 8 }, showDisabled: true, showHint: true },
   },
   windows: {
@@ -58,6 +60,7 @@ export const behaviors: Record<Design, DesignBehavior> = {
     // SwipeControl은 방향마다 Reveal과 Execute 가운데 하나만 고른다
     swipe: { mode: "reveal", modes: ["reveal", "execute"], distance: (width) => Math.min(100, width), velocity: null },
     refresh: { threshold: 80, ratio: 1 },
+    submenu: { beside: true, offset: 0 }, // 추정
     // 시간은 비공개라 추정
     contextMenu: { offset: 0, longPress: { delay: 500, slop: 10, onRelease: true }, showDisabled: true, showHint: true },
   },

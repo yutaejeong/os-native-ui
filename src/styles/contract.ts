@@ -154,14 +154,15 @@ export const contract = {
     menu: [
       "padding", "min-width", "max-width", "from", "title-padding", "item-height", "item-padding",
       "item-gap", "item-radius", "item-bg-selected", "item-fg-selected", "icon-size", "icon-fg",
-      "separator-margin",
+      "separator-margin", "chevron-size", "chevron-fg", "chevron-gap", "media-size", "actions-padding",
+      "actions-gap", "action-padding", "action-radius", "action-text",
     ],
     navigation: [
       "padding", "padding-end", "height", "list-width", "list-padding", "item-gap", "item-radius", "item-fg",
       "item-fg-selected", "label-text", "label-weight", "icon-size", "icon-width", "icon-height",
       "icon-bg-hover", "icon-bg-selected", "icon-fg-selected", "indicator-width", "indicator-height",
       "indicator-radius", "indicator-bg", "indicator-magnify", "badge-bg", "badge-fg", "badge-top", "toggle-width",
-      "toggle-height", "toggle-icon-size",
+      "toggle-height", "toggle-icon-size", "header-gap",
     ],
     "app-bar": [
       "height", "padding", "gap", "action-gap", "columns", "title-inset", "stroke", "bg", "bg-scrolled",
@@ -171,6 +172,10 @@ export const contract = {
       "margin", "margin-end", "align", "gap", "width", "max-width", "height", "padding", "radius", "bg",
       "fg", "description-fg", "border", "filter", "shadow", "from", "text", "title-weight", "icon-display",
       "icon-size", "action-fg", "action-text",
+    ],
+    toolbar: [
+      "height", "padding", "gap", "bg", "group-height", "group-padding", "group-gap", "group-radius", "group-bg", "group-filter",
+      "group-shadow", "separator-width", "separator-height", "more-rotate", "item-bg-selected", "item-fg-selected",
     ],
     progress: [
       "height", "track-height", "radius", "track-bg", "gap", "circle-small", "circle-medium", "circle-large",
@@ -273,20 +278,25 @@ export const contract = {
     // Layer 컴포넌트. `nui-layer`는 공급자의 자리가 쓴다
     overlay: { parts: [], attrs: { state: STATE }, focusable: ["root"] },
     menu: {
-      parts: ["title", "item", "separator", "check", "icon", "label", "hint"],
+      parts: ["header", "media", "heading", "title", "description", "actions", "action", "item", "separator", "check", "icon", "label", "hint", "chevron"],
       attrs: { state: STATE, tone: ITEM_TONE, pressed: true },
-      focusable: ["item"],
+      focusable: ["actions", "action", "item"],
     },
     "context-menu": { parts: [], attrs: {} },
     navigation: {
-      parts: ["bar", "skip", "toggle", "pane", "list", "indicator", "lens", "copy", "item", "icon", "badge", "label", "content"],
+      parts: ["bar", "skip", "toggle", "pane", "header", "list", "indicator", "lens", "copy", "item", "icon", "badge", "label", "content"],
       attrs: { state: { values: ["expanded", "collapsed"] }, dragging: true, pressed: true },
-      focusable: ["skip", "toggle", "pane", "item"],
+      focusable: ["skip", "toggle", "pane", "header", "item"],
     },
     "app-bar": {
       parts: ["sentinel", "bar", "leading", "title", "trailing", "headline"],
       attrs: { size: { values: ["medium", "large"], default: "medium" }, scrolled: true },
       focusable: ["leading", "trailing"],
+    },
+    toolbar: {
+      parts: ["group", "item", "separator", "more"],
+      attrs: { overflowing: true, hidden: true },
+      focusable: ["group", "item", "more"],
     },
     toast: {
       parts: ["list", "item", "icon", "content", "title", "description", "progress", "action", "close"],

@@ -215,6 +215,45 @@ It opens on right-click, the menu key and long press. Return `null` to keep the 
 
 Items with `href` are links. To open them with your router, call `event.preventDefault()` in `onClick`. Addresses are passed through unchecked, so validate any that come from users.
 
+### Menus with more in them
+
+```tsx
+<Menu
+  trigger={(props) => <Button {...props}>More</Button>}
+  title="Holiday"
+  actions={[{ label: "Copy", icon: <Copy />, onSelect: copy }]}
+  items={[{ label: "Add to", items: [{ label: "Favorites", onSelect: addToFavorites }] }]}
+/>
+```
+
+- `items` on an item opens a submenu, one level deep. The right arrow opens it and the left arrow closes it (the other way round in right-to-left text).
+- `actions` puts frequent actions in a row at the top. Labels show for up to three actions; `actionLabels` overrides that.
+- `title`, `description` and `media` say what the menu is about. A `ContextMenu` can return them from `items` together with the items, to match whatever was pressed.
+
+### Toolbar
+
+```tsx
+<Toolbar
+  label="Playlist"
+  moreLabel="More"
+  items={[
+    { label: "New", icon: <Plus />, showLabel: true, onSelect: create },
+    { label: "Repeat", icon: <Loop />, pressed: loop, onSelect: toggleLoop },
+    "separator",
+    { label: "Sort", items: [{ label: "Name", checked: byName, radio: true, onSelect: sortByName }] },
+    { label: "Done", variant: "primary", overflow: "never", onSelect: finish },
+  ]}
+/>
+```
+
+A toolbar fills the width it gets. Items that do not fit move into the menu behind the `moreLabel` button, starting from the end. `overflow: "never"` keeps an item in the bar and `"always"` keeps it in the menu. On iOS, choose few enough items that nothing overflows at normal widths.
+
+### Navigation header and app bar scrolling
+
+`header` on `Navigation` puts a button or a search field above the items of the Android rail and the Windows pane. Pass a function to know whether the labels are showing. The header is hidden while the bar is at the bottom or top, and always on iOS, so offer the same action on the page. `defaultCollapsed` starts collapsed even on wide screens; give `toggleLabel` too, so people can expand it.
+
+`AppBar` finds its scrolling ancestor by itself. If it picks the wrong one, pass the right one as `scroller`. This only changes when the bar counts as scrolled, not where it sticks: an ancestor with `overflow-x: auto` or `hidden` in between still catches the sticky bar. Use `overflow-x: clip` there.
+
 ### Progress in a toast
 
 ```tsx
@@ -284,6 +323,7 @@ Swiping and pulling work with touch only. Always offer the same action another w
 | `Menu` | Glass menu | Menu | Menu flyout |
 | `ContextMenu` | Glass menu, hides disabled items and shortcuts | Menu | Menu flyout |
 | `Navigation` | Floating tab bar with a draggable lens | Navigation bar, then rail | Navigation pane |
+| `Toolbar` | Glass groups, More menu | Docked toolbar | Command bar |
 | `AppBar` | Centered or large title | Small or large top app bar | Page title |
 | `Toast` (`Toaster`, `useToast`) | Glass notice ¹ | Snackbar | Toast |
 | `Progress` | Linear, spinner | Linear, circular | Progress bar, progress ring |

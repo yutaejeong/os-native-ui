@@ -8,4 +8,5 @@ export const PATHS = {
   up: "M5 15l7-7l7 7",
   down: "M5 9l7 7l7-7",
   menu: "M4 7h16M4 12h16M4 17h16",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
 } as const;

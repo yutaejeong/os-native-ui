@@ -66,13 +66,18 @@ export interface AppBarProps extends Omit<ComponentPropsWithoutRef<"header">, "t
   size?: "medium" | "large";
   /** 제목의 단계. 기본값 1 */
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+  /**
+   * 내용이 막대 밑으로 들어갔는지 잴 스크롤 영역. 막대의 조상이어야 하고 null은 뷰포트다. 없으면 스스로 찾는다.
+   * 재는 기준만 바꾼다. 막대가 붙는 자리는 CSS가 정한다
+   */
+  scroller?: Element | null;
 }
 
 const bar = parts("app-bar");
 
 /** 스크롤되는 내용의 맨 앞에 둔다. 루트는 display: contents라 막대가 스크롤 영역 전체에서 위에 붙어 있다 */
 export const AppBar = forwardRef<HTMLElement, AppBarProps>(function AppBar(
-  { title, leading, trailing, size = "medium", headingLevel = 1, className, ...rest },
+  { title, leading, trailing, size = "medium", headingLevel = 1, scroller, className, ...rest },
   ref,
 ) {
   const sentinel = useRef<HTMLSpanElement>(null);
@@ -87,11 +92,11 @@ export const AppBar = forwardRef<HTMLElement, AppBarProps>(function AppBar(
     const top = large ? barRef.current!.offsetHeight : 0;
     const io = new IntersectionObserver(
       ([e]) => setScrolled(!e!.isIntersecting && e!.boundingClientRect.top < (e!.rootBounds?.top ?? 0) + 1),
-      { root: scrollerOf(el), rootMargin: `${-top}px 0px 0px 0px` },
+      { root: scroller === undefined ? scrollerOf(el) : scroller, rootMargin: `${-top}px 0px 0px 0px` },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [large]);
+  }, [large, scroller]);
   const mark = <span {...bar("sentinel")} ref={sentinel} aria-hidden />;
   return (
     <header {...rest} {...bar("root", { size, scrolled }, className)} ref={ref}>
