@@ -193,12 +193,12 @@ export const Example = () => (
 | Prop | 하는 일 |
 |---|---|
 | `beforeClose` | 사용자가 닫으려 할 때 먼저 부릅니다. `false`나 `false`가 되는 Promise를 돌려주면 열어 둡니다. 닫으려는 까닭(`escape` `scrim` `drag` `back` `button`)을 받습니다. |
-| `history` | 뒤로 가기로 닫습니다. 몇 겹이 열려 있든 방문 기록에는 하나만 더합니다. |
+| `history` | 뒤로 가기로 닫습니다. 몇 겹이 열려 있든 방문 기록에는 하나만 더합니다. 닫으면서 시작한 화면 이동은 취소하지 않습니다. |
 | `dismissOnScrim` | 바깥을 눌러 닫을지 직접 정합니다. |
 | `returnFocus` | 닫힌 뒤 초점을 받을 요소를 정합니다. |
 | `scrollLock` | 앱이 직접 페이지 스크롤을 막는다면 `false`로 끕니다. |
 
-`Sheet`는 `size="full"`, 고정된 `header`와 `footer`, `onSubmit`도 받습니다. `onSubmit`을 주면 시트가 폼이 되어 Enter가 완료 버튼과 같아집니다. `Layer`는 모양이 없는 모달로, 사진 보기나 지도에 씁니다.
+`Sheet`는 `size="full"`, 고정된 `header`와 `footer`, `onSubmit`도 받습니다. `onSubmit`을 주면 시트가 폼이 되어 Enter가 완료 버튼과 같아집니다. `full`은 화면을 다 덮고, Android에서는 공식 문서대로 너비 600px부터 가운데 대화 상자가 됩니다. `Layer`는 모양이 없는 모달로, 사진 보기나 지도에 씁니다.
 
 ### 컨텍스트 메뉴
 
@@ -213,6 +213,8 @@ export const Example = () => (
 
 오른쪽 클릭, 메뉴 키, 길게 누르기로 열립니다. `null`을 돌려주면 브라우저의 메뉴가 나옵니다. 컨텍스트 메뉴는 눈에 띄지 않으므로 같은 동작을 화면의 다른 곳에도 두세요. 버튼 없이 `Menu`를 열려면 `anchor`(요소나 `{ x, y }`)를 `open`, `label`과 함께 줍니다.
 
+`href`를 준 항목은 링크입니다. 앱의 라우터로 열려면 `onClick`에서 `event.preventDefault()`를 부르세요. 주소는 검사하지 않고 그대로 넘기므로 사용자가 준 주소는 먼저 확인하세요.
+
 ### 토스트의 진행 표시
 
 ```tsx
@@ -221,7 +223,7 @@ toast.update(id, { progress: 0.4 });
 toast.update(id, { title: "올렸습니다", progress: undefined });
 ```
 
-`progress`가 있는 동안에는 사라지지 않습니다. 같은 `key`로 다시 띄우면 그 자리에서 바뀝니다. 화면 아래에 앱의 막대가 있으면 `--nui-toast-inset`에 그 높이를 주세요.
+`progress`가 있는 동안에는 사라지지 않습니다. 같은 `key`로 다시 띄우면 그 자리에서 바뀝니다. 화면 아래에 앱의 막대가 있으면 `--nui-toast-inset`에 그 높이를 주세요. 사용자가 이미 닫은 토스트에는 `update`가 아무 일도 하지 않으므로, 꼭 알릴 결과는 같은 `key`로 `show`를 부르세요.
 
 라이브러리에는 정해진 문구가 없습니다. 스크린 리더용 이름까지 모두 직접 주므로 어떤 언어에서도 쓸 수 있습니다.
 

@@ -42,17 +42,18 @@ export function useModal(
   useIsoLayoutEffect(() => {
     latest.current = { isOpen, beforeClose, onDismiss };
   });
-  const [{ close, dismiss }] = useState(() => {
+  const [{ close, dismiss, forget }] = useState(() => {
     const close = () => setOpen(false);
     return {
       close,
-      dismiss: createDismiss({
+      ...createDismiss({
         isOpen: () => latest.current.isOpen,
         beforeClose: () => latest.current.beforeClose,
         onDismiss: () => (latest.current.onDismiss ?? ((fn) => fn()))(close),
       }),
     };
   });
+  useIsoLayoutEffect(() => forget, [forget, isOpen]);
   useBack(history && isOpen, () => dismiss("back"));
   return { mounted, state, dialogRef, close, dismiss, returnFocus, scrollLock };
 }

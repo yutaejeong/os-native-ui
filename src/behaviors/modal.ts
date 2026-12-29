@@ -44,30 +44,33 @@ export interface DismissOptions {
   onDismiss: () => void;
 }
 
-/** 닫는 길을 하나로 모은다. 묻는 동안 또 닫으려 해도 다시 묻지 않는다 */
+/** 닫는 길을 하나로 모은다. 묻는 동안 또 닫으려 해도 다시 묻지 않는다. 열림이 바뀌거나 사라지면 forget을 불러 묻던 것을 버린다 */
 export function createDismiss({ isOpen, beforeClose, onDismiss }: DismissOptions) {
-  let asking = false;
-  const finish = (ok: boolean) => {
-    asking = false;
-    if (ok && isOpen()) onDismiss();
-  };
-  return (reason: DismissReason) => {
+  /** 지금의 물음. 버린 물음의 답은 쓰지 않는다 */
+  let asking: object | null = null;
+  const dismiss = (reason: DismissReason) => {
     if (asking || !isOpen()) return;
-    asking = true;
+    const question = (asking = {});
+    const finish = (ok: boolean) => {
+      if (asking !== question) return;
+      asking = null;
+      if (ok && isOpen()) onDismiss();
+    };
     let answer: boolean | Promise<boolean>;
     try {
       answer = beforeClose()?.(reason) ?? true;
     } catch (e) {
-      asking = false;
+      asking = null;
       throw e;
     }
     if (typeof answer === "boolean") return finish(answer);
     // 묻다가 실패하면 닫지 않는다. 오류는 삼키지 않는다
     void answer.then(finish, (e: unknown) => {
-      asking = false;
+      finish(false);
       throw e;
     });
   };
+  return { dismiss, forget: () => void (asking = null) };
 }
 
 /** 함수는 쓸 때마다 부르므로 언제나 지금 값을 돌려준다 */

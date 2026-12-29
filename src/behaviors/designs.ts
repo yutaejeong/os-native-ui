@@ -59,6 +59,6 @@ export const behaviors: Record<Design, DesignBehavior> = {
     swipe: { mode: "reveal", modes: ["reveal", "execute"], distance: (width) => Math.min(100, width), velocity: null },
     refresh: { threshold: 80, ratio: 1 },
     // 시간은 비공개라 추정
-    contextMenu: { offset: 0, longPress: { delay: 500, slop: 10 }, showDisabled: true, showHint: true },
+    contextMenu: { offset: 0, longPress: { delay: 500, slop: 10, onRelease: true }, showDisabled: true, showHint: true },
   },
 };

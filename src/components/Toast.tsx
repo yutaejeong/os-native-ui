@@ -36,7 +36,7 @@ export interface ToastOptions {
 export interface ToastApi {
   /** 띄우고 번호를 돌려준다 */
   show: (toast: ToastOptions) => number;
-  /** 떠 있는 알림의 일부를 바꾼다. 진행률만 바꾸는 것이 아니면 보이는 시간을 다시 센다. 이미 닫힌 알림이면 아무 일도 없다 */
+  /** 떠 있는 알림의 일부를 바꾼다. 진행률만 바꾸는 것이 아니면 보이는 시간을 다시 센다. 이미 닫힌 알림이면 아무 일도 없으므로, 꼭 알릴 결과는 같은 key로 show를 부른다 */
   update: (id: number, patch: Partial<Omit<ToastOptions, "key">>) => void;
   dismiss: (id: number) => void;
 }
@@ -227,7 +227,12 @@ function Item({
         <div {...toast("title")} id={titleId}>
           {title}
         </div>
-        {description && <div {...toast("description")}>{description}</div>}
+        {description && (
+          // 진행 중에는 "3개 중 2개"처럼 자주 바뀐다. 시작과 끝만 읽는다
+          <div {...toast("description")} aria-live={progress === undefined ? undefined : "off"}>
+            {description}
+          </div>
+        )}
         {typeof progress === "number" && (
           <Progress value={progress} max={1} tone="neutral" aria-labelledby={titleId} className={toast("progress").className} />
         )}

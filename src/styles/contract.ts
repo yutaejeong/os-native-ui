@@ -146,8 +146,8 @@ export const contract = {
       "actions-stacked-align", "action-flex", "action-only-width", "from",
     ],
     sheet: [
-      "place", "width-small", "width-medium", "width-large", "height-small", "height-medium", "height-large",
-      "max-height", "stroke", "radius", "padding", "from", "handle-display", "handle-width", "handle-height",
+      "place", "width-small", "width-medium", "width-large", "width-full", "height-small", "height-medium", "height-large",
+      "height-full", "max-height", "max-height-full", "inset-full", "radius-full", "stroke", "radius", "padding", "from", "handle-display", "handle-width", "handle-height",
       "handle-margin", "handle-bg", "header-columns", "header-columns-full", "header-padding", "header-padding-full",
       "footer-padding", "footer-justify", "footer-flex", "footer-border",
     ],

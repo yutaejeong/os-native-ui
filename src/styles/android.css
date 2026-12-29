@@ -94,7 +94,7 @@
   --nui-dialog-width-small: 312px; --nui-dialog-width-medium: 400px; --nui-dialog-width-large: 560px; --nui-dialog-padding: 24px; --nui-dialog-title-text: 1.5rem / 2rem; --nui-dialog-title-weight: 400; --nui-dialog-title-align: start; --nui-dialog-title-gap: 16px; --nui-dialog-body-text: 400 .875rem / 1.25rem; --nui-dialog-body-fg: var(--_on-surface-v);
   --nui-dialog-actions-padding: 0 24px 24px; --nui-dialog-actions-bg: none; --nui-dialog-actions-border: transparent; --nui-dialog-actions-stacked-align: flex-end; --nui-dialog-action-flex: 0 1 auto; --nui-dialog-action-only-width: 100%; --nui-dialog-from: translateY(-24px) scale(.94);
   --nui-sheet-place: end center; --nui-sheet-width-small: 640px; --nui-sheet-width-medium: 640px; --nui-sheet-width-large: 640px; --nui-sheet-height-small: auto; --nui-sheet-height-medium: 50dvh; --nui-sheet-height-large: 100dvh; --nui-sheet-max-height: calc(100dvh - 72px); --nui-sheet-stroke: 0px; --nui-sheet-radius: 28px 28px 0 0; --nui-sheet-padding: 24px; --nui-sheet-from: translateY(100%);
-  --nui-sheet-handle-display: block; --nui-sheet-handle-width: 32px; --nui-sheet-handle-height: 4px; --nui-sheet-handle-margin: 22px 14px; --nui-sheet-handle-bg: var(--_on-surface-v); --nui-sheet-header-columns: 1fr auto auto; --nui-sheet-header-padding: 0 16px 16px 24px; --nui-sheet-header-columns-full: auto 1fr auto; --nui-sheet-header-padding-full: 12px 16px; --nui-sheet-footer-padding: 16px 24px max(16px, env(safe-area-inset-bottom)); --nui-sheet-footer-justify: flex-end; --nui-sheet-footer-flex: none; --nui-sheet-footer-border: var(--nui-color-separator);
+  --nui-sheet-handle-display: block; --nui-sheet-handle-width: 32px; --nui-sheet-handle-height: 4px; --nui-sheet-handle-margin: 22px 14px; --nui-sheet-handle-bg: var(--_on-surface-v); --nui-sheet-header-columns: 1fr auto auto; --nui-sheet-width-full: 100%; --nui-sheet-height-full: 100%; --nui-sheet-max-height-full: 100%; --nui-sheet-inset-full: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); --nui-sheet-radius-full: 0; --nui-sheet-header-padding: 0 16px 16px 24px; --nui-sheet-header-columns-full: auto 1fr auto; --nui-sheet-header-padding-full: 12px 16px; --nui-sheet-footer-padding: 16px 24px max(16px, env(safe-area-inset-bottom)); --nui-sheet-footer-justify: flex-end; --nui-sheet-footer-flex: none; --nui-sheet-footer-border: var(--nui-color-separator);
   --nui-menu-padding: 4px; --nui-menu-min-width: 112px; --nui-menu-max-width: 280px; --nui-menu-from: scale(.85); --nui-menu-title-padding: 8px 12px; --nui-menu-item-height: 44px; --nui-menu-item-padding: 8px 12px; --nui-menu-item-gap: 12px; --nui-menu-item-radius: 12px; --nui-menu-item-bg-selected: var(--_tertiary-c); --nui-menu-item-fg-selected: var(--_on-tertiary-c); --nui-menu-icon-size: 20px; --nui-menu-icon-fg: var(--_on-surface-v); --nui-menu-separator-margin: 4px 12px;
 
   --nui-navigation-padding: 0; --nui-navigation-padding-end: 0px; --nui-navigation-height: 64px; --nui-navigation-list-width: none; --nui-navigation-list-padding: 0px;
@@ -186,6 +186,10 @@
   .nui-list .nui-list-item:where(:has(.nui-list-item__action[data-pressed], .nui-list-item__action[aria-current="true"], .nui-list-item__mark :checked)) { border-radius: 16px; }
   .nui-dialog__icon { color: var(--_secondary); }
   .nui-sheet__panel { background: var(--_low); box-shadow: var(--_level1); }
+  /* 넓은 화면에서는 전체 화면 대화 상자가 일반 대화 상자가 된다 */
+  @media (min-width: 600px) {
+    .nui-sheet:where([data-size="full"]) { --nui-sheet-width-full: 560px; --nui-sheet-height-full: auto; --nui-sheet-max-height-full: calc(100dvh - 48px); --nui-sheet-inset-full: 0; --nui-sheet-radius-full: 28px; --nui-sheet-from: translateY(100dvh); }
+  }
   .nui-navigation__item { overflow: hidden; }
   .nui-navigation__item > .nui-press { display: none; }
   .nui-navigation__item:where([data-pressed]) > .nui-navigation__icon { background: color-mix(in srgb, currentColor 10%, transparent); }

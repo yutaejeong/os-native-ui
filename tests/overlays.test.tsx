@@ -50,6 +50,27 @@ describe("beforeClose", () => {
     await act(async () => answer(true));
     await gone();
   });
+  it("늦은 답은 다음에 연 것에 쓰지 않고, 사라진 뒤에는 아무것도 부르지 않는다", async () => {
+    const answers: ((ok: boolean) => void)[] = [];
+    const ask = vi.fn<BeforeClose>(() => new Promise((r) => void answers.push(r)));
+    const onOpenChange = vi.fn();
+    const onCancel = vi.fn();
+    const ui = (open: boolean) => (
+      <Dialog open={open} title="t" beforeClose={ask} onOpenChange={onOpenChange} actions={[{ label: "취소", role: "cancel", onSelect: onCancel }]} />
+    );
+    const { rerender, unmount } = show(ui(true));
+    await escape(role("dialog"));
+    rerender(ui(false));
+    rerender(ui(true));
+    await escape(role("dialog"));
+    expect(ask).toHaveBeenCalledTimes(2);
+    await act(async () => answers[0]!(true));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    unmount();
+    await act(async () => answers[1]!(true));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onCancel).not.toHaveBeenCalled();
+  });
   it("Dialog는 물은 다음에 취소를 부른다", async () => {
     const onCancel = vi.fn();
     let ok = false;
@@ -121,10 +142,8 @@ describe("history", () => {
     );
   }
 
-  it("몇 겹이든 칸은 하나고, 뒤로 가기는 맨 위부터 닫는다. 앱의 popstate에는 알리지 않는다", async () => {
+  it("몇 겹이든 칸은 하나고, 뒤로 가기는 맨 위부터 닫는다. 앱의 state는 지킨다", async () => {
     history.replaceState({ app: 1 }, "");
-    const onPop = vi.fn();
-    addEventListener("popstate", onPop);
     render(<StrictMode><NativeUI design="windows"><App /></NativeUI></StrictMode>);
     const before = history.length;
     await userEvent.click(role("button", "시트"));
@@ -139,22 +158,31 @@ describe("history", () => {
     await back();
     await gone();
     expect(history.state).toEqual({ app: 1 });
-    expect(onPop).not.toHaveBeenCalled();
-    removeEventListener("popstate", onPop);
   });
-  it("다른 길로 닫으면 칸을 거두고, 닫자마자 다른 것을 열면 그대로 쓴다", async () => {
+  it("다른 길로 닫으면 스스로 되감지 않는다. 남은 칸은 다시 쓰고, 뒤로 가면 지나친다", async () => {
+    history.replaceState({ app: "앞" }, "", "#prev");
+    history.pushState({ app: "지금" }, "", "#here");
     show(<App />);
     await userEvent.click(role("button", "시트"));
     await tick();
     const { length } = history;
+    const goBack = vi.spyOn(history, "back");
     await userEvent.click(role("button", "바꾸기"));
     await tick();
-    expect(held()).toBe(true);
-    expect(history.length).toBe(length);
     await userEvent.click(role("button", "취소"));
     await gone();
     await tick();
-    expect(held()).toBe(false);
+    expect(goBack).not.toHaveBeenCalled();
+    await userEvent.click(role("button", "시트"));
+    await tick();
+    expect(history.length).toBe(length);
+    await userEvent.click(role("button", "닫기"));
+    await gone();
+    goBack.mockRestore();
+    await back();
+    await tick(60);
+    expect(history.state).toEqual({ app: "앞" });
+    history.replaceState(null, "", location.pathname);
   });
   it("거절하면 열려 있고 다음 뒤로 가기도 받는다", async () => {
     const ask = vi.fn<BeforeClose>(() => false);
@@ -167,22 +195,36 @@ describe("history", () => {
     expect(role("dialog").dataset.state).toBe("open");
     expect(held()).toBe(true);
     unmount();
-    await tick();
-    expect(held()).toBe(false);
   });
-  it("열린 채 앱이 이동하면 앱의 칸을 되감지 않는다", async () => {
+  it("앱이 state를 바꿔 표시가 지워져도 칸을 더 만들지 않는다", async () => {
     show(<App />);
     await userEvent.click(role("button", "시트"));
     await tick();
-    history.pushState({ app: 2 }, "", "#next");
+    const { length } = history;
+    history.replaceState({ app: 3 }, "");
     await userEvent.click(role("button", "닫기"));
     await gone();
     await tick();
+    await userEvent.click(role("button", "시트"));
+    await tick();
+    expect(history.length).toBe(length);
+    expect(history.state).toEqual({ app: 3, nuiLayer: true });
+    await back();
+    await gone();
+  });
+  it("닫으면서 앱이 이동하면 새 화면에 남는다. 돌아오면 보던 화면이다", async () => {
+    show(<App />);
+    await userEvent.click(role("button", "시트"));
+    await tick();
+    await userEvent.click(role("button", "닫기"));
+    // 라우터는 조금 뒤에 옮긴다
+    await tick(20);
+    history.pushState({ app: 2 }, "", "#next");
+    await gone();
+    await tick(60);
     expect(history.state).toEqual({ app: 2 });
-    // 돌아올 때 남은 칸은 건너뛴다
     await back();
     await tick();
-    expect(held()).toBe(false);
     expect(location.hash).toBe("");
   });
 });
@@ -264,6 +306,16 @@ describe("Menu", () => {
     expect(document.activeElement).toBe(role("button", "앞"));
     vi.restoreAllMocks();
   });
+  it("StrictMode에서도 초점이 열기 전 자리로 돌아간다", async () => {
+    const ui = (open: boolean) => (
+      <StrictMode><NativeUI design="windows"><button>앞</button><Menu open={open} anchor={{ x: 1, y: 1 }} label="항목" items={[{ label: "열기" }]} /></NativeUI></StrictMode>
+    );
+    const { rerender } = render(ui(false));
+    role("button", "앞").focus();
+    rerender(ui(true));
+    await userEvent.keyboard("{Escape}");
+    expect(document.activeElement).toBe(role("button", "앞"));
+  });
   it("기준 요소가 사라지면 마지막 자리에 머문다", () => {
     vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
     const el = document.body.appendChild(document.createElement("i"));
@@ -274,10 +326,10 @@ describe("Menu", () => {
     expect([box().style.left, box().style.top]).toEqual(["50px", "74px"]);
     vi.restoreAllMocks();
   });
-  it("href는 링크고 Space로도 누른다. onSelect가 막으면 이동하지 않는다", async () => {
+  it("href는 링크고 Space로도 누른다. onClick이 막으면 이동하지 않는다", async () => {
     const seen: string[] = [];
     show(<Menu defaultOpen trigger={(p) => <Button {...p}>더</Button>} items={[
-      { label: "문서", href: "#docs", target: "_self", onSelect: (e) => { e.preventDefault(); seen.push(e.currentTarget.tagName); } },
+      { label: "문서", href: "#docs", target: "_self", onClick: (e) => { e.preventDefault(); seen.push(e.currentTarget.tagName); } },
       { label: "막힘", href: "#no", disabled: true },
     ]} />);
     expect(role("menuitem", "막힘").hasAttribute("href")).toBe(false);
@@ -333,6 +385,55 @@ describe("ContextMenu", () => {
     await userEvent.keyboard("{Escape}");
     expect(onOpenChange.mock.calls.at(-1)).toEqual([false]);
   });
+  it("앱이 막은 contextmenu에는 열지 않고, 길게 누른 뒤에도 메뉴 키로 열린다", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const onOpenChange = vi.fn();
+    show(
+      <ContextMenu label="항목" items={[{ label: "1" }]} onOpenChange={onOpenChange}>
+        <button>사진</button>
+        <i ref={(n) => n?.addEventListener("contextmenu", (e) => e.preventDefault())}>막음</i>
+      </ContextMenu>,
+      "ios",
+    );
+    right(screen.getByText("막음"));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    const el = role("button", "사진");
+    fireEvent.pointerDown(el, { pointerType: "touch", isPrimary: true, button: 0 });
+    act(() => void vi.advanceTimersByTime(500));
+    fireEvent.pointerUp(el);
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+    fireEvent.keyDown(el, { key: "F10", shiftKey: true });
+    fireEvent.contextMenu(el);
+    expect(onOpenChange.mock.calls.at(-1)).toEqual([true]);
+    vi.useRealTimers();
+  });
+  it("겹치면 안쪽 하나만 열린다. 안쪽에 항목이 없으면 바깥이 연다", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    show(
+      <ContextMenu label="바깥" items={[{ label: "1" }]}>
+        <ContextMenu label="안쪽" items={(t) => (t.closest("[data-skip]") ? null : [{ label: "2" }])}>
+          <button>사진</button>
+          <button data-skip="">그대로</button>
+        </ContextMenu>
+      </ContextMenu>,
+      "ios",
+    );
+    const names = () => [...document.querySelectorAll('.nui-menu[data-state="open"]')].map((n) => n.getAttribute("aria-label"));
+    const open = { right, press(el: Element) {
+      fireEvent.pointerDown(el, { pointerType: "touch", isPrimary: true, button: 0 });
+      act(() => void vi.advanceTimersByTime(500));
+      fireEvent.pointerUp(el);
+      fireEvent.click(el, { detail: 1 });
+    } };
+    for (const how of ["right", "press"] as const) {
+      open[how](role("button", "사진"));
+      expect(names()).toEqual(["안쪽"]);
+      open[how](role("button", "그대로"));
+      expect(names()).toEqual(["바깥"]);
+    }
+    vi.useRealTimers();
+  });
   it("비활성 항목과 단축키를 보일지는 디자인을 따른다", () => {
     const seen = (["ios", "windows"] as const).map((d) => {
       const { unmount } = show(ui(), d);
@@ -362,6 +463,27 @@ describe("ContextMenu", () => {
     expect(onOpenChange.mock.calls).toEqual([[true]]);
     expect(onClick).not.toHaveBeenCalled();
     expect(role("menu", "항목")).toBeTruthy();
+    vi.useRealTimers();
+  });
+  it("손을 뗀 뒤 여는 디자인에서는 누르고 있는 동안 열리지 않고, 움직이면 열지 않는다", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    show(ui(), "windows");
+    const el = role("button", "사진");
+    const touch = { pointerType: "touch", isPrimary: true, button: 0, clientX: 5, clientY: 5 };
+    const menu = () => document.querySelector(".nui-menu");
+    fireEvent.pointerDown(el, touch);
+    act(() => void vi.advanceTimersByTime(1000));
+    fireEvent.pointerMove(el, { ...touch, clientX: 40 });
+    fireEvent.pointerUp(el, touch);
+    expect(menu()).toBeNull();
+    fireEvent.pointerDown(el, touch);
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(menu()).toBeNull();
+    fireEvent.pointerUp(el, touch);
+    // Windows의 브라우저는 손을 뗀 뒤 contextmenu도 보낸다
+    expect(fireEvent.contextMenu(el, { clientX: 5, clientY: 5 })).toBe(false);
+    fireEvent.click(el, { detail: 1 });
+    expect(document.querySelectorAll(".nui-menu")).toHaveLength(1);
     vi.useRealTimers();
   });
 });
@@ -429,6 +551,8 @@ describe("Toast", () => {
     expect(role("progressbar", "올리는 중").dataset.shape).toBe("circular");
     run(() => api.update(id, { progress: 0.4 }));
     expect(role("progressbar", "올리는 중").getAttribute("aria-valuenow")).toBe("0.4");
+    run(() => api.update(id, { description: "4개 중 2개", progress: 0.5 }));
+    expect(document.querySelector(".nui-toast__description")!.getAttribute("aria-live")).toBe("off");
     await wait(60000);
     run(() => api.update(id, { title: "올렸습니다", progress: undefined }));
     expect(screen.queryByRole("progressbar")).toBeNull();

@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode, type Ref } from "react";
-import { leaveBack } from "../behaviors/back.js";
 import { attachContextMenu } from "../behaviors/contextMenu.js";
 import type { Anchor } from "../behaviors/dom.js";
 import { useBack, useBehavior, useIsoLayoutEffect, usePress } from "../behaviors/index.js";
@@ -18,11 +17,13 @@ export interface MenuItem {
   checked?: boolean;
   /** checked와 함께. 여럿 중 하나만 고르는 항목 */
   radio?: boolean;
-  /** 주면 링크가 된다. 앱의 라우터로 열려면 `onSelect`에서 `event.preventDefault()`를 부른다 */
+  /** 주면 링크가 된다. 그대로 넘기므로 사용자가 준 주소는 앱이 먼저 확인한다(`javascript:` 등) */
   href?: string;
   target?: string;
   rel?: string;
-  onSelect?: (event: MouseEvent<HTMLElement>) => void;
+  /** `onSelect`보다 먼저 불린다. 앱의 라우터로 열 때 `event.preventDefault()`로 링크의 이동을 막는다 */
+  onClick?: (event: MouseEvent<HTMLElement>) => void;
+  onSelect?: () => void;
 }
 export type MenuEntry = MenuItem | "separator";
 
@@ -121,12 +122,14 @@ function MenuBody({
 }) {
   const { menuOffset, contextMenu } = useBehavior();
   const pointOffset = contextMenu.offset;
+  // effect가 두 번 도는 StrictMode에서는 두 번째에 이미 메뉴가 초점을 갖고 있다
+  const [opener] = useState(() => (typeof document === "undefined" ? null : document.activeElement));
   const latest = useRef({ state, close, anchor, blockOutsideClick });
   useIsoLayoutEffect(() => {
     latest.current = { state, close, anchor, blockOutsideClick };
   });
   useIsoLayoutEffect(() => {
-    before.current = document.activeElement;
+    before.current = opener;
     return attachMenu(menuRef.current!, {
       anchor: () => latest.current.anchor(),
       offset: { element: menuOffset, point: pointOffset },
@@ -135,7 +138,7 @@ function MenuBody({
       onClose: (refocus) => latest.current.close(refocus),
       blockOutsideClick: () => latest.current.blockOutsideClick,
     });
-  }, [menuRef, from, before, menuOffset, pointOffset]);
+  }, [menuRef, from, before, opener, menuOffset, pointOffset]);
 
   const checkable = items.some((i) => i !== "separator" && i.checked !== undefined);
   return (
@@ -166,8 +169,8 @@ function MenuBody({
               if (state !== "open") return e.preventDefault();
               // 고른 동작이 대화 상자를 열면, 닫힌 뒤 초점이 단추로 돌아오게 먼저 옮긴다
               close(true);
-              if (item.href !== undefined) leaveBack();
-              item.onSelect?.(e);
+              item.onClick?.(e);
+              item.onSelect?.();
             }}
           />
         ),
@@ -243,10 +246,10 @@ export function ContextMenu({ items, children, onOpenChange, ...rest }: ContextM
   useIsoLayoutEffect(() => {
     latest.current = show;
   });
-  const { delay, slop } = longPress;
+  const { delay, slop, onRelease } = longPress;
   useEffect(
-    () => attachContextMenu(ref.current!, { longPress: { delay, slop }, onOpen: (target, anchor) => latest.current(target, anchor) }),
-    [delay, slop],
+    () => attachContextMenu(ref.current!, { longPress: { delay, slop, onRelease }, onOpen: (target, anchor) => latest.current(target, anchor) }),
+    [delay, slop, onRelease],
   );
   return (
     <>

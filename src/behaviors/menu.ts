@@ -74,8 +74,10 @@ export function attachMenu(el: HTMLElement, { anchor, offset, from, isOpen, onCl
     const t = e.target as Node;
     const a = anchor();
     if (!isOpen() || el.contains(t) || (a && isElement(a) && a.contains(t))) return;
-    if (blockOutsideClick?.()) swallowClick();
-    onClose(false);
+    // 아래로 가지 않는 누르기라면 초점은 열기 전 자리로 돌아간다
+    const blocked = !!blockOutsideClick?.();
+    if (blocked) swallowClick();
+    onClose(blocked);
   };
 
   let typed = "";

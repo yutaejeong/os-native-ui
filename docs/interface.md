@@ -277,7 +277,7 @@ interface DesignBehavior {
   /** 당겨서 새로 고침: 문턱(px)과 손가락을 따라오는 비율 */
   refresh: RefreshBehavior;
   /** offset은 메뉴와 누른 자리 사이(px) */
-  contextMenu: { offset: number; longPress: { delay: number; slop: number }; showDisabled: boolean; showHint: boolean };
+  contextMenu: { offset: number; longPress: { delay: number; slop: number; onRelease?: boolean }; showDisabled: boolean; showHint: boolean };
 }
 ```
 
@@ -296,7 +296,7 @@ interface DesignBehavior {
 | `swipe.distance`, `velocity` | 폭의 절반 (추정), 없음 | 56, .125 | 100(행이 좁으면 그 폭), 없음 |
 | `refresh.threshold`, `ratio` | 64, .5 (추정) | 80, .5 | 80, 1 |
 | `contextMenu.offset` | 8 (추정) | 0 | 0 (추정) |
-| `contextMenu.longPress` 시간·움직임 | 500ms, 10 (추정) | 400ms, 8 | 500ms, 10 (추정) |
+| `contextMenu.longPress` 시간·움직임 | 500ms, 10 (추정) | 400ms, 8 | 500ms, 10 (추정). 손을 뗀 뒤 연다 |
 | `contextMenu` 비활성 항목·단축키 | 숨김·숨김 | 보임·보임 | 보임·보임 |
 
 이 객체에는 클래스 이름, 색, 크기를 넣지 않는다. 디자인 이름으로 갈라지는 `if (design === "ios")`는 컴포넌트 코드에서 금지한다.
@@ -539,7 +539,9 @@ dialog.nui-dialog [data-size data-state role?=alertdialog aria-labelledby aria-d
 
 - `reason`은 `escape` `scrim` `drag` `back` `button`(머리의 닫기)이다. 동작 단추와 완료 단추는 답을 고른 것이라 묻지 않는다. 열어 두려면 `closes: false`를 쓴다. 앱이 `open`을 `false`로 바꾸면 묻지 않고 닫힌다(로그아웃 등).
 - Android의 Chrome은 뒤로 가기를 Escape와 같은 `cancel` 이벤트로 알리기도 한다. 그때의 까닭은 `escape`다.
-- `history`는 몇 겹이 떠 있든 방문 기록에 칸을 **하나만** 더한다. 주소는 바꾸지 않고 기존 `history.state`에 `nuiLayer`만 덧붙인다. 다른 길로 닫히면 다음 작업에서 칸을 거둔다. 앱이 그 사이 이동했으면 앱의 칸은 건드리지 않고, 나중에 남은 칸에 닿으면 지나친다. 주소가 그대로인 `popstate`는 앱의 라우터에 보내지 않는다.
+- `history`는 몇 겹이 떠 있든 방문 기록에 칸을 **하나만** 더한다. 주소는 바꾸지 않고 기존 `history.state`에 `nuiLayer`만 덧붙인다. `popstate`는 앱의 라우터에도 그대로 간다.
+- 뒤로 가기가 아닌 길로 닫으면 칸이 남는다. 거두려면 `history.back()`을 불러야 하는데, 닫으면서 시작한 화면 이동을 취소할 수 있기 때문이다. 남은 칸은 다음에 여는 것이 다시 쓴다. 그 전에 사용자가 뒤로 가면 한 칸을 더 가서 보이지 않게 지나친다. 앱의 첫 화면이라 더 갈 곳이 없으면 뒤로 가기 한 번은 아무 일도 하지 않는다.
+- 닫기를 거절하면 칸을 다시 넣는다. 그 사이 화면을 만지지 않았으면 Chrome의 뒤로 가기 단추가 그 칸을 건너뛸 수 있다(미확인).
 - 화면 키보드가 가린 만큼(`--nui-run-keyboard`) 아래를 비운다. 확대한 것은 키보드로 치지 않는다.
 
 ### 7.13 Sheet — `nui-sheet`
@@ -557,13 +559,14 @@ dialog.nui-sheet [data-size data-state aria-labelledby]
 | `small` | 내용 높이 | 내용 높이 | Drawer 320 |
 | `medium`(기본) | 약 절반 | 약 절반 | Drawer 592 |
 | `large` | 거의 전체 | 전체 | Drawer 940 |
-| `full` | 화면 전체 | 화면 전체 | 화면 전체 |
+| `full` | 화면 전체 | 화면 전체. 너비 600부터 가운데 상자 | 화면 전체 |
 
 머리의 순서는 `sheetHeader`를 따른다. `closeLabel`은 필수이고, 끌기만으로 닫게 하지 않는다.
 
-- `full`은 모든 디자인에서 모서리와 손잡이가 없고 끌어서 닫을 수 없다. 넓은 화면에서도 전체를 덮는다. 넓을 때 가운데 상자가 되는 것은 iOS의 `large`다.
+- `full`은 손잡이가 없고 끌어서 닫을 수 없다. iOS와 Windows는 넓은 화면에서도 전체를 덮는다. Android는 공식 문서대로 너비 600부터 폭 560의 가운데 상자가 된다(guidelines 3.20). `*-full` 토큰의 값만 다르다.
 - `header`는 제목 줄 옆이 아니라 따로 한 줄(`__extra`)이다. 위인지 아래인지는 `sheetHeader`가 정한다.
 - `footer`는 아래에 고정한다. 정렬과 늘어남은 토큰이 정한다. 본문이 아래에 더 있으면 `data-more`가 붙고 구분선이 보인다. iOS의 취소·완료는 `footer`가 아니라 머리에 둔다.
+- 화면이 낮으면(600 이하) `medium`이 최대 높이로 커지고, 400 이하면 머리와 동작 줄도 본문과 함께 스크롤한다. 높이는 키보드를 뺀 것이다.
 - `onSubmit`을 주면 `__panel`이 `form`이 되고 완료 단추가 제출 단추가 된다. 페이지 이동은 막혀 있다. 부르는 순서는 `onSubmit` → `confirm.onSelect` → 닫기다. 완료 단추가 없으면 저절로 닫지 않는다.
 
 - iOS에서는 손잡이를 숨긴다. HIG는 높이를 바꿀 수 있는 시트에만 손잡이를 둔다. 끌어서 닫기는 그대로 된다.
@@ -589,8 +592,8 @@ div.nui-menu [popover role=menu data-state style="--nui-run-anchor-x; --nui-run-
 
 - `trigger` 없이 `anchor`와 `open`으로도 연다. `anchor`는 요소이거나 화면 좌표(`{ x, y }`, DOMRect)다. 이때는 `label`이나 `title`로 이름을 준다. 닫히면 열기 전 자리로 초점이 간다.
 - 요소가 기준이면 스크롤을 따라가고, 요소가 사라지면 마지막 자리에 머문다. 좌표가 기준이면 스크롤하거나 창 크기가 바뀔 때 닫힌다. 크기 없는 좌표면 처음 초점은 항목이 아니라 메뉴다.
-- `href`를 주면 항목이 링크다. `onSelect`에서 `event.preventDefault()`를 부르면 이동하지 않는다.
-- 떠 있는 동안 키는 메뉴 밖으로 나가지 않는다. `blockOutsideClick`이면 바깥을 눌러 닫는 click이 아래의 것을 누르지 않는다.
+- `href`를 주면 항목이 링크다. `onClick`에서 `event.preventDefault()`를 부르면 이동하지 않는다. 주소는 그대로 넘기므로 사용자가 준 주소는 앱이 먼저 확인한다(`javascript:` 등).
+- 떠 있는 동안 키는 메뉴 밖으로 나가지 않는다. `blockOutsideClick`이면 바깥을 눌러 닫는 click이 아래의 것을 누르지 않고 초점은 열기 전 자리로 돌아간다.
 
 **ContextMenu** — `nui-context-menu`
 
@@ -600,10 +603,10 @@ div.nui-menu …
 ```
 
 - 오른쪽 클릭, 메뉴 키와 Shift+F10(초점 있는 요소 옆), 길게 누르기로 연다. 길게 누르기는 직접 잰다. iOS Safari에서는 `contextmenu`에 기댈 수 없다. 둘 다 오는 기기에서도 한 번만 연다.
-- `items`가 함수면 누른 요소로 항목을 정한다. `null`이면 브라우저의 메뉴가 나온다. 목록 하나를 통째로 감싸면 된다.
+- `items`가 함수면 누른 요소로 항목을 정한다. `null`이면 브라우저의 메뉴가 나온다. 목록 하나를 통째로 감싸면 된다. 겹쳐 두면 안쪽부터 묻고 하나만 연다.
 - 메뉴에만 있는 동작을 두지 않는다. 화면에도 같은 일을 하는 길이 있어야 한다.
 - 터치 기기에서는 안쪽 글자를 길게 눌러 고를 수 없다.
-- `attachLongPress(el, { onLongPress, delay?, slop? })`는 길게 누르기만 쓴다. 돌려주는 함수로 뗀다.
+- `attachLongPress(el, { onLongPress, delay?, slop?, onRelease? })`는 길게 누르기만 쓴다. 돌려주는 함수로 뗀다.
 
 ### 7.15 Navigation — `nui-navigation`
 
@@ -657,8 +660,8 @@ section.nui-toast [popover=manual aria-label]
 - 새 항목은 목록의 **끝**에 넣는다. 아래에 뜨므로 새것이 화면 가장자리에 붙는다.
 - 오류(`danger`)는 기다리지 않는다. 자리가 없으면 오류가 아닌 알림 하나와 자리를 바꾼다. 밀려난 알림은 버리지 않고 오류가 닫힌 뒤 다시 보인다. 버리면 "실행 취소" 같은 동작을 누를 수 없게 된다.
 - 초점이나 포인터가 있는 동안 시간을 멈춘다. 개수와 시간은 전략을 따른다.
-- `key`가 같으면 줄을 세우지 않고 제자리에서 통째로 바꾼다. `update(id, patch)`는 일부만 바꾼다. 둘 다 보이는 시간을 다시 센다. 진행률만 바꾸면 세지 않는다.
-- `progress`(0~1 또는 `"indeterminate"`)가 있는 동안에는 저절로 닫히지 않는다. 진행률을 알면 글 아래의 막대, 모르면 아이콘 자리의 원형이다. 둘을 함께 쓰지 않는다.
+- `key`가 같으면 줄을 세우지 않고 제자리에서 통째로 바꾼다. `update(id, patch)`는 일부만 바꾼다. 둘 다 보이는 시간을 다시 센다. 진행률만 바꾸면 세지 않는다. 사용자가 이미 닫은 알림의 `update`는 무시되므로 꼭 알릴 결과는 같은 `key`로 `show`를 부른다.
+- `progress`(0~1 또는 `"indeterminate"`)가 있는 동안에는 저절로 닫히지 않는다. 진행률을 알면 글 아래의 막대, 모르면 아이콘 자리의 원형이다. 둘을 함께 쓰지 않는다. 진행 중에는 설명이 바뀌어도 스크린 리더가 다시 읽지 않는다.
 - 아래에 앱의 막대가 있으면 `--nui-toast-inset`으로 그 높이만큼 띄운다.
 - 모달이 열려 있으면 자리 요소를 가장 위 모달 안으로 옮긴다.
 - iOS에는 표준 요소가 없어 유리 알림으로 대신한다(추정).
@@ -1014,7 +1017,7 @@ div.nui-pull-to-refresh [data-dragging? data-armed? data-refreshing?]
 | `width-medium` | 너비 medium |
 | `width-small` | 너비 small |
 
-**Sheet** `--nui-sheet-*` (25)
+**Sheet** `--nui-sheet-*` (30)
 
 | 이름 | 뜻 |
 |---|---|
@@ -1032,14 +1035,19 @@ div.nui-pull-to-refresh [data-dragging? data-armed? data-refreshing?]
 | `header-columns-full` | 머리 열 구성 full |
 | `header-padding` | 머리 안쪽 여백 |
 | `header-padding-full` | 머리 안쪽 여백 full |
+| `height-full` | 높이 full |
 | `height-large` | 높이 large |
 | `height-medium` | 높이 medium |
 | `height-small` | 높이 small |
+| `inset-full` | 안전 영역만큼의 안쪽 여백 full |
 | `max-height` | 최대 높이 |
+| `max-height-full` | 최대 높이 full |
 | `padding` | 안쪽 여백 |
 | `place` | 놓이는 자리(place-items) |
 | `radius` | 모서리 |
+| `radius-full` | 모서리 full |
 | `stroke` | 선 굵기 |
+| `width-full` | 너비 full |
 | `width-large` | 너비 large |
 | `width-medium` | 너비 medium |
 | `width-small` | 너비 small |

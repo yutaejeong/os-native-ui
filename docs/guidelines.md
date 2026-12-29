@@ -694,7 +694,7 @@ Android [Menu.kt](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23
 | 머리 높이 | 44 + 안전 영역 [추정: AppBar와 같게] | 56 [추정], AppBar에 맞추면 64 | 정해진 높이 없음. 여백 `24 24 8` |
 | 닫기 | 앞쪽 | **앞쪽 아이콘(X)** | **끝쪽** |
 | 확인 | 끝쪽 | **머리 끝쪽의 글자 단추** | 아래 동작 줄 |
-| 넓은 화면 | page/form 크기의 가운데 시트 | 일반 대화 상자로 바꾼다 | 폭 320 / 592 / 940 |
+| 넓은 화면 | 화면 전체를 덮는다. 가운데 시트가 필요하면 `large` | 일반 대화 상자로 바꾼다 | 폭 320 / 592 / 940 |
 
 iOS [HIG sheets](https://developer.apple.com/design/human-interface-guidelines/sheets) [UIKit fullscreen](https://developer.apple.com/documentation/uikit/uimodalpresentationstyle/fullscreen) [공식 문서]. Android 구성(닫기 아이콘, 제목, 글자 단추, 선택적 구분선) [MDC-Android Dialog](https://github.com/material-components/material-components-android/blob/5f5a738da40765b5d945d028651831f22303cc1a/docs/components/Dialog.md) [공식 소스 코드], 넓은 화면에서 바꾸기 [Android dialogs](https://developer.android.com/develop/ui/views/components/dialogs) [공식 문서]. Windows [Fluent 2 drawer](https://fluent2.microsoft.design/components/web/react/core/drawer/usage) [공식 문서], 여백 [v9 DrawerHeaderStyles](https://github.com/microsoft/fluentui/blob/95441fe3a9da5aab6a6bdf21a4418885a20d8818/packages/react-components/react-drawer/library/src/components/DrawerHeader/useDrawerHeaderStyles.styles.ts) [공식 소스 코드]
 

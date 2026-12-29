@@ -25,8 +25,9 @@ export function attachSheetDrag(el: HTMLElement, { ratio, velocity }: SheetDrag,
 
   const free = (target: EventTarget | null) => {
     if (canDrag?.() === false) return false;
-    for (let n = target as HTMLElement | null; n && n !== el; n = n.parentElement) {
+    for (let n = target as HTMLElement | null; n; n = n.parentElement) {
       if (n.scrollTop > 0 || n.matches("textarea, input[type=range]")) return false;
+      if (n === el) break;
     }
     return true;
   };

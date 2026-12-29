@@ -139,7 +139,7 @@ export interface SheetProps extends ModalOwnProps {
   /** 머리에 고정할 한 줄(검색 칸, 세그먼트 등). 제목 줄의 위인지 아래인지는 디자인이 정한다 */
   header?: ReactNode;
   children?: ReactNode;
-  /** 아래에 고정할 동작 줄 */
+  /** 아래에 고정할 동작 줄. 본문에 딸린 동작을 둔다. iOS의 취소와 완료는 여기가 아니라 머리(`closeLabel`, `confirm`)에 둔다 */
   footer?: ReactNode;
   /**
    * 주면 시트가 form이 된다. 입력에서 Enter를 누르거나 키보드의 완료를 누르면 완료 단추와 같다.

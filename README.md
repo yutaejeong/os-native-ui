@@ -193,12 +193,12 @@ Toasts wait their turn, except errors: a toast with `tone: "danger"` appears rig
 | Prop | What it does |
 |---|---|
 | `beforeClose` | Runs when the user tries to close. Return `false`, or a promise of it, to stay open. It receives the reason: `escape`, `scrim`, `drag`, `back` or `button`. |
-| `history` | Lets the back button close it. Adds one history entry, however many are open. |
+| `history` | Lets the back button close it. Adds one history entry, however many are open, and never cancels a navigation your app starts while closing. |
 | `dismissOnScrim` | Overrides whether a press outside closes it. |
 | `returnFocus` | Chooses what gets focus afterwards. |
 | `scrollLock` | Set it to `false` if your app locks page scrolling itself. |
 
-`Sheet` also takes `size="full"`, a fixed `header` and `footer`, and `onSubmit`, which turns it into a form so that Enter acts like the confirm button. `Layer` is a modal without any look, for a photo viewer or a map.
+`Sheet` also takes `size="full"`, a fixed `header` and `footer`, and `onSubmit`, which turns it into a form so that Enter acts like the confirm button. A full sheet covers the screen; on Android it becomes a centered dialog from 600px wide, as Android’s guidance recommends. `Layer` is a modal without any look, for a photo viewer or a map.
 
 ### Context menus
 
@@ -213,6 +213,8 @@ Toasts wait their turn, except errors: a toast with `tone: "danger"` appears rig
 
 It opens on right-click, the menu key and long press. Return `null` to keep the browser’s own menu. Offer the same actions somewhere else on the page too, because a context menu is easy to miss. To open a `Menu` without a button, pass `anchor` (an element or `{ x, y }`) with `open` and `label`.
 
+Items with `href` are links. To open them with your router, call `event.preventDefault()` in `onClick`. Addresses are passed through unchecked, so validate any that come from users.
+
 ### Progress in a toast
 
 ```tsx
@@ -221,7 +223,7 @@ toast.update(id, { progress: 0.4 });
 toast.update(id, { title: "Uploaded", progress: undefined });
 ```
 
-A toast stays while it has `progress`. Showing another toast with the same `key` replaces it in place. If your app has its own bar at the bottom, set `--nui-toast-inset` to its height.
+A toast stays while it has `progress`. Showing another toast with the same `key` replaces it in place. If your app has its own bar at the bottom, set `--nui-toast-inset` to its height. `update` does nothing once the user has closed the toast, so use `show` with the same `key` for a result they must not miss.
 
 The library contains no built-in text. Every label, including the ones for screen readers, comes from you, so it works in any language.
 

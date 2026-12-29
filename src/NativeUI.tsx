@@ -15,6 +15,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { accentStyle, type AccentProps } from "./accent.js";
+import { resumeBack } from "./behaviors/back.js";
 import { DETECT_SCRIPT, detectDesign } from "./detect.js";
 import type { Design } from "./styles/contract.js";
 
@@ -96,6 +97,7 @@ export const NativeUI = forwardRef<HTMLDivElement, NativeUIProps>(function Nativ
   const parent = useContext(NativeUIContext);
   const detected = useDetected();
   const layer = useRef<HTMLDivElement | null>(null);
+  useEffect(resumeBack, []);
 
   const option = design ?? parent?.design ?? "auto";
   const schemeOption = scheme ?? parent?.scheme ?? "system";

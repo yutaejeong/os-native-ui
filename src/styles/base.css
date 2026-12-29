@@ -430,9 +430,9 @@
 .nui-sheet:where([data-size="small"]) { --_w: var(--nui-sheet-width-small); --_h: var(--nui-sheet-height-small); }
 .nui-sheet:where([data-size="medium"]) { --_w: var(--nui-sheet-width-medium); --_h: var(--nui-sheet-height-medium); }
 .nui-sheet:where([data-size="large"]) { --_w: var(--nui-sheet-width-large); --_h: var(--nui-sheet-height-large); }
-.nui-sheet { padding-block-end: var(--nui-run-keyboard, 0px); }
+.nui-sheet { container: nui-sheet / size; padding-block-end: var(--nui-run-keyboard, 0px); }
 .nui-sheet__panel { place-self: var(--nui-sheet-place); inline-size: min(100%, var(--_w)); block-size: var(--_h); max-block-size: min(100%, var(--nui-sheet-max-height)); border-width: var(--nui-sheet-stroke); border-radius: var(--nui-sheet-radius); translate: 0 var(--nui-run-drag, 0px); --_from: var(--nui-sheet-from); animation: nui-slide var(--nui-motion-duration-slow) var(--nui-motion-ease-enter); transition: translate var(--nui-motion-duration-medium) var(--nui-motion-ease-standard); }
-.nui-sheet:where([data-size="full"]) > .nui-sheet__panel { place-self: stretch; box-sizing: border-box; inline-size: 100%; block-size: 100%; max-block-size: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); border-radius: 0; }
+.nui-sheet:where([data-size="full"]) > .nui-sheet__panel { place-self: center; inline-size: min(100%, var(--nui-sheet-width-full)); block-size: var(--nui-sheet-height-full); max-block-size: min(100%, var(--nui-sheet-max-height-full)); padding: var(--nui-sheet-inset-full); border-radius: var(--nui-sheet-radius-full); }
 .nui-sheet:where([data-size="full"]) > .nui-sheet__panel > .nui-sheet__handle { display: none; }
 .nui-sheet__panel:where([data-dragging]) { transition: none; }
 .nui-sheet:where([data-state="closing"]) > .nui-sheet__panel { animation: nui-slide-out var(--nui-motion-duration-medium) var(--nui-motion-ease-exit) forwards; }
@@ -448,6 +448,14 @@
 .nui-sheet__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: var(--nui-sheet-footer-justify); gap: var(--nui-space-small); flex: none; padding: var(--nui-sheet-footer-padding); border-block-start: 1px solid transparent; transition: border-color var(--nui-motion-duration-fast) linear; }
 .nui-sheet__footer:where([data-more]) { border-block-start-color: var(--nui-sheet-footer-border); }
 .nui-sheet__footer > * { flex: var(--nui-sheet-footer-flex); }
+/* 낮은 화면(눕힌 휴대폰, 크게 확대, 키보드). 시트를 키우고, 더 낮으면 머리와 동작 줄도 함께 스크롤한다 */
+@container nui-sheet (max-height: 600px) {
+  .nui-sheet:where([data-size="medium"]) > .nui-sheet__panel { block-size: 100%; }
+}
+@container nui-sheet (max-height: 400px) {
+  .nui-sheet__panel { overflow: auto; overscroll-behavior: contain; }
+  .nui-sheet__body { flex: 1 0 auto; overflow: visible; }
+}
 
 /* ── Layer ── */
 .nui-overlay { box-sizing: border-box; position: fixed; inset: 0; inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none; margin: 0; padding: 0; border: 0; background: none; color: var(--nui-color-text); font: var(--nui-font-body-weight) var(--nui-font-body-size) / var(--nui-font-body-line) var(--nui-font-family); letter-spacing: var(--nui-font-body-tracking); text-align: start; outline: none; }
@@ -605,6 +613,8 @@
   .nui-slider__track::after, .nui-progress:where([data-shape]) > .nui-progress__track { background: GrayText; }
   .nui-slider__thumb { background: ButtonText; }
   :is(.nui-switch, .nui-checkbox, .nui-slider):where(:has(:disabled)), .nui-radio-group__option:where(:has(:disabled)) { --_on-bg: GrayText; --_on-fg: Canvas; color: GrayText; }
+  .nui-toast__progress { color: Highlight; }
+  .nui-menu__item:where(:disabled, [aria-disabled="true"]) { color: GrayText; }
   .nui-segmented-control { border: 1px solid ButtonBorder; }
   .nui-segmented-control__indicator::before { background: none; }
   .nui-segmented-control__item:where(:has(:disabled)), .nui-text-field__input:where(:disabled) { color: GrayText; }

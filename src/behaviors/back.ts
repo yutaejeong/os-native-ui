@@ -1,65 +1,78 @@
 /**
  * 뒤로 가기로 떠 있는 것을 닫는다. 떠 있는 것이 몇 겹이든 방문 기록에는 칸을 하나만 더 둔다.
- * 겹마다 두면 여럿을 한꺼번에 닫을 때 앱의 화면 이동과 엉킨다.
+ *
+ * 다른 길로 닫혀도 칸을 스스로 거두지 않는다. history.back()은 나중에 끝나므로, 닫으면서 시작한 화면 이동
+ * (라우터의 push, 링크)을 취소하거나 새 화면에서 되돌아가게 만든다. 이동이 시작됐는지는 알 수 없다.
+ * 남은 칸은 다음에 여는 것이 다시 쓰고, 그 전에 사용자가 뒤로 가면 그때 한 칸을 더 가서 보이지 않게 지나친다.
  */
 const KEY = "nuiLayer";
 /** 열려 있는 것들의 닫기. 뒤가 위다 */
 const layers: (() => void)[] = [];
-/** 우리 칸을 만든 주소. 이 주소를 벗어났으면 앱이 이동한 것이다 */
+/** 마지막으로 본 방문 기록의 맨 위가 우리 칸인지와 그때의 주소 */
+let held = false;
 let url = "";
-/** 우리가 부른 history.back()의 popstate를 기다리는 중 */
-let unwinding = false;
-let leaving = false;
+let length = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let listening = false;
+/** 앱이 쓰던 스크롤 복원 방식 */
+let restoration: ScrollRestoration = "auto";
 
 const ours = () => !!(history.state as Record<string, unknown> | null)?.[KEY];
-function unwind() {
-  unwinding = true;
-  history.back();
-}
+const look = () => {
+  held = ours();
+  url = location.href;
+  length = history.length;
+};
 
 /** 닫자마자 다른 것을 여는 일이 흔하므로 다음 작업에서 한 번만 맞춘다 */
 function sync() {
   timer = undefined;
-  if (unwinding) return;
-  if (layers.length) {
-    // 새로 고친 뒤처럼 우리 칸이 이미 맨 위에 있으면 그것을 쓴다
-    if (!ours()) history.pushState({ ...(history.state as object | null), [KEY]: true }, "");
-    url = location.href;
-  } else if (ours() && !leaving) unwind();
-  leaving = false;
+  // 라우터가 새로 고치며 state를 통째로 바꾸면 표시가 지워진다. 같은 칸이면 다시 적는다
+  if (held && !ours() && location.href === url && history.length === length)
+    history.replaceState({ ...(history.state as object | null), [KEY]: true }, "");
+  if (layers.length && !ours()) {
+    // 아래 칸으로 돌아갈 때 브라우저가 열 때의 스크롤 위치로 되돌리지 않게 한다. 이 값은 칸마다 따로 있다
+    restoration = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    history.pushState({ ...(history.state as object | null), [KEY]: true }, "");
+    history.scrollRestoration = restoration;
+  }
+  look();
 }
 function schedule() {
   timer ??= setTimeout(sync);
 }
 
-function onPop(e: PopStateEvent) {
-  if (unwinding) {
-    unwinding = false;
-    // 주소도 화면도 그대로다. 앱의 라우터가 이동으로 여기지 않게 한다
-    if (location.href === url) e.stopImmediatePropagation();
-    return schedule();
-  }
-  if (ours()) {
-    // 링크로 떠나며 남긴 칸이나 앞으로 가기로 닿은 칸. 보일 것이 없으므로 지나친다
-    if (!layers.length) {
-      url = location.href;
-      unwind();
-    }
-    return;
-  }
-  if (!layers.length || location.href !== url) return;
-  e.stopImmediatePropagation();
-  layers.at(-1)!();
-  // 아직 남은 것이 있으면(여러 겹, 닫기를 거절함) 칸을 다시 만든다
-  schedule();
+function onPop() {
+  const left = held;
+  const from = url;
+  look();
+  // 앱의 이동이거나, 이동했다가 우리 칸으로 돌아온 것
+  if (!left || held) return;
+  // Chrome은 popstate가 끝난 뒤에 스크롤을 되돌리므로 곧바로 풀면 소용이 없다
+  setTimeout(() => (history.scrollRestoration = restoration), 300);
+  if (layers.length) {
+    layers.at(-1)!();
+    // 아직 남은 것이 있으면(여러 겹, 닫기를 거절함) 칸을 다시 만든다
+    schedule();
+  } else if (url === from) history.back();
+}
+
+function listen() {
+  if (listening) return;
+  listening = true;
+  addEventListener("popstate", onPop);
+  look();
+}
+
+/** 새로 고침이나 다른 문서에서 돌아와 남은 칸 위에 있으면 이어받는다 */
+export function resumeBack() {
+  if (ours()) listen();
 }
 
 /** 뒤로 가기가 onBack을 부르게 한다. 여러 번 붙이면 마지막 것부터다. 돌려주는 함수로 그만둔다 */
 export function attachBack(onBack: () => void): () => void {
-  if (!listening) addEventListener("popstate", onPop, true);
-  listening = true;
+  listen();
   const layer = () => onBack();
   layers.push(layer);
   schedule();
@@ -67,9 +80,4 @@ export function attachBack(onBack: () => void): () => void {
     layers.splice(layers.indexOf(layer), 1);
     schedule();
   };
-}
-
-/** 링크로 떠나는 중이면 방문 기록을 되감지 않는다. 되감기가 이동을 취소할 수 있다 */
-export function leaveBack() {
-  leaving = true;
 }

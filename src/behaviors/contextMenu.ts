@@ -22,8 +22,10 @@ export function attachContextMenu(el: HTMLElement, { longPress, onOpen }: Contex
   };
   const menu = (e: MouseEvent) => {
     // Android는 우리가 연 다음에도 contextmenu를 보낸다
-    if (press.active()) return e.preventDefault();
+    if (!byKey && press.active()) return e.preventDefault();
     press.cancel();
+    // 안쪽의 다른 메뉴나 앱이 이미 맡았다
+    if (e.defaultPrevented) return;
     const target = e.target as Element;
     if (!onOpen(target, byKey ? target : { x: e.clientX, y: e.clientY })) return;
     e.preventDefault();
