@@ -40,7 +40,7 @@
 ### 선택자 규칙
 
 1. 토큰 정의는 `:where([data-nui-design="ios"]) { … }`로 특이도를 0으로 둔다. 소비자는 `[data-nui-design] { --nui-radius-card: 6px }`(전체)나 `[data-nui-design="ios"] { … }`(하나)로 덮어쓴다.
-2. 컴포넌트 규칙은 (0,1,0)으로 맞춘다: `.nui-button:where([data-variant="primary"])`. 소비자의 `className` 한 개로 덮을 수 있다.
+2. 컴포넌트 규칙은 (0,1,0)으로 맞춘다: `.nui-button:where([data-variant="primary"])`. `base.css`의 규칙은 나중에 불러온 소비자의 `className` 한 개로 덮을 수 있다. 디자인 파일의 `@scope` 안 규칙은 다르다. 특이도가 같으면 **불러온 순서보다 범위가 먼저 비교되어** 범위 없는 규칙을 이긴다. 덮으려면 특이도를 (0,2,0) 이상으로 올린다(`.nui-list-item.mine`).
 3. `@layer`는 쓰지 않는다. 레이어에 넣으면 소비자의 레이어 없는 리셋(`button { background: none }`)에 항상 진다.
 4. 불러오는 순서는 `base.css` → 디자인 파일이다. `styles.css`가 이 순서로 묶는다.
 5. 방향은 논리 속성(`inline-start` 등)으로만 쓴다.
@@ -430,7 +430,7 @@ section.nui-list [data-variant]
   __title? · ul.__body > ListItem* · __description?
 
 li.nui-list-item [data-tone]
-  (button | a | div).__action [data-pressed? aria-current?]
+  (button | a | label | div).__action [data-pressed? aria-current?]
     .nui-press?(누를 수 있을 때) · __leading? · __content > (__label · __description?) · __value? · .nui-icon.__check? · .nui-icon.__chevron?
   __trailing?
 ```
@@ -441,6 +441,8 @@ li.nui-list-item [data-tone]
 | `secondary` | inset grouped | 틈 2로 나뉜 묶음 | 카드 묶음 |
 
 - 스위치처럼 조작 가능한 것은 `__action` 바깥의 `__trailing`에 둔다. 단추 안에 단추가 들어가지 않는다.
+- `htmlFor`에 그 컨트롤의 `id`를 주면 `__action`이 `<label>`이 되어 행 어디를 눌러도 바뀐다. 역할과 초점은 컨트롤 하나에만 있고, 누르기는 브라우저가 한 번만 넘겨 준다. 0.1의 행은 눌러도 바뀌지 않았고 행 전체가 누르는 영역인 것은 Android에서만 공식이라(guidelines 3.5) 저절로 켜지 않는다. `href`나 `onClick`이 있으면 쓰지 않는다.
+- 구분선은 `__content::after`의 **테두리**로 긋는다. 1px보다 얇은 면은 다음 화소로 밀려 행 밖에서 잘린다.
 - `__chevron`은 이동하는 항목(`href` 또는 `navigates`)에만 만든다. iOS만 보인다.
 - `selected`를 주면 `aria-current="true"`를 `__action`에 쓰고 `__check`를 만든다. `__check`는 iOS만 보인다.
 - `tone`은 `neutral`(기본)과 `danger`만 받는다.
@@ -567,7 +569,7 @@ div.nui-progress [role=progressbar aria-label data-shape data-size data-tone ari
   __track · __fill
 ```
 
-`value`를 주지 않으면 `aria-valuenow`가 없고 CSS는 `:not([aria-valuenow])`를 "값을 모름"으로 그린다. `size`는 `circular`의 지름에만 쓰인다. 동작 줄이기에서는 도는 대신 투명도만 천천히 바뀐다.
+`linear`는 값이 0보다 크면 채워진 부분이 적어도 막대 굵기만큼 보인다. `aria-valuenow`는 실제 값 그대로다. `value`를 주지 않으면 `aria-valuenow`가 없고 CSS는 `:not([aria-valuenow])`를 "값을 모름"으로 그린다. `size`는 `circular`의 지름에만 쓰인다. 동작 줄이기에서는 도는 대신 투명도만 천천히 바뀐다.
 
 ---
 

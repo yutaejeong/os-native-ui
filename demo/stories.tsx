@@ -1,4 +1,4 @@
-import { useState, type ComponentType, type ReactNode } from "react";
+import { useId, useState, type ComponentType, type ReactNode } from "react";
 import {
   AppBar, Button, Card, Checkbox, Dialog, IconButton, List, ListItem, Menu, Navigation, Progress, RadioGroup,
   SearchField, SegmentedControl, Sheet, Slider, Switch, TextField, Toaster, useToast,
@@ -126,18 +126,22 @@ const Segments = () => (
   </Stack>
 );
 
-const Lists = () => (
-  <Stack>
-    {(["plain", "secondary"] as const).map((variant) => (
-      <List key={variant} variant={variant} title="설정" description="바꾸면 바로 적용됩니다">
-        <ListItem label="계정" value="hello" leading={<span className="demo-icon"><Glyph d={GEAR} /></span>} navigates onClick={() => {}} />
-        <ListItem label="알림" description="소리와 배지" trailing={<Switch aria-label="알림" defaultChecked />} />
-        <ListItem label="고른 항목" selected onClick={() => {}} />
-        <ListItem label="로그아웃" tone="danger" onClick={() => {}} />
-      </List>
-    ))}
-  </Stack>
-);
+const Lists = () => {
+  const id = useId();
+  return (
+    <Stack>
+      {(["plain", "secondary"] as const).map((variant) => (
+        <List key={variant} variant={variant} title="설정" description="바꾸면 바로 적용됩니다">
+          <ListItem label="계정" value="hello" leading={<span className="demo-icon"><Glyph d={GEAR} /></span>} navigates onClick={() => {}} />
+          <ListItem label="알림" description="소리와 배지" trailing={<Switch aria-label="알림" defaultChecked />} />
+          <ListItem label="진동" description="줄 어디를 눌러도 바뀝니다" htmlFor={`${id}-${variant}`} trailing={<Switch id={`${id}-${variant}`} aria-label="진동" />} />
+          <ListItem label="고른 항목" selected onClick={() => {}} />
+          <ListItem label="로그아웃" tone="danger" onClick={() => {}} />
+        </List>
+      ))}
+    </Stack>
+  );
+};
 
 const Cards = () => (
   <Stack>

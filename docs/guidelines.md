@@ -426,6 +426,7 @@ iOS는 돋보기, 지우기 단추, 자리 표시 글자를 갖춘다. [HIG sear
 Android [SwitchTokens](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/SwitchTokens.kt), Windows [WinUI ToggleSwitch](https://github.com/microsoft/microsoft-ui-xaml/blob/16f0e9438e27871e951f7b68fc2cbd01e98498aa/controls/dev/CommonStyles/ToggleSwitch_themeresources.xaml) [공식 소스 코드]. iOS의 기본 초록은 [HIG toggles](https://developer.apple.com/design/human-interface-guidelines/toggles) [공식 문서].
 
 - **iOS는 목록 행 안에서만 스위치를 쓴다.** 그 밖에서는 토글처럼 동작하는 단추를 쓴다. [HIG toggles](https://developer.apple.com/design/human-interface-guidelines/toggles) [공식 문서] → `Switch`를 막지는 말고 문서에 `ListItem`의 `trailing` 예를 기본으로 보여 준다.
+- 행 전체로 켜고 끄기: Android는 누르기를 부모 행으로 올리고 컨트롤의 콜백은 비우는 방식을 보여 준다. [Android accessibility defaults](https://developer.android.com/develop/ui/compose/accessibility/api-defaults) [공식 문서]. Windows의 SettingsCard는 `IsClickEnabled`를 켜야 카드 전체가 눌리고, 스위치를 넣은 예는 이를 켜지 않는다. [SettingsCard](https://learn.microsoft.com/en-us/dotnet/communitytoolkit/windows/settingscontrols/settingscard) [공식 문서]. iOS의 규정은 찾지 못했다. → 기본은 끄고, `ListItem`의 `htmlFor`로 고르게 한다.
 - 바로 적용되는 설정에만 쓴다. 저장 단추가 필요하면 체크 상자를 쓴다. [MS Learn toggles](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/toggles) [공식 문서]
 - WinUI는 기본으로 "켬/끔" 글자를 옆에 둔다. 문구는 하드코딩할 수 없으므로 선택 prop이 필요하다. [공식 문서, 같은 링크]
 

@@ -65,17 +65,19 @@ export interface ListItemProps extends Omit<ComponentPropsWithoutRef<"li">, "onC
   /** 누르면 다른 화면으로 간다는 표시. href가 있으면 저절로 켜진다 */
   navigates?: boolean;
   onClick?: MouseEventHandler<HTMLElement>;
+  /** trailing에 둔 Switch나 Checkbox의 id. 행 어디를 눌러도 그것이 바뀐다. href나 onClick이 있으면 쓰지 않는다 */
+  htmlFor?: string;
 }
 
 const item = parts("list-item");
 
 export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(function ListItem(
-  { label, description, leading, value, trailing, tone = "neutral", selected, disabled, href, navigates = !!href, onClick, className, ...rest },
+  { label, description, leading, value, trailing, tone = "neutral", selected, disabled, href, navigates = !!href, onClick, htmlFor, className, ...rest },
   ref,
 ) {
   const [inner, action] = useMergedRef<HTMLElement>();
   usePress(inner);
-  const pressable = !!href || !!onClick;
+  const pressable = !!href || !!onClick || !!htmlFor;
   const body = (
     <>
       {pressable && <Press />}
@@ -107,6 +109,11 @@ export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(function ListIt
         <button {...shared} ref={action} type="button" disabled={disabled} onClick={onClick}>
           {body}
         </button>
+      ) : htmlFor ? (
+        // 초점과 역할은 컨트롤에만 있고, 누르기는 브라우저가 한 번만 넘겨 준다
+        <label {...shared} ref={action} htmlFor={disabled ? undefined : htmlFor} aria-disabled={disabled || undefined}>
+          {body}
+        </label>
       ) : (
         <div {...shared} aria-disabled={disabled || undefined}>
           {body}

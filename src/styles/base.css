@@ -327,15 +327,16 @@
 .nui-list-item:where([data-tone="danger"]) { color: var(--nui-color-danger-text); }
 .nui-list-item:where([data-tone="neutral"]) { --_lead: var(--nui-color-text-secondary); }
 .nui-list-item__action { display: flex; flex: 1; align-items: center; gap: var(--nui-list-item-gap); min-inline-size: 0; min-block-size: var(--nui-list-item-height); padding: var(--nui-list-item-padding); border-radius: inherit; font: inherit; letter-spacing: inherit; transition: background-color var(--nui-motion-duration-fast) linear; }
-@media (hover: hover) { .nui-list-item__action:where(button, a):where(:hover) { background: var(--nui-color-subtle-hover); } }
+@media (hover: hover) { .nui-list-item__action:where(button, a, label):where(:hover) { background: var(--nui-color-subtle-hover); } }
 .nui-list-item__action:where([data-pressed]) { background: var(--nui-color-subtle-press); }
 .nui-list-item__action:where([aria-current="true"]) { background: var(--nui-list-item-bg-selected); color: var(--nui-list-item-fg-selected); }
 .nui-list-item__action:where(:disabled, [aria-disabled="true"]) { background: none; color: var(--nui-color-on-disabled); opacity: var(--nui-opacity-disabled); }
 .nui-list-item__leading { display: inline-flex; align-items: center; flex: none; color: var(--_lead, currentColor); }
 .nui-list-item__leading > svg { display: block; inline-size: var(--nui-size-icon-medium); block-size: var(--nui-size-icon-medium); }
 .nui-list-item__content { display: flex; flex-direction: column; flex: 1; min-inline-size: 0; }
-/* 구분선은 글자가 시작하는 자리부터 끝까지 긋는다. 왼쪽 위치를 주지 않으면 글자 묶음의 자리에서 시작한다 */
-.nui-list-item:where(:not(:last-child)) .nui-list-item__content::after { content: ""; position: absolute; bottom: 0; inline-size: 100vw; block-size: var(--nui-list-item-separator-width); background: var(--nui-color-separator); }
+/* 구분선은 글자가 시작하는 자리부터 끝까지 긋는다. 왼쪽 위치를 주지 않으면 글자 묶음의 자리에서 시작한다.
+   1px보다 얇은 면은 다음 픽셀로 밀려 행 밖에서 잘리지만, 테두리는 언제나 화소 하나 이상으로 행 안에 그려진다 */
+.nui-list-item:where(:not(:last-child)) .nui-list-item__content::after { content: ""; position: absolute; bottom: 0; inline-size: 100vw; border-block-end: var(--nui-list-item-separator-width) solid var(--nui-color-separator); }
 .nui-list-item__label { min-inline-size: 0; }
 .nui-list-item__value { flex: none; max-inline-size: 50%; color: var(--nui-color-text-secondary); font: var(--nui-list-item-value-text) var(--nui-font-family); text-align: end; }
 .nui-list-item__trailing { position: relative; display: flex; align-items: center; flex: none; padding-inline-end: var(--nui-list-item-trailing-inset); }
@@ -479,10 +480,11 @@
 .nui-progress:where([data-size="small"]) { --_d: var(--nui-progress-circle-small); }
 .nui-progress:where([data-size="medium"]) { --_d: var(--nui-progress-circle-medium); }
 .nui-progress:where([data-size="large"]) { --_d: var(--nui-progress-circle-large); }
-.nui-progress:where([data-shape="linear"]) { inline-size: 100%; block-size: var(--nui-progress-height); overflow: hidden; border-radius: var(--nui-progress-radius); }
+/* 0보다 크면 막대 굵기만큼은 보인다. aria-valuenow는 실제 값 그대로다 */
+.nui-progress:where([data-shape="linear"]) { --_end: max(calc(var(--nui-run-value, 0) * 100%), min(calc(var(--nui-run-value, 0) * 1000000px), var(--nui-progress-height))); inline-size: 100%; block-size: var(--nui-progress-height); overflow: hidden; border-radius: var(--nui-progress-radius); }
 .nui-progress:where([data-shape="linear"]) > .nui-progress__track { position: absolute; inset-block: calc((100% - var(--nui-progress-track-height)) / 2); inset-inline: 0; border-radius: var(--nui-progress-radius); background: var(--nui-progress-track-bg); }
-.nui-progress:where([data-shape="linear"]) > .nui-progress__fill { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: calc(var(--nui-run-value, 0) * 100%); border-radius: inherit; background: currentColor; transition: inline-size var(--nui-motion-duration-medium) var(--nui-motion-ease-standard); }
-.nui-progress:where([data-shape="linear"][aria-valuenow]) > .nui-progress__track { inset-inline-start: min(100%, calc(var(--nui-run-value, 0) * 100% + var(--nui-progress-gap))); transition: inset-inline-start var(--nui-motion-duration-medium) var(--nui-motion-ease-standard); }
+.nui-progress:where([data-shape="linear"]) > .nui-progress__fill { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: var(--_end); border-radius: inherit; background: currentColor; transition: inline-size var(--nui-motion-duration-medium) var(--nui-motion-ease-standard); }
+.nui-progress:where([data-shape="linear"][aria-valuenow]) > .nui-progress__track { inset-inline-start: min(100%, calc(var(--_end) + var(--nui-progress-gap))); transition: inset-inline-start var(--nui-motion-duration-medium) var(--nui-motion-ease-standard); }
 .nui-progress:where([data-shape="linear"]:not([aria-valuenow])) > .nui-progress__fill { inline-size: 40%; animation: nui-progress 1.6s var(--nui-motion-ease-standard) infinite; }
 .nui-progress:where([data-shape="circular"]) { display: inline-block; inline-size: var(--_d); block-size: var(--_d); vertical-align: middle; }
 .nui-progress:where([data-shape="circular"]) > :is(.nui-progress__track, .nui-progress__fill) { position: absolute; inset: 0; border-radius: 50%; mask: radial-gradient(closest-side, #0000 calc(100% - var(--nui-progress-circle-stroke) - .5px), #000 calc(100% - var(--nui-progress-circle-stroke))); }
@@ -541,6 +543,7 @@
   .nui-navigation__indicator::before { background: none; }
   .nui-navigation__bar { border: 1px solid ButtonBorder; }
   .nui-navigation__badge { background: Highlight; color: HighlightText; }
-  .nui-list-item:where(:not(:last-child)) .nui-list-item__content::after, .nui-menu__separator { forced-color-adjust: none; background: ButtonBorder; block-size: 1px; }
+  .nui-menu__separator { forced-color-adjust: none; background: ButtonBorder; block-size: 1px; }
+  .nui-list-item:where(:not(:last-child)) .nui-list-item__content::after { border-block-end: 1px solid ButtonBorder; }
   .nui-menu__item:where(:hover, :focus) { forced-color-adjust: none; background: Highlight; color: HighlightText; --_lead: currentColor; }
 }

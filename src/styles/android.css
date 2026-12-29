@@ -140,7 +140,7 @@
   .nui-text-field:where([data-variant="outline"]) > .nui-text-field__label { margin-block-start: .5rem; }
   /* 테두리는 라벨 자리를 비우고 그린다 */
   .nui-text-field:where([data-variant="outline"]:has(.nui-text-field__label)) .nui-text-field__control { border-color: transparent; box-shadow: none; }
-  .nui-text-field:where([data-variant="outline"]:has(.nui-text-field__label)) .nui-text-field__outline { display: block; box-sizing: border-box; position: absolute; inset: -.5rem -1px -1px; min-inline-size: 0; margin: 0; padding: 0 11px; border: 1px solid var(--_border); border-radius: 4px; pointer-events: none; text-align: start; }
+  .nui-text-field:where([data-variant="outline"]:has(.nui-text-field__label)) .nui-text-field__outline { display: block; box-sizing: border-box; position: absolute; inset: -.5rem -1px -1px; min-inline-size: 0; margin: 0; padding: 0 11px; border: 1px solid var(--_border); border-radius: var(--nui-text-field-outline-radius); pointer-events: none; text-align: start; }
   .nui-text-field:where([data-variant="outline"]:has(.nui-text-field__label):has(.nui-text-field__input:focus)) .nui-text-field__outline { border: 3px solid var(--_border-focus); padding-inline: 9px; }
   .nui-text-field__notch { inline-size: auto; max-inline-size: .01px; block-size: 1rem; padding: 0; overflow: hidden; font: 400 .75rem / 1rem var(--nui-font-family); white-space: nowrap; visibility: hidden; transition: max-inline-size 100ms linear; }
   .nui-text-field:where(:has(.nui-text-field__input:focus), :has(.nui-text-field__input:not(:placeholder-shown))) .nui-text-field__notch { max-inline-size: 100%; padding-inline: 4px; }
