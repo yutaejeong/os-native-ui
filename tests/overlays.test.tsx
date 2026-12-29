@@ -123,7 +123,9 @@ describe("history", () => {
   const held = () => !!(history.state as { nuiLayer?: boolean } | null)?.nuiLayer;
   const back = async () => {
     history.back();
-    await tick();
+    // React 18의 act는 끝날 때에야 그린다
+    await tick(20);
+    await tick(60);
   };
   afterEach(() => tick(60));
 

@@ -74,7 +74,7 @@ export function useBack(active: boolean, onBack: () => void) {
   useIsoLayoutEffect(() => {
     latest.current = onBack;
   });
-  useEffect(() => (active ? attachBack(() => latest.current()) : undefined), [active]);
+  useIsoLayoutEffect(() => (active ? attachBack(() => latest.current()) : undefined), [active]);
 }
 
 /** 스크롤 영역 아래에 내용이 더 있는지. 다시 그릴 때마다 새로 잰다 */

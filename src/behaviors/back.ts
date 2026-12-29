@@ -16,6 +16,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let listening = false;
 /** 앱이 쓰던 스크롤 복원 방식 */
 let restoration: ScrollRestoration = "auto";
+let restoring: ReturnType<typeof setTimeout> | undefined;
 
 const ours = () => !!(history.state as Record<string, unknown> | null)?.[KEY];
 const look = () => {
@@ -32,15 +33,18 @@ function sync() {
     history.replaceState({ ...(history.state as object | null), [KEY]: true }, "");
   if (layers.length && !ours()) {
     // 아래 칸으로 돌아갈 때 브라우저가 열 때의 스크롤 위치로 되돌리지 않게 한다. 이 값은 칸마다 따로 있다
-    restoration = history.scrollRestoration;
+    // 되돌리기를 기다리는 중이면 지금 값은 우리가 넣은 것이다
+    if (restoring === undefined) restoration = history.scrollRestoration;
+    clearTimeout(restoring);
+    restoring = undefined;
     history.scrollRestoration = "manual";
     history.pushState({ ...(history.state as object | null), [KEY]: true }, "");
     history.scrollRestoration = restoration;
   }
   look();
 }
-function schedule() {
-  timer ??= setTimeout(sync);
+function schedule(ms = 0) {
+  timer ??= setTimeout(sync, ms);
 }
 
 function onPop() {
@@ -50,17 +54,22 @@ function onPop() {
   // 앱의 이동이거나, 이동했다가 우리 칸으로 돌아온 것
   if (!left || held) return;
   // Chrome은 popstate가 끝난 뒤에 스크롤을 되돌리므로 곧바로 풀면 소용이 없다
-  setTimeout(() => (history.scrollRestoration = restoration), 300);
+  clearTimeout(restoring);
+  restoring = setTimeout(() => {
+    restoring = undefined;
+    history.scrollRestoration = restoration;
+  }, 300);
   if (layers.length) {
     layers.at(-1)!();
-    // 아직 남은 것이 있으면(여러 겹, 닫기를 거절함) 칸을 다시 만든다
-    schedule();
+    // 아직 남은 것이 있으면(여러 겹, 닫기를 거절함) 칸을 다시 만든다. 앱이 닫힘을 그릴 시간을 준다(React 18은 늦다)
+    schedule(50);
   } else if (url === from) history.back();
 }
 
 function listen() {
   if (listening) return;
   listening = true;
+  restoration = history.scrollRestoration;
   addEventListener("popstate", onPop);
   look();
 }
