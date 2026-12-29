@@ -1,0 +1,14 @@
+/* 개발용 페이지의 틀 */
+body { margin: 0; font: 14px/1.5 system-ui, sans-serif; background: #e9e9ee; color: #16161a; }
+.demo-bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 1px solid #0002; }
+.demo-bar label { display: inline-flex; gap: 6px; align-items: center; }
+.demo-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(300px, 1fr)); gap: 16px; padding: 16px; overflow-x: auto; }
+.demo-pane { display: block; min-height: 220px; padding: 16px; border-radius: 12px; background: var(--nui-color-bg); color: var(--nui-color-text); }
+.demo-pane > h2 { margin: 0 0 12px; font-size: 13px; font-weight: 600; opacity: .65; }
+.demo-pane section { margin-block: 20px; }
+.demo-pane h3 { margin: 0 0 8px; font-size: 12px; font-weight: 500; opacity: .6; }
+.demo-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.demo-stack { display: grid; gap: 14px; }
+.demo-icon { display: inline-grid; width: 1.4em; }
+.demo-media { height: 90px; background: linear-gradient(120deg, #7b6cf6, #f27fa5); }
+.demo-frame { height: 420px; overflow: auto; border: 1px solid #8884; border-radius: 12px; }

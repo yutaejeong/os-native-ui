@@ -1,0 +1,263 @@
+import { useState, type ComponentType, type ReactNode } from "react";
+import {
+  AppBar, Button, Card, Checkbox, Dialog, IconButton, List, ListItem, Menu, Navigation, Progress, RadioGroup,
+  SearchField, SegmentedControl, Sheet, Slider, Switch, TextField, Toaster, useToast,
+} from "../src/index.js";
+
+/** 데모용 아이콘. 24 격자에 직접 그린 것 */
+const Glyph = ({ d, fill }: { d: string; fill?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill={fill ? "currentColor" : "none"} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+    <path d={d} />
+  </svg>
+);
+const HOME = "M4 11l8-7l8 7v9h-5v-6h-6v6H4z";
+const BOOKS = "M5 4h4v16H5zM11 4h4v16h-4zM17 6l3 13";
+const GEAR = "M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M5.6 18.4l2.2-2.2M16.2 7.8l2.2-2.2";
+const HEART = "M12 20C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 12 19 15 12 20z";
+const PLUS = "M12 5v14M5 12h14";
+const MORE = "M5.5 12a.5.5 0 1 0 1 0a.5.5 0 0 0-1 0zM11.5 12a.5.5 0 1 0 1 0a.5.5 0 0 0-1 0zM17.5 12a.5.5 0 1 0 1 0a.5.5 0 0 0-1 0z";
+const BACK = "M15 5l-7 7l7 7";
+
+const Row = ({ children }: { children: ReactNode }) => <div className="demo-row">{children}</div>;
+const Stack = ({ children }: { children: ReactNode }) => <div className="demo-stack">{children}</div>;
+const sizes = ["small", "medium", "large"] as const;
+
+function Buttons() {
+  return (
+    <Stack>
+      <Row>
+        <Button variant="primary">확인</Button>
+        <Button>취소</Button>
+        <Button variant="outline">자세히</Button>
+        <Button variant="plain">건너뛰기</Button>
+      </Row>
+      <Row>
+        <Button variant="primary" tone="danger">삭제</Button>
+        <Button tone="danger">비우기</Button>
+        <Button variant="plain" tone="danger">제거</Button>
+      </Row>
+      <Row>
+        {sizes.map((s) => <Button key={s} size={s} variant="primary" icon={<Glyph d={PLUS} />}>추가</Button>)}
+      </Row>
+      <Row>
+        <Button variant="primary" loading>저장</Button>
+        <Button variant="primary" disabled>저장</Button>
+        <Button disabled>취소</Button>
+        <Button variant="plain" disabled>닫기</Button>
+      </Row>
+    </Stack>
+  );
+}
+
+function IconButtons() {
+  const [on, setOn] = useState(true);
+  return (
+    <Row>
+      <IconButton label="더 보기"><Glyph d={MORE} /></IconButton>
+      <IconButton label="추가" variant="primary"><Glyph d={PLUS} /></IconButton>
+      <IconButton label="추가" variant="secondary"><Glyph d={PLUS} /></IconButton>
+      <IconButton label="추가" variant="outline"><Glyph d={PLUS} /></IconButton>
+      <IconButton label="좋아요" pressed={on} onClick={() => setOn(!on)}><Glyph d={HEART} fill={on} /></IconButton>
+      <IconButton label="추가" disabled><Glyph d={PLUS} /></IconButton>
+    </Row>
+  );
+}
+
+const Fields = () => (
+  <Stack>
+    <TextField label="이름" description="다른 사람에게 보입니다" />
+    <TextField label="이메일" defaultValue="hello" error="이메일 주소를 확인해 주세요" />
+    <TextField label="금액" variant="secondary" defaultValue="12000" trailing="원" inputMode="numeric" />
+    <TextField label="메모" multiline rows={2} placeholder="자유롭게 적어 주세요" />
+    <TextField label="잠긴 값" defaultValue="바꿀 수 없음" disabled />
+  </Stack>
+);
+
+const Search = () => (
+  <Stack>
+    <SearchField label="검색" clearLabel="지우기" cancelLabel="취소" placeholder="검색" />
+    <SearchField label="검색" clearLabel="지우기" defaultValue="재즈" />
+  </Stack>
+);
+
+function Toggles() {
+  const [some, setSome] = useState([true, false]);
+  const all = some.every(Boolean);
+  return (
+    <Stack>
+      <Row>
+        <Switch label="알림" defaultChecked />
+        <Switch label="위치" onLabel="켬" offLabel="끔" />
+        <Switch label="잠김" disabled />
+        <Switch label="잠김" disabled defaultChecked />
+      </Row>
+      <Checkbox label="모두" checked={all} indeterminate={!all && some.some(Boolean)} onCheckedChange={(v) => setSome([v, v])} />
+      <Checkbox label="메일" description="하루에 한 번 보냅니다" checked={some[0]} onCheckedChange={(v) => setSome([v, some[1]!])} />
+      <Checkbox label="문자" checked={some[1]} onCheckedChange={(v) => setSome([some[0]!, v])} />
+      <Checkbox label="쓸 수 없음" disabled defaultChecked />
+    </Stack>
+  );
+}
+
+const Radios = () => (
+  <RadioGroup
+    label="화질"
+    defaultValue="auto"
+    options={[
+      { value: "auto", label: "자동", description: "네트워크에 맞춥니다" },
+      { value: "high", label: "높음" },
+      { value: "low", label: "낮음", disabled: true },
+    ]}
+  />
+);
+
+const Sliders = () => (
+  <Stack>
+    <Slider label="밝기" defaultValue={40} />
+    <Slider aria-label="크기" defaultValue={70} leading="가" trailing={<b>가</b>} />
+    <Slider aria-label="잠김" defaultValue={30} disabled />
+  </Stack>
+);
+
+const Segments = () => (
+  <Stack>
+    <SegmentedControl label="기간" options={["일", "주", "월", "년"].map((v) => ({ value: v, label: v }))} defaultValue="주" />
+    <SegmentedControl label="기간" disabled options={["일", "주", "월"].map((v) => ({ value: v, label: v }))} />
+  </Stack>
+);
+
+const Lists = () => (
+  <Stack>
+    {(["plain", "secondary"] as const).map((variant) => (
+      <List key={variant} variant={variant} title="설정" description="바꾸면 바로 적용됩니다">
+        <ListItem label="계정" value="hello" leading={<span className="demo-icon"><Glyph d={GEAR} /></span>} navigates onClick={() => {}} />
+        <ListItem label="알림" description="소리와 배지" trailing={<Switch aria-label="알림" defaultChecked />} />
+        <ListItem label="고른 항목" selected onClick={() => {}} />
+        <ListItem label="로그아웃" tone="danger" onClick={() => {}} />
+      </List>
+    ))}
+  </Stack>
+);
+
+const Cards = () => (
+  <Stack>
+    <Card actions={<Button size="small">열기</Button>}>기본 카드</Card>
+    <Card variant="outline">테두리 카드</Card>
+    <Card variant="raised" onClick={() => {}} media={<div className="demo-media" />}>누를 수 있는 카드</Card>
+  </Stack>
+);
+
+const Progresses = () => (
+  <Stack>
+    <Progress aria-label="받는 중" value={60} />
+    <Progress aria-label="기다리는 중" />
+    <Row>
+      {sizes.map((s) => <Progress key={s} aria-label="기다리는 중" shape="circular" size={s} />)}
+      <Progress aria-label="받는 중" shape="circular" value={60} />
+    </Row>
+  </Stack>
+);
+
+function Overlays() {
+  const [grid, setGrid] = useState(true);
+  const [open, setOpen] = useState<"dialog" | "danger" | "three" | "sheet" | null>(null);
+  const bind = (name: NonNullable<typeof open>) => ({ open: open === name, onOpenChange: (v: boolean) => setOpen(v ? name : null) });
+  return (
+    <Row>
+      <Button onClick={() => setOpen("dialog")}>대화 상자</Button>
+      <Button onClick={() => setOpen("danger")}>위험한 확인</Button>
+      <Button onClick={() => setOpen("three")}>단추 셋</Button>
+      <Button onClick={() => setOpen("sheet")}>시트</Button>
+      <Menu
+        trigger={(p) => <Button {...p}>메뉴</Button>}
+        items={[
+          { label: "격자로 보기", checked: grid, onSelect: () => setGrid(!grid) },
+          { label: "이름 바꾸기", hint: "F2" },
+          { label: "옮기기", disabled: true },
+          "separator",
+          { label: "삭제", tone: "danger" },
+        ]}
+      />
+      <Dialog {...bind("dialog")} title="위치를 사용할까요?" actions={[{ label: "허용", role: "confirm" }, { label: "안 함", role: "cancel" }]}>
+        가까운 매장을 보여 주는 데만 씁니다.
+      </Dialog>
+      <Dialog {...bind("danger")} title="재생 목록을 지울까요?" alert actions={[{ label: "지우기", role: "confirm", tone: "danger" }, { label: "취소", role: "cancel" }]}>
+        되돌릴 수 없습니다.
+      </Dialog>
+      <Dialog
+        {...bind("three")}
+        title="바뀐 내용을 저장할까요?"
+        actions={[{ label: "저장", role: "confirm" }, { label: "저장 안 함", role: "other" }, { label: "취소", role: "cancel" }]}
+      />
+      <Sheet {...bind("sheet")} title="필터" closeLabel="닫기" confirm={{ label: "완료" }}>
+        <Stack>
+          <Radios />
+          <TextField label="키워드" />
+          <Toggles />
+        </Stack>
+      </Sheet>
+    </Row>
+  );
+}
+
+function Toasts() {
+  const Buttons = () => {
+    const toast = useToast();
+    return (
+      <Row>
+        <Button onClick={() => toast.show({ title: "저장했습니다" })}>알림</Button>
+        <Button onClick={() => toast.show({ title: "삭제했습니다", action: { label: "실행 취소", onSelect: () => {} } })}>동작이 있는 알림</Button>
+        <Button onClick={() => toast.show({ title: "올리지 못했습니다", description: "연결을 확인해 주세요", tone: "danger", icon: <Glyph d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7.5v5.5M12 16.5h.01" /> })}>오류 알림</Button>
+      </Row>
+    );
+  };
+  return <Toaster label="알림" closeLabel="닫기"><Buttons /></Toaster>;
+}
+
+const items = [
+  { value: "home", label: "홈", icon: <Glyph d={HOME} />, selectedIcon: <Glyph d={HOME} fill /> },
+  { value: "library", label: "보관함", icon: <Glyph d={BOOKS} />, selectedIcon: <Glyph d={BOOKS} fill />, badge: 3, badgeLabel: "새 항목 3개" },
+  { value: "settings", label: "설정", icon: <Glyph d={GEAR} />, badge: true, badgeLabel: "확인할 것 있음" },
+];
+
+/** 틀의 너비에 반응하므로 창 크기나 ?design=으로 폭을 바꿔 가며 본다 */
+const Shell = () => (
+  <div className="demo-frame">
+    <Navigation label="주 메뉴" items={items} defaultValue="home" toggleLabel="메뉴">
+      <AppBar
+        title="보관함"
+        size="large"
+        leading={<IconButton label="뒤로"><Glyph d={BACK} /></IconButton>}
+        trailing={<IconButton label="더 보기"><Glyph d={MORE} /></IconButton>}
+      />
+      <List>
+        {Array.from({ length: 14 }, (_, i) => <ListItem key={i} label={`노래 ${i + 1}`} description="음악가" onClick={() => {}} />)}
+      </List>
+    </Navigation>
+  </div>
+);
+const Bar = () => (
+  <div className="demo-frame" style={{ height: 180 }}>
+    <AppBar title="재생 목록" leading={<IconButton label="뒤로"><Glyph d={BACK} /></IconButton>} trailing={<Button variant="plain">편집</Button>} />
+    <List>{Array.from({ length: 6 }, (_, i) => <ListItem key={i} label={`노래 ${i + 1}`} />)}</List>
+  </div>
+);
+
+/** 컴포넌트마다 한 항목. 모든 디자인에 같은 코드가 그려진다 */
+export const stories: { name: string; Story: ComponentType }[] = [
+  { name: "Button", Story: Buttons },
+  { name: "IconButton", Story: IconButtons },
+  { name: "TextField", Story: Fields },
+  { name: "SearchField", Story: Search },
+  { name: "Switch · Checkbox", Story: Toggles },
+  { name: "RadioGroup", Story: Radios },
+  { name: "Slider", Story: Sliders },
+  { name: "SegmentedControl", Story: Segments },
+  { name: "List", Story: Lists },
+  { name: "Card", Story: Cards },
+  { name: "Progress", Story: Progresses },
+  { name: "Dialog · Sheet · Menu", Story: Overlays },
+  { name: "Toast", Story: Toasts },
+  { name: "Navigation · AppBar", Story: Shell },
+  { name: "AppBar", Story: Bar },
+];

@@ -1,0 +1,320 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/hero-dark.webp">
+  <img alt="iOS, Android, Windows 판 위에 떠 있는 os-native-ui의 같은 컴포넌트들" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/hero-light.webp" width="100%">
+</picture>
+
+# os-native-ui
+
+**한 벌의 React 컴포넌트로 iOS, Android, Windows에서 각각 네이티브처럼.**
+
+[![npm](https://img.shields.io/npm/v/os-native-ui)](https://www.npmjs.com/package/os-native-ui)
+[![license](https://img.shields.io/npm/l/os-native-ui)](https://github.com/yutaejeong/os-native-ui/blob/main/LICENSE)
+[![types](https://img.shields.io/npm/types/os-native-ui)](https://www.typescriptlang.org/)
+![runtime dependencies: 0](https://img.shields.io/badge/runtime_dependencies-0-brightgreen)
+
+[English](https://github.com/yutaejeong/os-native-ui/blob/main/README.md) · 한국어
+
+</div>
+
+`<Switch>`는 한 번만 쓰면 됩니다. 아이폰에서는 Liquid Glass 느낌의 스위치, Android 폰에서는 Material 3, Windows PC에서는 Fluent 2로 보입니다.
+
+- **API는 하나입니다.** 플랫폼별 컴포넌트도, `if (isIOS)`도 필요 없습니다.
+- **자동으로, 또는 원하는 대로.** 기기에 맞추거나, 앱 전체나 일부에 디자인 하나를 강제할 수 있습니다.
+- **색만 바뀌지 않습니다.** 대화 상자의 버튼 순서, 시트를 끌어 닫는 동작, 메뉴 위치, 내비게이션 배치도 플랫폼을 따릅니다.
+- **서버 렌더링을 고려했습니다.** 첫 화면이 그려지기 전에 디자인이 정해지고 hydration이 어긋나지 않습니다.
+- **런타임 의존성이 없습니다.** peer로 React 18 이상만 있으면 됩니다.
+
+## 같은 코드, 세 디자인
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-screen-dark.webp">
+  <img alt="같은 설정 화면을 iOS, Android, Windows 디자인으로 그린 모습" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-screen-light.webp" width="100%">
+</picture>
+
+아래 대화 상자의 버튼 순서는 디자인이 정합니다. 코드에는 어느 버튼이 확인이고 어느 버튼이 취소인지만 적습니다.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-dialog-dark.webp">
+  <img alt="같은 삭제 확인 창을 세 디자인으로 그린 모습. Windows만 버튼 순서가 다르다" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-dialog-light.webp" width="100%">
+</picture>
+
+<sub>두 이미지 모두 실제 컴포넌트를 데스크톱 Chrome에서 찍은 것이며, 글꼴은 그 PC에 있는 것을 썼습니다.</sub>
+
+## 빠른 시작
+
+```sh
+npm install os-native-ui
+```
+
+```tsx
+import { Button, List, ListItem, NativeUI, Switch } from "os-native-ui";
+import "os-native-ui/styles.css";
+
+export function App() {
+  return (
+    <NativeUI>
+      <List variant="secondary" title="설정">
+        <ListItem label="알림" trailing={<Switch aria-label="알림" defaultChecked />} />
+      </List>
+      <Button variant="primary">저장</Button>
+    </NativeUI>
+  );
+}
+```
+
+`<NativeUI>`는 레이아웃 상자를 만들지 않고 페이지 배경도 칠하지 않습니다. 배경까지 맞추려면 그 안의 요소에 `background: var(--nui-color-bg)`처럼 토큰을 쓰세요.
+
+### Next.js (App Router)
+
+컴포넌트에 이미 `"use client"`가 있어서 서버 레이아웃에서 바로 감쌀 수 있습니다.
+
+```tsx
+// app/layout.tsx
+import type { ReactNode } from "react";
+import { NativeUI } from "os-native-ui";
+import "os-native-ui/styles.css";
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="ko">
+      <body>
+        <NativeUI>{children}</NativeUI>
+      </body>
+    </html>
+  );
+}
+```
+
+서버 HTML에는 첫 화면이 그려지기 전에 디자인을 고르는 작은 인라인 스크립트가 들어갑니다. 콘텐츠 보안 정책(CSP)을 쓴다면 `<NativeUI>`에 `nonce`를 주거나, 내보낸 `DETECT_SCRIPT`로 해시를 만드세요. 서버 코드에서는 `os-native-ui/detect`의 `detectDesign(userAgent)`가 요청 헤더만으로 같은 답을 줍니다(셋 중 어느 것도 아니면 `null`). 단, 자신을 Mac이라고 밝히는 iPad와 iPhone은 브라우저에서만 구별됩니다.
+
+## 디자인 고르기
+
+| 기기 | `design="auto"`의 결과 |
+|---|---|
+| iPhone, iPad(자신을 Mac이라고 밝힐 때 포함) | `ios` |
+| Android | `android` |
+| Windows | `windows` |
+| macOS, Linux 등 그 밖의 기기 | `fallback`. 바꾸지 않으면 `windows` |
+
+```tsx
+import { Button, NativeUI, useDesign } from "os-native-ui";
+
+const Current = () => <p>지금 디자인: {useDesign()}</p>;
+
+export const Designs = () => (
+  <>
+    {/* 기기에 맞추고, macOS와 Linux에서는 iOS 디자인을 쓴다 */}
+    <NativeUI fallback="ios">
+      <Current />
+    </NativeUI>
+
+    {/* 언제나 Material 3, 언제나 어둡게 */}
+    <NativeUI design="android" scheme="dark">
+      <Button variant="primary">저장</Button>
+
+      {/* 중첩하면 이 부분만 바뀐다 */}
+      <NativeUI design="windows">
+        <Button variant="primary">저장</Button>
+      </NativeUI>
+    </NativeUI>
+  </>
+);
+```
+
+`scheme`의 기본값은 `"system"`이고 `"light"`와 `"dark"`도 됩니다. 중첩한 공급자는 적지 않은 값을 바깥에서 물려받습니다.
+
+## 브랜드 색
+
+```tsx
+import { Button, NativeUI } from "os-native-ui";
+
+export const Branded = () => (
+  <NativeUI accent="#0f766e" accentDark="#5eead4">
+    <Button variant="primary">저장</Button>
+  </NativeUI>
+);
+```
+
+`#hex`와 `rgb()` 색이면 그 위의 글자색을 알아서 고릅니다. 흰색이 4.5:1을 넘으면 흰색, 아니면 검은색입니다. 다른 형식의 색이면 `onAccent`와 `onAccentDark`를 직접 주세요. `accent`가 없으면 디자인마다 원래의 기본 색을 씁니다.
+
+## 대화 상자, 메뉴, 토스트
+
+동작의 **뜻**만 적으면 자리와 모양은 디자인이 정합니다.
+
+```tsx
+import { useState } from "react";
+import { Button, Dialog, Menu, Toaster, useToast } from "os-native-ui";
+
+function Backup() {
+  const [open, setOpen] = useState(false);
+  const toast = useToast();
+  return (
+    <>
+      <Menu
+        trigger={(props) => <Button {...props}>백업</Button>}
+        items={[
+          { label: "지금 백업", onSelect: () => toast.show({ title: "백업을 시작했습니다" }) },
+          "separator",
+          { label: "삭제", tone: "danger", onSelect: () => setOpen(true) },
+        ]}
+      />
+      <Dialog
+        alert
+        open={open}
+        onOpenChange={setOpen}
+        title="이 백업을 삭제할까요?"
+        actions={[
+          { role: "confirm", label: "삭제", tone: "danger", onSelect: () => toast.show({ title: "삭제했습니다" }) },
+          { role: "cancel", label: "취소" },
+        ]}
+      >
+        되돌릴 수 없습니다.
+      </Dialog>
+    </>
+  );
+}
+
+// <NativeUI> 안에 그린다
+export const Example = () => (
+  <Toaster label="알림" closeLabel="닫기">
+    <Backup />
+  </Toaster>
+);
+```
+
+토스트는 차례를 기다리지만 오류는 예외입니다. `tone: "danger"`인 토스트는 다른 오류가 자리를 다 채우지 않은 한 바로 나타납니다. 자리가 없으면 다른 토스트가 잠시 비켰다가 다시 나오므로 그 안의 "실행 취소"를 잃지 않습니다.
+
+라이브러리에는 정해진 문구가 없습니다. 스크린 리더용 이름까지 모두 직접 주므로 어떤 언어에서도 쓸 수 있습니다.
+
+## 컴포넌트
+
+| 컴포넌트 | iOS | Android | Windows |
+|---|---|---|---|
+| `Button` | 캡슐 버튼 | filled, tonal, outlined, text | accent, 기본, outline, subtle |
+| `IconButton` | 둥근 버튼 | 아이콘 버튼 | subtle 버튼 |
+| `TextField` | 둥근 입력란, 라벨은 위 | outlined·filled, 떠오르는 라벨 | 아래 선이 있는 입력 상자 |
+| `SearchField` | 캡슐, 입력 중 취소 버튼 | 검색 바 | 검색 상자 |
+| `Switch` | 초록 토글 | Material 스위치 | 토글 스위치 |
+| `Checkbox` | 둥근 체크 표시 ¹ | 체크박스 | 체크박스 |
+| `RadioGroup` | 라디오처럼 동작하는 선택 목록 ¹ | 라디오 버튼 | 라디오 버튼 |
+| `Slider` | 가는 트랙, 캡슐 손잡이 | 굵은 트랙, 막대 손잡이 | 가는 트랙, 둥근 손잡이 |
+| `SegmentedControl` | 끌 수 있는 선택면 | 연결된 버튼 그룹 | 선택 막대(SelectorBar) |
+| `List`, `ListItem` | plain, inset grouped | 표준, 나뉜 묶음 | 목록, 카드 묶음 |
+| `Card` | 묶음 배경 | filled, outlined, elevated | 카드 |
+| `Dialog` | 알림 창 | 기본 대화 상자 | 콘텐츠 대화 상자 |
+| `Sheet` | 끌어서 닫는 시트 | 하단 시트 | 옆 서랍 |
+| `Menu` | 유리 메뉴 | 메뉴 | 메뉴 플라이아웃 |
+| `Navigation` | 끌 수 있는 렌즈가 있는 떠 있는 탭 바 | 내비게이션 바, 넓으면 레일 | 내비게이션 창 |
+| `AppBar` | 가운데 제목 또는 큰 제목 | 작은·큰 상단 바 | 페이지 제목 |
+| `Toast` (`Toaster`, `useToast`) | 유리 알림 ¹ | 스낵바 | 토스트 |
+| `Progress` | 선형, 스피너 | 선형, 원형 | 진행 막대, 진행 링 |
+
+¹ iOS에는 표준 요소가 없습니다. [솔직한 한계](#솔직한-한계)를 보세요.
+
+모든 컴포넌트가 같은 말을 씁니다.
+
+| prop | 값 |
+|---|---|
+| `variant` | `primary` `secondary` `outline` `plain`, 카드에는 `raised` |
+| `size` | `small` `medium` `large` |
+| `tone` | `neutral` `accent` `danger` `success` `warning` |
+
+컴포넌트마다 뜻이 있는 값만 받으며, 어떤 값인지는 TypeScript가 알려 줍니다.
+
+## 구조
+
+Java의 인터페이스 하나와 여러 구현체를 떠올리면 됩니다. 계약에는 모든 클래스, 속성, 토큰의 이름이 있습니다. `base.css`는 골격을 한 번만 구현하고, 디자인 파일은 똑같은 토큰에 각자의 값을 줍니다.
+
+```mermaid
+flowchart TB
+  C["contract.ts<br/>인터페이스: 이름만"]
+  C --> B["base.css<br/>골격, 한 번만 작성"]
+  C --> I["ios.css"] & A["android.css"] & W["windows.css"]
+  C --> D["DesignBehavior<br/>동작의 인터페이스"]
+  D --> R["React 컴포넌트<br/>어떤 디자인인지 묻지 않음"]
+```
+
+디자인이 토큰을 빠뜨리거나 더 만들면, 또는 `base.css`에 디자인 이름이 나오면 테스트가 실패합니다. 전체 명세는 [docs/interface.md](https://github.com/yutaejeong/os-native-ui/blob/main/docs/interface.md)에 있습니다.
+
+### 토큰 덮어쓰기
+
+디자인 파일은 토큰을 특이도 0으로 정의하므로 어떤 선택자로도 덮어쓸 수 있습니다.
+
+```css
+/* 모든 디자인 */
+[data-nui-design] {
+  --nui-radius-card: 6px;
+}
+
+/* 디자인 하나 */
+[data-nui-design="android"] {
+  --nui-button-radius-medium: 8px;
+}
+```
+
+모든 곳에 원하는 글꼴을 쓰려면 `<NativeUI>`나 그 바깥 요소에 `--nui-font`를 주세요. 컴포넌트 규칙은 `className` 하나로 덮을 수 있습니다.
+
+### 필요한 스타일만 불러오기
+
+`styles.css`에는 세 디자인이 모두 들어 있습니다. 디자인을 강제한다면 `base.css`를 먼저, 필요한 것만 불러오세요.
+
+```ts
+import "os-native-ui/base.css";
+import "os-native-ui/ios.css";
+```
+
+### 새 디자인 추가
+
+1. `src/styles`의 디자인 파일 하나를 복사해 모든 토큰에 값을 줍니다.
+2. `src/behaviors/designs.ts`에 `DesignBehavior` 객체를 하나 더합니다.
+3. `src/styles/contract.ts`의 `DESIGNS`에 이름을 더합니다. 자동으로 고르게 하려면 `src/detect.ts`에도 더합니다.
+
+빠진 것은 타입 검사와 테스트가 알려 줍니다. 컴포넌트와 `base.css`는 고치지 않습니다.
+
+## 접근성
+
+- `<button>`, `<input>`, `<dialog>`, popover 같은 네이티브 요소로 만들었습니다. 폼, 초점, Escape 키는 브라우저가 정한 대로 동작합니다.
+- 이름이 없으면 안 되는 컨트롤은 타입이 라벨을 요구합니다.
+- 메뉴는 화살표, Home, End, 글자로 찾기, Escape를 지원하고 닫히면 버튼으로 초점을 돌려줍니다.
+- 보이는 순서와 초점 순서가 같습니다. 예외는 하나로, 좁은 화면의 하단 막대는 초점을 먼저 받습니다. `skipLabel`을 주면 건너뛰는 링크가 생깁니다.
+- 움직임 줄이기, 대비 증가, 투명도 줄이기, 강제 색상, 오른쪽에서 왼쪽으로 쓰는 글에 맞춰 스타일이 바뀝니다.
+- 글자 대비를 토큰에서 계산해 테스트합니다. 플랫폼 공식 색 일부는 기본 상태에서 4.5:1에 못 미치며 [tests/contrast.test.ts](https://github.com/yutaejeong/os-native-ui/blob/main/tests/contrast.test.ts)에 적어 두었습니다. `prefers-contrast: more`에는 예외가 없습니다.
+
+## 브라우저 지원
+
+| Chrome, Edge | Safari | Firefox |
+|---|---|---|
+| 123 | 17.5 | 125 |
+
+사용한 CSS 기능으로 정한 하한입니다. Firefox 146 전에는 `@scope`가 없어 일부 플랫폼별 장식이 보이지 않습니다.
+
+## 솔직한 한계
+
+공개된 세 가이드라인을 독자적으로 해석한 것이며, 시스템 UI를 옮긴 것이 아닙니다.
+
+- **iOS 치수는 대부분 추정입니다.** Apple의 Human Interface Guidelines는 원칙을 설명하지만 수치는 거의 밝히지 않습니다. 크기, 모서리, 움직임, 유리 값은 저희의 해석입니다.
+- **iOS에는 표준 체크박스, 라디오 버튼, 토스트가 없습니다.** 같은 코드가 그대로 돌아가도록 넣은 것이고 모양은 직접 정했습니다.
+- **Android의 브랜드 색은 근삿값입니다.** `accent`를 주면 관련 색을 CSS로 섞어 만듭니다. Material의 색 알고리즘으로 만든 색이 아닙니다.
+- **실제 기기, Safari, Firefox에서는 아직 확인하지 못했습니다.** 지금까지의 화면 확인은 Windows의 데스크톱 Chrome에서 했습니다. 제보를 환영합니다.
+- **시스템 글꼴과 아이콘은 들어 있지 않습니다.** 글자는 기기의 글꼴로 보이고, 아이콘은 직접 넣어야 합니다.
+
+## 개발
+
+```sh
+npm install
+npm run dev        # 컴포넌트 모아 보기
+npm test
+npm run typecheck
+npm run check:css  # CSS가 계약을 지키는지 검사
+node tools/capture-hero.ts  # 위 이미지 다시 만들기(Chrome과 ffmpeg 필요)
+```
+
+버그 제보와 풀 리퀘스트는 [이슈](https://github.com/yutaejeong/os-native-ui/issues)로 보내 주세요. 화면 문제라면 기기, 브라우저 버전, 스크린샷을 함께 적어 주시면 좋습니다.
+
+## 라이선스
+
+[MIT](https://github.com/yutaejeong/os-native-ui/blob/main/LICENSE)
+
+Apple, Google, Microsoft와 관련이 없으며 이들의 보증이나 후원을 받지 않았습니다. iOS, iPhone, iPad, Liquid Glass, Android, Material Design, Windows, Fluent 등의 이름은 각 소유자의 상표입니다.

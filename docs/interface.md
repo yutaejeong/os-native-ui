@@ -1,0 +1,1020 @@
+# os-native-ui 인터페이스
+
+이 문서는 디자인 이름을 몰라도 쓸 수 있는 **인터페이스**를 정한다. `src/styles/contract.ts`는 이 문서를 코드로 옮긴 것이고, `ios.css` `android.css` `windows.css`는 구현체다.
+
+- 값의 근거는 `docs/guidelines.md`에 있다. "추정"은 공식 수치가 없는 값이다.
+- 원본 앱에서 가져온 요소도 가이드라인과 다르면 가이드라인을 따른다.
+
+---
+
+## 1. 핵심 결정
+
+| # | 결정 | 이유 |
+|---|---|---|
+| D1 | **차이는 되도록 토큰 값으로만 낸다.** 골격과 변형 선택자는 `base.css`에 한 번만 쓰고, 디자인 파일은 토큰 값을 채운다. | 인터페이스와 구현체의 구분이 그대로 드러난다. 사용자 지정 속성은 가장 가까운 조상의 값을 쓰므로 중첩해도 새지 않는다. |
+| D2 | 토큰으로 안 되는 그림(회전하는 살, 유리 테두리)만 디자인 파일의 `@scope ([data-nui-design="ios"]) to (:scope [data-nui-design])` 안에 쓴다. | 중첩된 다른 디자인에 닿지 않는다. `@scope`를 모르는 브라우저에서도 토큰만으로 쓸 만한 모습이 남아야 한다. |
+| D3 | 명암은 `light-dark()`로 토큰 한 줄에 함께 쓴다. `data-nui-scheme`은 `color-scheme`만 바꾼다. | `system`에 JS가 필요 없어 hydration 불일치와 깜빡임이 없다. 명암만 다른 중첩도 된다. |
+| D4 | Dialog·Sheet·Toast는 공급자 안의 `.nui-layer`에, Menu는 여는 단추 옆에 제자리로 그리고, 모두 **top layer**로 띄운다(`showModal()`, `popover`). | 같은 범위 안이라 디자인·명암·강조색을 물려받고, 중간 조상의 정렬이나 `display: none`에는 휘둘리지 않는다. z-index 토큰도 필요 없다. |
+| D5 | **보이는 순서 = DOM 순서 = 포커스 순서.** 초점을 받는 요소에는 `order`와 `*-reverse`를 쓰지 않는다. 순서가 다른 곳은 디자인별 전략이 DOM 순서를 바꾼다. 유일한 예외는 좁은 화면의 Navigation(5.2). | 키보드와 스크린 리더 순서가 화면과 어긋나지 않는다. |
+| D6 | Navigation은 **컨테이너 기준**, top layer 요소는 뷰포트 기준으로 반응한다. | 창 일부나 분할 화면에 넣어도 맞는다. |
+| D7 | 해당 디자인에 없는 변형은 **가장 가까운 공식 형태로 대응**시키고, 새 모양을 지어내지 않는다. | 가이드라인 준수. |
+
+---
+
+## 2. 범위(scope)
+
+```html
+<div class="nui-scope" data-nui-design="ios" data-nui-scheme="system">…</div>
+```
+
+| 속성 | 값 | 뜻 |
+|---|---|---|
+| `data-nui-design` | `ios` `android` `windows` | 구현체 선택. `auto`는 prop에만 있고 DOM에는 판별 결과만 쓴다. |
+| `data-nui-scheme` | `system` `light` `dark` | 각각 `color-scheme: light dark` / `light` / `dark` |
+| `data-nui-accent` | 있음/없음 | 소비자 강조색을 쓴다(3.2) |
+
+- `.nui-scope`는 `display: contents`다. 배치에 영향을 주지 않고 페이지 배경이나 글꼴도 바꾸지 않는다. 글꼴과 글자색은 각 컴포넌트가 스스로 정한다.
+- 첫 페인트 전에는 범위의 첫 자식 스크립트가 부모의 `data-nui-design`을 정한다.
+- 중첩 공급자가 강조색을 따로 받지 않으면 바깥 강조색을 context로 이어받아 다시 쓴다. 새 디자인 범위가 토큰을 다시 정의하기 때문이다.
+
+### 선택자 규칙
+
+1. 토큰 정의는 `:where([data-nui-design="ios"]) { … }`로 특이도를 0으로 둔다. 소비자는 `[data-nui-design] { --nui-radius-card: 6px }`(전체)나 `[data-nui-design="ios"] { … }`(하나)로 덮어쓴다.
+2. 컴포넌트 규칙은 (0,1,0)으로 맞춘다: `.nui-button:where([data-variant="primary"])`. 소비자의 `className` 한 개로 덮을 수 있다.
+3. `@layer`는 쓰지 않는다. 레이어에 넣으면 소비자의 레이어 없는 리셋(`button { background: none }`)에 항상 진다.
+4. 불러오는 순서는 `base.css` → 디자인 파일이다. `styles.css`가 이 순서로 묶는다.
+5. 방향은 논리 속성(`inline-start` 등)으로만 쓴다.
+
+---
+
+## 3. 토큰
+
+### 3.1 이름 규칙
+
+```
+--nui-<범주>-<역할>[-<칸>][-<상태>]      기반 토큰
+--nui-<컴포넌트>-<칸>[-<상태>]           컴포넌트 토큰
+--nui-run-<이름>                        실행 중 JS가 쓰는 값. 디자인 파일은 정의하지 않는다
+--_<이름>                               한 규칙 묶음 안의 임시 값. 공개하지 않는다
+```
+
+- 범주는 예약어다: `color font radius space size stroke layer motion focus opacity icon run`. 컴포넌트 이름으로 쓸 수 없다.
+- 상태는 `hover` `press` `focus` `selected` `disabled` `scrolled`만 쓰고 항상 맨 끝에 둔다.
+- 역할로 이름 짓는다. 특정 디자인의 용어(tint, container, acrylic, glass, elevation, mica)와 색 이름(blue)은 금지한다. 테스트로도 검사한다.
+- 모든 디자인이 같은 토큰을 **전부** 정의한다. 해당 없는 값은 빼지 않고 `none` `0px` `transparent`로 쓴다.
+- 토큰은 범위에서 계산된다. 하위 요소에서 기반 토큰만 바꾸면 그 토큰을 참조해 만든 컴포넌트 토큰은 따라오지 않는다. 강조색은 3.2를 쓴다.
+
+### 3.2 소비자 입력: 브랜드 색 하나
+
+React에서는 `<NativeUI accent="#d0021b">` 하나로 끝난다. `accentDark`로 어두운 색을 따로 줄 수 있다. 공급자는 `data-nui-accent`를 붙이고 아래 입력을 인라인으로 쓴다.
+
+| 입력 | 빠졌을 때 |
+|---|---|
+| `--nui-accent` | 필수 |
+| `--nui-accent-dark` | `--nui-accent` |
+| `--nui-on-accent` | 흰색 |
+| `--nui-on-accent-dark` | `--nui-on-accent` |
+| `--nui-font` | 디자인의 시스템 글꼴 스택(`data-nui-accent` 없이도 동작) |
+
+- React에서는 순수 함수가 대비를 계산해 `on-accent`와 어두운 색을 정한다. CSS만 쓰는 소비자는 `data-nui-accent`를 붙이고 `--nui-accent`와 `--nui-on-accent`를 짝으로 준다.
+- `base.css`의 `[data-nui-accent]` 블록이 `--nui-color-accent*` 9칸을 `color-mix()`로 만든다.
+- 입력(`--nui-accent`)과 결과(`--nui-color-accent`)를 나눈 이유: 속성이 없을 때는 각 디자인이 **공식 기본 팔레트 값 그대로** 쓰고, 있을 때만 근삿값을 쓴다. Material 공식 색 알고리즘과 똑같지 않다는 점은 README에 밝힌다. "Material 동적 색"이라고 부르지 않는다.
+
+### 3.3 색 `--nui-color-*`
+
+**표면·글자·선·가림막 (13)**
+
+| 토큰 | 뜻 |
+|---|---|
+| `bg` | 화면 바탕 |
+| `surface` | 바탕 위에 묶인 면(카드, 묶음 목록) |
+| `text` `text-secondary` `text-tertiary` | 본문 / 보조 / 자리 표시 글자와 약한 아이콘 |
+| `separator` | 항목 사이 선 |
+| `border` `border-strong` | 장식 테두리 / 조작 요소의 경계(3:1 대비 대상) |
+| `disabled` `on-disabled` | 비활성 면 / 비활성 글자 |
+| `disabled-strong` `on-disabled-strong` | 켜진 채 비활성인 체크박스·라디오·스위치·슬라이더의 면(Windows는 `primary` 단추도) / 그 위의 표시 |
+| `scrim` | 모달 뒤를 덮는 색 |
+
+**투명한 조작 면 (2)**: `subtle-hover` `subtle-press`. 배경 없는 단추, 목록 행, 메뉴 항목이 쓴다.
+
+**톤 가족 (5 × 9 = 45)**: 톤 `neutral` `accent` `danger` `success` `warning`마다 같은 칸을 갖는다.
+
+| 칸(예: accent) | 뜻 |
+|---|---|
+| `accent` `accent-hover` `accent-press` | 꽉 찬 면과 상태 |
+| `on-accent` | 그 위의 글자 |
+| `accent-soft` `accent-soft-hover` `accent-soft-press` | 옅은 면과 상태 |
+| `on-accent-soft` | 그 위의 글자 |
+| `accent-text` | 바탕·표면 위에 놓는 톤 색 글자(4.5:1) |
+
+상태를 겹침 투명도가 아니라 색 칸으로 둔 이유: Material은 겹침 비율, Fluent는 색 단계, iOS는 밝기로 정의한다. 결과 색을 칸에 넣으면 셋 다 정확히 담을 수 있다(Material은 구현체에서 `color-mix()`).
+
+대응 기준
+
+| 칸 | iOS | Android | Windows |
+|---|---|---|---|
+| `neutral`(꽉 참) | label | inverse surface | TextPrimary |
+| `neutral-soft` | 회색 fill(글자는 강조색) | secondary container | ControlFill(테두리와 함께) |
+| `accent-soft` | 강조색을 옅게(추정) | primary container | v9 BrandBackground2(추정) |
+
+### 3.4 글자 `--nui-font-*`
+
+`family`와, 역할 4개 × 칸 4개(`size` `line` `weight` `tracking`): 예 `--nui-font-body-size`.
+
+| 역할 | iOS | Android | Windows |
+|---|---|---|---|
+| `caption` | Footnote 13/18 | Body Small 12/16 | Caption 12/16 |
+| `label` | Body 17/22 600 | Label Large 14/20 500 | Body 14/20 400 |
+| `body` | Body 17/22 | Body Large 16/24 | Body 14/20 |
+| `title` | Headline 17/22 600 | Title Large 22/28 | Subtitle 20/28 600 |
+
+화면의 큰 제목은 AppBar만 쓰므로 `--nui-app-bar-headline-*`에 둔다. 크기와 줄 높이는 `rem`으로 써서 사용자의 글자 크기를 따른다. 조작 요소의 높이는 `min-block-size`로만 둔다.
+
+### 3.5 모양·간격·크기·선
+
+| 범주 | 토큰 |
+|---|---|
+| `--nui-radius-*` (4) | `card` `overlay` `modal` `full`. 단추와 입력의 모서리는 컴포넌트 토큰에 있다 |
+| `--nui-space-*` (3) | `small` `medium` `large` |
+| `--nui-size-*` (7) | `control-small` `control-medium` `control-large` `icon-small` `icon-medium` `icon-large` `target` |
+| `--nui-stroke-*` (1) | `thin` |
+| `--nui-icon-*` (1) | `weight`(직접 그린 아이콘의 획 굵기) |
+
+`size-target`은 최소 터치 영역이다. 보이는 크기가 더 작으면 `base.css`가 투명한 `::before`로 넓힌다. 눈에 보이는 크기는 바뀌지 않는다.
+
+### 3.6 높이와 재질 `--nui-layer-*` (14)
+
+그림자만으로는 유리와 반투명 재질을 담을 수 없어서, 층마다 네 칸을 한 묶음으로 둔다: `bg` `filter`(`backdrop-filter` 값) `border`(색) `shadow`(안쪽 빛 포함). `bar`는 `bg`와 `filter`만 있다.
+
+| 층 | 쓰임 | iOS | Android | Windows |
+|---|---|---|---|---|
+| `raised` | 떠 있는 카드 | 표면과 옅은 그림자(추정) | level 1 | 테두리와 shadow 8 |
+| `bar` | Navigation | Liquid Glass | surface container | Mica 대체색 |
+| `overlay` | Menu | Liquid Glass | level 2 | Acrylic, shadow 16 |
+| `modal` | Dialog, Sheet | Liquid Glass | level 3 | 불투명, shadow 64 |
+
+`prefers-reduced-transparency`에서는 구현체가 `bg`를 불투명으로, `filter`를 `none`으로 바꾼다. Mica는 바탕 화면을 비추는 재질이라 웹에서는 대체색만 쓴다.
+
+### 3.7 모션·포커스·투명도
+
+| 범주 | 토큰 |
+|---|---|
+| `--nui-motion-*` (7) | `duration-fast` `duration-medium` `duration-slow`, `ease-standard` `ease-enter` `ease-exit` `ease-spring` |
+| `--nui-focus-*` (4) | `color` `width` `offset` `shadow`(이중 링의 안쪽 선. 없으면 `none`) |
+| `--nui-opacity-*` (1) | `disabled`(색 칸 대신 전체를 흐리는 디자인용. 나머지는 `1`) |
+
+- `prefers-reduced-motion`: 이동·확대·튕김은 없애고 `duration-fast`의 투명도 변화만 남긴다.
+- `prefers-contrast: more`: `border` `separator` `text-secondary`를 진하게 다시 정의한다.
+- `forced-colors`: `base.css`가 시스템 색으로 한 번만 처리한다. 디자인별로 쓰지 않는다. 배경색으로만 구분하던 선택 상태에는 테두리를 준다.
+
+### 3.8 실행 값 `--nui-run-*`
+
+| 이름 | 쓰는 곳 |
+|---|---|
+| `value` (0~1) | Slider, Progress |
+| `index` `count` | SegmentedControl, Navigation의 표시. 끄는 동안 `index`는 소수가 된다 |
+| `lens` `lens-x` `lens-y` `hole` | 떠 있는 렌즈의 모양(path)과 가운데(px), 그 자리가 뚫린 모양(path) |
+| `lift` (0~1) | 표시가 손가락을 따라 떠오른 정도 |
+| `stretch` (0~0.22) | 표시가 움직이는 방향으로 늘어난 정도 |
+| `press-x` `press-y` | 눌린 자리(물결과 빛의 중심) |
+| `drag` | 시트를 끌어내린 거리(px) |
+| `anchor-x` `anchor-y` | Menu의 펼침 기준점 |
+
+`value` `index` `count`는 SSR 때도 인라인 스타일로 써서 첫 화면부터 맞게 나온다.
+
+---
+
+## 4. 공통 어휘
+
+### 4.1 `variant` = 강조와 면의 종류
+
+| 값 | 뜻 | 쓰는 컴포넌트 |
+|---|---|---|
+| `primary` | 가장 강함. 톤의 꽉 찬 면 | Button, IconButton |
+| `secondary` | 보통. 옅은 면 | Button, IconButton, TextField, Card, List |
+| `outline` | 테두리로 구분 | Button, IconButton, TextField, Card |
+| `raised` | 그림자로 구분 | Card |
+| `plain` | 면 없음 | Button, IconButton, List |
+
+### 4.2 그 밖의 공통 prop
+
+| prop / 속성 | 값 | 기본값 |
+|---|---|---|
+| `size` / `data-size` | `small` `medium` `large` | `medium` |
+| `tone` / `data-tone` | `neutral` `accent` `danger` `success` `warning` | 컴포넌트마다 명시 |
+| `shape` / `data-shape` | `linear` `circular`(Progress만) | `linear` |
+
+`data-variant` `data-size` `data-tone`은 지원하는 컴포넌트라면 기본값이어도 **항상** DOM에 쓴다.
+
+### 4.3 상태
+
+원칙: **브라우저나 ARIA가 이미 표현하는 상태는 복제하지 않는다.** CSS도 `:checked` `:disabled` `[aria-disabled="true"]` `:indeterminate` `:focus-visible` `[aria-current]` `[aria-pressed="true"]` `[aria-checked="true"]` `[aria-invalid="true"]` `[aria-busy="true"]`를 그대로 쓴다.
+
+| 속성 | 값 | 붙는 요소 |
+|---|---|---|
+| `data-state` | `open`(기본) `closing` | `nui-dialog` `nui-sheet` `nui-menu` `nui-toast__item` |
+| | `expanded` `collapsed` | `nui-navigation`. 사용자가 직접 바꿨을 때만 쓴다. 없으면 너비에 따라 자동 |
+| `data-pressed` | 있음/없음 | `.nui-press`를 첫 자식으로 가진 요소 |
+| `data-dragging` | 있음/없음 | `nui-segmented-control` `nui-navigation__list` `nui-sheet__panel`. 끄는 중뿐 아니라 놓은 뒤 자리 잡을 때까지, **JS가 움직이는 동안** 붙는다. CSS는 그동안 transition을 끈다 |
+| `data-scrolled` | 있음/없음 | `nui-app-bar` |
+| `data-stacked` | 있음/없음 | `nui-dialog__actions` |
+| `data-multiline` | 있음/없음 | `nui-text-field` |
+
+`closing`이 붙으면 CSS가 나가는 애니메이션을 돌린다. JS는 `element.getAnimations({ subtree: true })`가 모두 끝난 뒤 닫는다.
+
+### 4.4 공용 요소
+
+- `.nui-press`: 누를 수 있는 요소의 첫 자식 `<span aria-hidden>`. JS는 디자인과 상관없이 `press-x` `press-y` `data-pressed`만 쓴다. Android는 번지는 원, iOS는 누른 자리의 빛, Windows는 아무것도 그리지 않는다. 짧게 톡 눌러도 보이도록 `data-pressed`는 **최소 225ms** 붙어 있는다(Compose 물결의 최소 표시 시간과 같은 목적. 값은 추정).
+- `.nui-icon`: 내장 아이콘과 소비자 아이콘을 감싸는 `<span aria-hidden>`. 크기는 부모가 정하고 색은 `currentColor`다. 내장 아이콘은 `check` `minus` `close` `search` `chevron` `menu`뿐이고 직접 그린다. `<svg>`의 `stroke-width`는 CSS가 `--nui-icon-weight`로 정한다.
+
+이름 규칙: 클래스는 `nui-<kebab>`, 부분은 `__<kebab>`이다. 같은 뜻의 부분은 어디서나 이름이 같다.
+
+---
+
+## 5. 디자인마다 구조가 다른 부분
+
+### 5.1 방법을 고르는 순서
+
+1. **토큰 값**으로 되는가? (모양, 크기, 위치)
+2. 안 되면 **숨길 수 있는 공통 부분**이 되는가? (시트 손잡이, 목록 꺾쇠)
+3. 안 되면 디자인 파일의 **`@scope` 장식**인가? (유리 테두리, 너비별 내비게이션)
+4. 순서나 동작이 달라지면 **전략 객체**를 쓴다.
+
+전략은 사용자의 조작 뒤나 마운트 뒤에만 영향을 줘야 한다. SSR 결과에 나타나는 DOM은 모든 디자인이 같아야 hydration이 맞는다. Dialog·Sheet·Toast의 내용은 클라이언트에서 열릴 때 만들어지므로 순서를 바꿔도 안전하다. 처음부터 열린 상태(`defaultOpen`)도 마운트 뒤에 연다.
+
+```ts
+type ActionRole = "confirm" | "other" | "cancel";
+
+interface DesignBehavior {
+  /** 화면에 보일 순서. DOM 순서가 된다 */
+  actionOrder: { inline: readonly ActionRole[]; stacked: readonly ActionRole[] };
+  /** 이보다 많으면 세로로 쌓는다. 폭이 모자라면 언제나 쌓는다 */
+  maxInlineActions: number;
+  /** 대화 상자와 시트의 동작 단추가 쓸 Button variant */
+  actionVariant: Record<ActionRole, "primary" | "secondary" | "plain">;
+  /** 시트 머리의 요소 순서 */
+  sheetHeader: readonly ("close" | "title" | "confirm")[];
+  sheetDrag: SheetDrag | null;
+  /** 바깥을 눌러 닫기. role="alertdialog"는 언제나 닫히지 않는다 */
+  dismissOnScrim: { dialog: boolean; sheet: boolean };
+  dragSelect: boolean;
+  /** 좁은 화면의 Navigation이 여닫는 창인지(Escape, 바깥 누르기, 초점 복귀) */
+  navigationPane: boolean;
+  /** 시간은 ms. null은 무기한 */
+  toast: { max: number; duration: number | null; durationWithAction: number | null };
+  /** 메뉴와 기준 요소 사이 간격(px) */
+  menuOffset: number;
+}
+```
+
+| 값 | iOS | Android | Windows |
+|---|---|---|---|
+| `actionOrder.inline` | 취소, 기타, 확인 | 취소, 기타, 확인 | 확인, 기타, 취소 |
+| `actionOrder.stacked` | 확인, 기타, 취소 | 확인, 기타, 취소 | 확인, 기타, 취소 |
+| `maxInlineActions` | 2 | 제한 없음 | 제한 없음 |
+| `actionVariant` | primary / secondary / secondary | plain / plain / plain | primary / secondary / secondary |
+| `sheetHeader` | close, title, confirm | title, confirm, close | title, confirm, close |
+| `dismissOnScrim` 대화 상자 / 시트 | 아니오 / 예 | 예 / 예 | 아니오 / 예 |
+| `toast` 개수·시간·동작 있을 때 | 1, 4000, null (추정) | 1, 4000, null | 4, 7000, null |
+| `menuOffset` | 8 (추정) | 4 (추정) | 4 (추정) |
+
+이 객체에는 클래스 이름, 색, 크기를 넣지 않는다. 디자인 이름으로 갈라지는 `if (design === "ios")`는 컴포넌트 코드에서 금지한다.
+
+### 5.2 Navigation
+
+`<Navigation>`은 막대와 내용을 함께 감싸는 틀이다. 틀이 컨테이너이므로 막대가 틀의 너비에 반응한다. 배치는 grid와 `sticky`로 하고 `fixed`는 쓰지 않는다. DOM 순서는 항상 막대 → 내용이다.
+
+| 너비 | iOS | Android | Windows |
+|---|---|---|---|
+| 좁음 | 아래 떠 있는 탭 바 | 아래 내비게이션 바 | 메뉴 단추로 여는 창 |
+| 중간 | 위쪽 가운데 탭 바(768부터, 추정) | 레일(600부터) | 아이콘만 있는 창(641부터) |
+| 넓음 | 위쪽 가운데 탭 바 | 펼친 레일(840부터) | 펼친 창(1008부터) |
+
+좁은 iOS와 Android에서는 막대가 화면 아래에 보이지만 포커스는 먼저 간다. D5의 유일한 예외다. 랜드마크 하나가 통째로 먼저 올 뿐 안쪽 순서는 섞이지 않으며, `skipLabel`을 주면 내용으로 건너뛰는 링크가 생긴다.
+
+**렌즈**(iOS): 표시 하나가 `index` `lift` `stretch`로 움직이고, 떠 있는 동안에만 목록 끝에 복제본 `__lens > __copy`가 생긴다(`aria-hidden`, `inert`). 복제본은 렌즈 모양(`--nui-run-lens`)으로 오려 `*-indicator-magnify`만큼 키우고, 원래의 유리·아이콘·라벨은 그 자리(`--nui-run-hole`)를 비운다. 구멍은 `__item`이나 `li`에 내지 않는다. 누르는 자리까지 잘린다. SegmentedControl도 같은 구조를 쓴다. 확대율이 0인 디자인과 움직임 줄이기에서는 렌즈가 없다.
+
+---
+
+## 6. 반응형
+
+- Navigation만 컨테이너(`container: nui-navigation / inline-size`)다. 나머지는 주어진 너비를 채우거나 내용에 맞고, 스스로 형태를 바꾸지 않는다.
+- 경계값은 디자인마다 다르고 `@container`는 `var()`를 못 받으므로 **디자인 파일의 `@scope` 안에** 쓴다. `data-layout` 같은 속성은 만들지 않는다. JS로 재면 SSR 첫 화면이 어긋난다.
+- Dialog, Sheet, Menu, Toast는 뷰포트가 기준이므로 `@media`를 쓴다.
+- 노치 등의 여백은 `env(safe-area-inset-*)`로 막대와 떠 있는 요소에만 준다.
+- 조작 요소의 크기는 너비가 아니라 `size` prop으로만 바뀐다.
+
+---
+
+## 7. 컴포넌트
+
+들여쓰기는 부모와 자식, `·`는 형제, `?`는 있을 때만, `*`는 반복이다. `__x`는 그 컴포넌트의 부분이다. 컴포넌트 토큰은 10장에 모았다.
+
+### 7.1 Button — `nui-button`
+
+```
+button | a .nui-button [data-variant data-size data-tone data-pressed? aria-busy?]
+  .nui-press · __spinner?(loading) · __icon? · __label
+```
+
+| `variant` | iOS | Android | Windows | 기본 `tone` |
+|---|---|---|---|---|
+| `primary` | prominent | filled | accent | `accent` |
+| `secondary`(기본) | 회색 면 + 강조색 글자 | filled tonal | 기본 단추 | `neutral` |
+| `outline` | secondary로 대체 | outlined | outline | `neutral` |
+| `plain` | borderless | text | subtle | `neutral` |
+
+| `size` | iOS | Android | Windows |
+|---|---|---|---|
+| `small` / `medium` / `large` | 34 / 44 / 50 (추정) | 32 / 40 / 56 | 24 / 32 / 40 |
+
+- `loading`이면 `__spinner`가 가운데에 겹치고 `__icon`과 `__label`은 자리를 지킨 채 투명해진다. 너비가 변하지 않는다. `aria-busy="true"`와 `aria-disabled="true"`를 쓰고 `disabled`는 쓰지 않아 초점을 잃지 않는다.
+- **iOS의 `primary` + `danger`는 채운 빨강이 아니라 회색 면에 빨간 글자다.** HIG가 파괴적 동작에 primary를 금지한다. `--nui-button-danger-*`로 푼다.
+
+### 7.2 IconButton — `nui-icon-button`
+
+```
+button.nui-icon-button [data-variant data-size data-tone data-pressed? aria-label aria-pressed?]
+  .nui-press · __icon
+```
+
+값의 뜻은 Button과 같고 기본 `variant`는 `plain`이다. `label`은 필수 prop이다. `pressed`를 주면 켜고 끄는 단추가 된다. `loading`은 없다.
+
+### 7.3 TextField — `nui-text-field`
+
+```
+div.nui-text-field [data-variant data-size data-multiline?]
+  label.__label
+  div.__control
+    __leading? · (input | textarea).__input · __trailing?
+    fieldset.__outline[aria-hidden] > legend.__notch > (라벨 글자를 한 번 더)
+  __error? | __description?
+```
+
+| `variant` | iOS | Android | Windows |
+|---|---|---|---|
+| `outline`(기본) | 옅은 테두리 | outlined | 기본 입력 상자 |
+| `secondary` | 회색 면 | filled | 기본 입력 상자로 대체 |
+
+- `__outline`과 `__notch`는 Android에서 라벨이 테두리 선을 끊는 자리다. 나머지 디자인은 숨긴다.
+- 떠오르는 라벨은 `:placeholder-shown`으로 풀므로 `placeholder`가 없으면 **공백 한 칸**을 넣는다.
+- 오류는 `aria-invalid="true"`와 `aria-describedby`로 연결하고 문구를 함께 보인다. `__error`가 있으면 `__description`은 그리지 않는다.
+- 라벨은 필수다. `hideLabel`을 주면 `__label`을 빼고 `aria-label`로 옮긴다.
+
+### 7.4 SearchField — `nui-search-field`
+
+```
+div.nui-search-field
+  div.__control > .nui-icon.__icon · input[type=search].__input · button.__clear?
+  button.__cancel?
+```
+
+`__clear`는 값이 있을 때만 보인다(`:placeholder-shown`이므로 `placeholder`가 없으면 공백 한 칸). `__cancel`은 `cancelLabel`을 줬을 때만 만들고 iOS에서 초점이 있을 때만 보인다. 돋보기는 iOS·Android가 앞, Windows가 끝이다. 초점을 받지 않으므로 `order` 토큰으로 옮긴다. 크기는 하나다.
+
+### 7.5 Switch — `nui-switch`
+
+```
+label.nui-switch [data-tone]
+  input[type=checkbox role=switch].__input · __track > __thumb · __on? · __off? · __label?
+```
+
+- `tone` 기본값은 `accent`다. iOS의 기본 켜짐 색은 강조색이 아니라 초록이다.
+- `__on` `__off`는 `onLabel` `offLabel`을 줬을 때만 만들고 `aria-hidden`이다. 켜짐에 따라 CSS가 하나만 보인다.
+- `__label`이 없으면 `aria-label`이 필요하다(목록의 `trailing`에 둘 때).
+
+### 7.6 Checkbox — `nui-checkbox`
+
+```
+label.nui-checkbox [data-tone]
+  input[type=checkbox].__input · __box > (.nui-icon.__check · .nui-icon.__minus) · __content? > (__label · __description?)
+```
+
+두 아이콘을 모두 그리고 `:checked` `:indeterminate`로 하나만 보인다. iOS에는 표준 체크 상자가 없어 원형으로 대신한다(추정).
+
+### 7.7 RadioGroup — `nui-radio-group`
+
+```
+fieldset.nui-radio-group [role=radiogroup data-tone]
+  legend.__title? · div.__body
+    label.__option* > input[type=radio].__input · __mark > .nui-icon.__check · __content > (__label · __description?)
+```
+
+iOS는 끝쪽 체크 표시가 있는 묶음 목록, Android와 Windows는 앞쪽 원이다. `__check`는 iOS만 보이고 점은 `__mark::before`로 그린다. `__mark`는 초점을 받지 않으므로 `order` 토큰으로 옮긴다. 방향키는 네이티브 라디오에 맡긴다.
+
+### 7.8 Slider — `nui-slider`
+
+```
+div.nui-slider [data-tone style="--nui-run-value"]
+  label.__label? · __leading? · __control · __trailing?
+    __control > (__track > __fill) · __thumb · input[type=range].__input
+```
+
+투명한 입력이 맨 위에서 키보드·터치·스크린 리더를 맡고 그림은 `span`이 그린다. `--nui-run-value`(0~1)는 루트에 쓴다.
+
+### 7.9 SegmentedControl — `nui-segmented-control`
+
+```
+div.nui-segmented-control [role=radiogroup aria-label data-dragging? style="--nui-run-index; --nui-run-count"]
+  __indicator[aria-hidden]
+  label.__item* [data-pressed?]
+    .nui-press · input[type=radio].__input · .nui-icon.__icon? · __label
+  __lens? [aria-hidden inert] > __copy > span.__item* > (.nui-icon.__icon? · __label)
+```
+
+iOS는 미끄러지는 선택면, Android는 연결된 단추 그룹(표시 숨김, 항목이 변함), Windows는 SelectorBar(아래 막대)다. 항목 너비는 모두 같다. 화면을 바꾸는 탭이 아니라 값 하나를 고르는 용도다. 크기는 하나다. `useIndicator`는 루트에 단다.
+
+### 7.10 List · ListItem — `nui-list` `nui-list-item`
+
+```
+section.nui-list [data-variant]
+  __title? · ul.__body > ListItem* · __description?
+
+li.nui-list-item [data-tone]
+  (button | a | div).__action [data-pressed? aria-current?]
+    .nui-press?(누를 수 있을 때) · __leading? · __content > (__label · __description?) · __value? · .nui-icon.__check? · .nui-icon.__chevron?
+  __trailing?
+```
+
+| `variant` | iOS | Android | Windows |
+|---|---|---|---|
+| `plain`(기본) | plain | 표준 목록 | ListView |
+| `secondary` | inset grouped | 틈 2로 나뉜 묶음 | 카드 묶음 |
+
+- 스위치처럼 조작 가능한 것은 `__action` 바깥의 `__trailing`에 둔다. 단추 안에 단추가 들어가지 않는다.
+- `__chevron`은 이동하는 항목(`href` 또는 `navigates`)에만 만든다. iOS만 보인다.
+- `selected`를 주면 `aria-current="true"`를 `__action`에 쓰고 `__check`를 만든다. `__check`는 iOS만 보인다.
+- `tone`은 `neutral`(기본)과 `danger`만 받는다.
+
+### 7.11 Card — `nui-card`
+
+```
+(div | article | button | a).nui-card [data-variant data-pressed?]
+  .nui-press?(button·a일 때) · __media? · __body · __actions?
+```
+
+| `variant` | iOS | Android | Windows |
+|---|---|---|---|
+| `secondary`(기본) | 묶음 배경 | filled | 카드 면 + 테두리 |
+| `outline` | secondary로 대체 | outlined | secondary로 대체 |
+| `raised` | secondary에 옅은 그림자 | elevated | 카드에 그림자 |
+
+카드 전체가 단추이면 `__actions`를 받지 않는다.
+
+### 7.12 Dialog — `nui-dialog`
+
+```
+dialog.nui-dialog [data-size data-state role?=alertdialog aria-labelledby aria-describedby]
+  div.__panel
+    .nui-icon.__icon? · h2.__title · __body? · __actions [data-stacked?]
+      button.nui-button.nui-dialog__action*
+```
+
+- `dialog` 자체는 화면을 덮는 투명한 틀이고 `__panel`이 눈에 보이는 상자다. 바깥 누르기는 `event.target === dialog`로 안다. 가림막은 `::backdrop`이다.
+- 동작은 `actions={[{ label, role, tone?, onSelect }]}`로 받는다. 순서·쌓기·`variant`는 전략이 정하므로 소비자는 신경 쓰지 않는다. `danger`는 Button의 규칙을 그대로 따른다.
+- 나란히 놓은 단추는 줄바꿈하지 않는다. 단추의 본래 너비를 더해(같은 너비로 나누는 디자인은 가장 긴 단추 × 개수) 줄보다 넓으면 쌓는다. 쌓은 뒤에는 줄바꿈한다.
+- `confirm`이 `danger`이면 처음 초점은 `cancel`이다. Escape는 `cancel`과 같다.
+- `size`는 최대 너비다.
+
+### 7.13 Sheet — `nui-sheet`
+
+```
+dialog.nui-sheet [data-size data-state aria-labelledby]
+  div.__panel [data-dragging? style="--nui-run-drag"]
+    __handle[aria-hidden]
+    header.__header > button.nui-icon-button.nui-sheet__close · h2.__title · button.nui-button.nui-sheet__confirm?
+    __body
+```
+
+| `size` | iOS | Android | Windows |
+|---|---|---|---|
+| `small` | 내용 높이 | 내용 높이 | Drawer 320 |
+| `medium`(기본) | 약 절반 | 약 절반 | Drawer 592 |
+| `large` | 거의 전체 | 전체 | Drawer 940 |
+
+머리의 순서는 `sheetHeader`를 따른다. `closeLabel`은 필수이고, 끌기만으로 닫게 하지 않는다.
+
+- iOS에서는 손잡이를 숨긴다. HIG는 높이를 바꿀 수 있는 시트에만 손잡이를 둔다. 끌어서 닫기는 그대로 된다.
+
+### 7.14 Menu — `nui-menu`
+
+```
+div.nui-menu [popover role=menu data-state style="--nui-run-anchor-x; --nui-run-anchor-y; left; top"]
+  __title? · button.__item* [role=menuitem | menuitemcheckbox | menuitemradio data-tone data-pressed? aria-checked?] · hr.__separator?
+    .nui-press · .nui-icon.__check? · .nui-icon.__icon? · __label · __hint?
+```
+
+여는 단추 바로 다음 형제로 제자리에 둔다. APG 메뉴 단추 패턴을 따른다: 화살표·Home·End·글자 찾기·Escape, 닫히면 여는 단추로 초점 복귀. 하위 메뉴는 없다. `__check`는 고를 수 있는 항목이 하나라도 있으면 모든 항목에 만들고 `aria-checked="true"`일 때만 보인다. `tone`은 `neutral`(기본)과 `danger`만 받는다. `anchor-x/y`는 펼침의 기준점(px, 메뉴의 왼쪽 위 기준)이다.
+
+### 7.15 Navigation — `nui-navigation`
+
+```
+div.nui-navigation [data-state?]
+  nav.__bar [aria-label]
+    a.__skip? · button.__toggle? [aria-expanded aria-label] > .nui-press · .nui-icon
+    div.__pane
+      ul.__list [data-dragging? style="--nui-run-index; --nui-run-count"]
+        li.__indicator[aria-hidden role=presentation]
+        li* > (a | button).__item [data-pressed? aria-current=page]
+          .nui-press · __icon > (.nui-icon · __badge?) · __label
+        li.__lens? [aria-hidden inert] > __copy > span.__item* > (__icon · __label)
+  div.__content
+```
+
+- `__toggle`은 `toggleLabel`을 줬을 때만 만든다. Windows의 모든 너비와 Android 레일에서 보인다. 없으면 Windows는 좁아도 아이콘만 있는 창을 유지한다.
+- `data-state`는 단추를 눌렀을 때만 쓴다. 지금 펼쳐져 있는지는 `__pane`의 실제 너비가 아니라 `__label`이 보이는지로 판단한다(`label.checkVisibility() && getComputedStyle(label).clipPath === "none"`). 아이콘만 남길 때 `display: none`이 아니라 `clip-path`로 가려서 단추의 이름을 지킨다.
+- 선택은 `aria-current="page"`로만 표시한다. `tablist`가 아니다.
+- 선택된 것이 없으면(`index < 0`) `__indicator`를 만들지 않는다.
+- `useIndicator`는 `__list`에 단다. iOS는 언제나 가로다.
+- 배지의 `true`는 점, 숫자나 글자는 알약이다. 빈 `__badge`가 점이다(`:empty`).
+
+### 7.16 AppBar — `nui-app-bar`
+
+```
+header.nui-app-bar [data-size data-scrolled?]
+  __sentinel?(medium) · __bar > (__leading · __title · __trailing) · __headline?(large) · __sentinel?(large)
+```
+
+| `size` | iOS | Android | Windows |
+|---|---|---|---|
+| `medium`(기본) | 가운데 제목 | small top app bar | 제목 줄 |
+| `large` | large title | large app bar | 큰 페이지 제목 |
+
+- 루트는 `display: contents`다. `__bar`만 `sticky`로 남고 `__headline`은 내용과 함께 지나간다.
+- `__leading`과 `__trailing`은 비어 있어도 만든다. 가운데 정렬의 자리를 지킨다.
+- `large`에서는 `__headline`이 실제 제목이고 `__title`은 스크롤 뒤에 나타나는 `aria-hidden` 사본이다.
+- `data-scrolled`: `__sentinel`이 막대 아래로 사라지면 붙는다. `IntersectionObserver`의 `root`는 가장 가까운 스크롤 조상, `rootMargin`의 위쪽은 막대 높이만큼 음수다.
+
+### 7.17 Toast — `nui-toast`
+
+```
+section.nui-toast [popover=manual aria-label]
+  ol.__list
+    li.__item* [data-tone data-state role=status | alert]
+      .nui-icon.__icon? · __content > (__title · __description?) · button.__action? · button.__close?
+```
+
+- `data-tone` 기본값은 `neutral`이고 `danger`는 `role="alert"`다.
+- 새 항목은 목록의 **끝**에 넣는다. 아래에 뜨므로 새것이 화면 가장자리에 붙는다.
+- 오류(`danger`)는 기다리지 않는다. 자리가 없으면 오류가 아닌 알림 하나와 자리를 바꾼다. 밀려난 알림은 버리지 않고 오류가 닫힌 뒤 다시 보인다. 버리면 "실행 취소" 같은 동작을 누를 수 없게 된다.
+- 초점이나 포인터가 있는 동안 시간을 멈춘다. 개수와 시간은 전략을 따른다.
+- 모달이 열려 있으면 자리 요소를 가장 위 모달 안으로 옮긴다.
+- iOS에는 표준 요소가 없어 유리 알림으로 대신한다(추정).
+
+### 7.18 Progress — `nui-progress`
+
+```
+div.nui-progress [role=progressbar aria-label data-shape data-size data-tone aria-valuenow? style="--nui-run-value"]
+  __track · __fill
+```
+
+`value`를 주지 않으면 `aria-valuenow`가 없고 CSS는 `:not([aria-valuenow])`를 "값을 모름"으로 그린다. `size`는 `circular`의 지름에만 쓰인다. 동작 줄이기에서는 도는 대신 투명도만 천천히 바뀐다.
+
+---
+
+## 8. 확장 절차
+
+**새 variant·size·tone·옵션**
+1. 4장의 어휘에 이미 있는 말로 되는지 먼저 본다. 디자인 이름이나 그 용어가 들어가면 안 된다.
+2. 세 디자인에서 무엇에 대응하는지 표를 채운다. 비는 칸은 D7로 대체하고 "대체"라고 쓴다. 둘 이상이 대체라면 추가하지 않는다.
+3. `contract.ts`에 값과 토큰을 넣는다. 테스트가 실패하는 곳이 할 일 목록이다.
+4. `base.css`에 `:where([data-…])` 규칙 하나, 각 디자인 파일에 토큰 값을 넣는다.
+5. 기존 값의 뜻은 바꾸지 않는다. 값 추가는 minor, 이름 변경이나 삭제는 major다.
+
+**새 컴포넌트**
+1. 네이티브 요소와 APG 패턴을 정한다.
+2. 구조를 쓴다. 이미 있는 부분 이름을 먼저 쓴다.
+3. 차이를 5.1의 순서로 푼다.
+4. 대응표를 이 문서에 쓴 뒤 `contract.ts` → `base.css` → 디자인 파일 → 데모 순으로 추가한다.
+
+**새 디자인(예: macOS)**
+1. `<이름>.css`에 토큰을 전부 정의한다. 기존 파일을 복사해 값만 바꾸는 것이 출발점이다.
+2. `DesignBehavior` 객체 하나를 만든다.
+3. `DESIGNS`와 판별 규칙에 이름을 더한다.
+4. 컴포넌트 코드와 `base.css`는 고치지 않는다. 고쳐야 한다면 인터페이스에 빠진 것이 있다는 뜻이므로 토큰이나 전략을 먼저 추가한다.
+
+## 9. 자동 검사
+
+`tools/check-css.ts`와 `tests/contract.test.ts`가 다음을 본다.
+
+- 모든 디자인이 계약의 토큰을 빠짐없이, 남김없이 정의한다. 쓰이지 않는 토큰도 실패다.
+- `base.css`가 계약의 모든 클래스와 data 속성 값을 구현한다. 디자인 이름은 모른다.
+- 디자인 파일의 토큰 정의 말고 다른 규칙은 모두 `@scope` 안에 있다.
+- `.nui-` 밖의 요소를 고르는 선택자, 디자인 용어가 든 이름이 없다.
+
+- 초점 받는 부분에 `order`가 없고, 어디에도 `*-reverse`가 없다.
+- 글자와 바탕의 대비. 색 토큰은 이 검사가 풀 수 있게 hex, `rgb()`, `var()`, `light-dark()`, `color-mix(in srgb, …)`만 쓴다.
+
+---
+
+## 10. 컴포넌트 토큰
+앞에 `--nui-<컴포넌트>-`가 붙는다. 뜻은 `contract.ts`에도 있다. `*-text`는 `font` 단축 속성의 일부(`굵기 크기 / 줄 높이` 또는 `크기 / 줄 높이`)다.
+
+**Button** `--nui-button-*` (27)
+
+| 이름 | 뜻 |
+|---|---|
+| `content-opacity-press` | 눌렸을 때 내용의 투명도 |
+| `danger-bg` | danger 배경 |
+| `danger-bg-hover` | danger 배경 hover |
+| `danger-bg-press` | danger 배경 눌림 |
+| `danger-fg` | danger 글자·아이콘 색 |
+| `gap` | 간격 |
+| `icon-size` | 아이콘 크기 |
+| `outline-bg` | outline 배경 |
+| `outline-bg-hover` | outline 배경 hover |
+| `outline-bg-press` | outline 배경 눌림 |
+| `outline-border` | outline 테두리 색 |
+| `outline-fg` | outline 글자·아이콘 색 |
+| `padding-large` | 안쪽 여백 large |
+| `padding-medium` | 안쪽 여백 medium |
+| `padding-small` | 안쪽 여백 small |
+| `plain-fg` | plain 글자·아이콘 색 |
+| `radius-large` | 모서리 large |
+| `radius-medium` | 모서리 medium |
+| `radius-press-large` | 모서리 눌림 large |
+| `radius-press-medium` | 모서리 눌림 medium |
+| `radius-press-small` | 모서리 눌림 small |
+| `radius-small` | 모서리 small |
+| `scale-press` | 크기 비율 눌림 |
+| `secondary-border` | secondary 테두리 색 |
+| `text-large` | 글자 크기/줄 높이 large |
+| `text-medium` | 글자 크기/줄 높이 medium |
+| `text-small` | 글자 크기/줄 높이 small |
+
+**IconButton** `--nui-icon-button-*` (7)
+
+| 이름 | 뜻 |
+|---|---|
+| `fg` | 글자·아이콘 색 |
+| `outline-bg-selected` | outline 배경 선택됨 |
+| `outline-fg-selected` | outline 글자·아이콘 색 선택됨 |
+| `plain-bg-selected` | plain 배경 선택됨 |
+| `plain-fg-selected` | plain 글자·아이콘 색 선택됨 |
+| `secondary-bg-selected` | secondary 배경 선택됨 |
+| `secondary-fg-selected` | secondary 글자·아이콘 색 선택됨 |
+
+**TextField** `--nui-text-field-*` (23)
+
+| 이름 | 뜻 |
+|---|---|
+| `bg-disabled` | 배경 비활성 |
+| `gap` | 간격 |
+| `height-large` | 높이 large |
+| `height-medium` | 높이 medium |
+| `height-small` | 높이 small |
+| `label-fg` | 라벨 글자·아이콘 색 |
+| `label-text` | 라벨 글자 크기/줄 높이 |
+| `label-weight` | 라벨 글자 굵기 |
+| `note-inset` | 설명·오류 들여쓰기 |
+| `outline-bg` | outline 배경 |
+| `outline-bg-focus` | outline 배경 초점 |
+| `outline-border` | outline 테두리 색 |
+| `outline-border-focus` | outline 테두리 색 초점 |
+| `outline-radius` | outline 모서리 |
+| `outline-shadow-focus` | outline 그림자 초점 |
+| `padding` | 안쪽 여백 |
+| `placeholder` | 자리 표시 글자 색 |
+| `secondary-bg` | secondary 배경 |
+| `secondary-bg-focus` | secondary 배경 초점 |
+| `secondary-border` | secondary 테두리 색 |
+| `secondary-border-focus` | secondary 테두리 색 초점 |
+| `secondary-radius` | secondary 모서리 |
+| `secondary-shadow-focus` | secondary 그림자 초점 |
+
+**SearchField** `--nui-search-field-*` (14)
+
+| 이름 | 뜻 |
+|---|---|
+| `bg` | 배경 |
+| `bg-focus` | 배경 초점 |
+| `border` | 테두리 색 |
+| `border-focus` | 테두리 색 초점 |
+| `clear-icon-size` | 지우기 단추 아이콘 크기 |
+| `clear-size` | 지우기 단추 크기 |
+| `gap` | 간격 |
+| `height` | 높이 |
+| `icon-fg` | 아이콘 글자·아이콘 색 |
+| `icon-order` | 아이콘 놓이는 순서 |
+| `icon-size` | 아이콘 크기 |
+| `padding` | 안쪽 여백 |
+| `radius` | 모서리 |
+| `shadow-focus` | 그림자 초점 |
+
+**Switch** `--nui-switch-*` (19)
+
+| 이름 | 뜻 |
+|---|---|
+| `bg` | 배경 |
+| `bg-hover` | 배경 hover |
+| `border` | 테두리 색 |
+| `height` | 높이 |
+| `label-order` | 라벨 놓이는 순서 |
+| `on-bg` | 켜졌을 때 트랙 배경 |
+| `stroke` | 선 굵기 |
+| `thumb-bg` | 손잡이 배경 |
+| `thumb-bg-selected` | 손잡이 배경 선택됨 |
+| `thumb-center` | 손잡이 중심 위치 |
+| `thumb-center-press` | 손잡이 중심 위치 눌림 |
+| `thumb-height` | 손잡이 높이 |
+| `thumb-height-press` | 손잡이 높이 눌림 |
+| `thumb-height-selected` | 손잡이 높이 선택됨 |
+| `thumb-shadow` | 손잡이 그림자 |
+| `thumb-width` | 손잡이 너비 |
+| `thumb-width-press` | 손잡이 너비 눌림 |
+| `thumb-width-selected` | 손잡이 너비 선택됨 |
+| `width` | 너비 |
+
+**Checkbox** `--nui-checkbox-*` (9)
+
+| 이름 | 뜻 |
+|---|---|
+| `bg` | 배경 |
+| `bg-hover` | 배경 hover |
+| `bg-press` | 배경 눌림 |
+| `border` | 테두리 색 |
+| `gap` | 간격 |
+| `icon-size` | 아이콘 크기 |
+| `radius` | 모서리 |
+| `size` | 크기 |
+| `stroke` | 선 굵기 |
+
+**RadioGroup** `--nui-radio-group-*` (15)
+
+| 이름 | 뜻 |
+|---|---|
+| `bg` | 배경 |
+| `dot-size` | 점 크기 |
+| `gap` | 간격 |
+| `mark-bg-selected` | 표시 원 배경 선택됨 |
+| `mark-order` | 표시 원 놓이는 순서 |
+| `mark-size` | 표시 원 크기 |
+| `mark-stroke` | 표시 원 선 굵기 |
+| `mark-stroke-selected` | 표시 원 선 굵기 선택됨 |
+| `mark-stroke-selected-hover` | 표시 원 선 굵기 선택됨 hover |
+| `mark-stroke-selected-press` | 표시 원 선 굵기 선택됨 눌림 |
+| `option-gap` | 항목 간격 |
+| `option-height` | 항목 높이 |
+| `option-padding` | 항목 안쪽 여백 |
+| `radius` | 모서리 |
+| `title-inset` | 제목 들여쓰기 |
+
+**Slider** `--nui-slider-*` (13)
+
+| 이름 | 뜻 |
+|---|---|
+| `gap` | 간격 |
+| `thumb-bg` | 손잡이 배경 |
+| `thumb-height` | 손잡이 높이 |
+| `thumb-inset` | 손잡이 들여쓰기 |
+| `thumb-inset-hover` | 손잡이 들여쓰기 hover |
+| `thumb-inset-press` | 손잡이 들여쓰기 눌림 |
+| `thumb-shadow` | 손잡이 그림자 |
+| `thumb-width` | 손잡이 너비 |
+| `thumb-width-press` | 손잡이 너비 눌림 |
+| `track-bg` | 트랙 배경 |
+| `track-height` | 트랙 높이 |
+| `track-radius` | 트랙 모서리 |
+| `track-radius-inner` | 트랙 모서리 안쪽 |
+
+**SegmentedControl** `--nui-segmented-control-*` (24)
+
+| 이름 | 뜻 |
+|---|---|
+| `bg` | 배경 |
+| `gap` | 간격 |
+| `height` | 높이 |
+| `indicator-bg` | 선택 표시 배경 |
+| `indicator-height` | 선택 표시 높이 |
+| `indicator-magnify` | 떠 있는 렌즈 안의 확대율 |
+| `indicator-place` | 선택 표시 놓이는 자리(place-items) |
+| `indicator-shadow` | 선택 표시 그림자 |
+| `indicator-width` | 선택 표시 너비 |
+| `item-bg` | 항목 배경 |
+| `item-bg-hover` | 항목 배경 hover |
+| `item-bg-selected` | 항목 배경 선택됨 |
+| `item-fg` | 항목 글자·아이콘 색 |
+| `item-fg-selected` | 항목 글자·아이콘 색 선택됨 |
+| `item-padding` | 항목 안쪽 여백 |
+| `item-radius` | 항목 모서리 |
+| `item-radius-edge` | 항목 모서리 양 끝 |
+| `item-radius-press` | 항목 모서리 눌림 |
+| `item-radius-selected` | 항목 모서리 선택됨 |
+| `item-weight-selected` | 항목 글자 굵기 선택됨 |
+| `padding` | 안쪽 여백 |
+| `radius` | 모서리 |
+| `text` | 글자 크기/줄 높이 |
+| `width` | 너비 |
+
+**List** `--nui-list-*` (7)
+
+| 이름 | 뜻 |
+|---|---|
+| `description-padding` | 설명 안쪽 여백 |
+| `plain-gap` | plain 간격 |
+| `secondary-gap` | secondary 간격 |
+| `secondary-radius` | secondary 모서리 |
+| `title-fg` | 제목 글자·아이콘 색 |
+| `title-padding` | 제목 안쪽 여백 |
+| `title-text` | 제목 글자 크기/줄 높이 |
+
+**ListItem** `--nui-list-item-*` (14)
+
+| 이름 | 뜻 |
+|---|---|
+| `bg-selected` | 배경 선택됨 |
+| `description-text` | 설명 글자 크기/줄 높이 |
+| `fg-selected` | 글자·아이콘 색 선택됨 |
+| `gap` | 간격 |
+| `height` | 높이 |
+| `padding` | 안쪽 여백 |
+| `plain-radius` | plain 모서리 |
+| `secondary-bg` | secondary 배경 |
+| `secondary-border` | secondary 테두리 색 |
+| `secondary-radius` | secondary 모서리 |
+| `separator-width` | 구분선 너비 |
+| `stroke` | 선 굵기 |
+| `trailing-inset` | 뒤쪽 들여쓰기 |
+| `value-text` | 값 글자 크기/줄 높이 |
+
+**Card** `--nui-card-*` (6)
+
+| 이름 | 뜻 |
+|---|---|
+| `outline-bg` | outline 배경 |
+| `outline-border` | outline 테두리 색 |
+| `padding` | 안쪽 여백 |
+| `scale-press` | 크기 비율 눌림 |
+| `secondary-bg` | secondary 배경 |
+| `secondary-border` | secondary 테두리 색 |
+
+**Dialog** `--nui-dialog-*` (17)
+
+| 이름 | 뜻 |
+|---|---|
+| `action-flex` | 동작 단추 늘어나는 방식 |
+| `action-only-width` | 단추가 하나뿐일 때 너비 |
+| `actions-bg` | 동작 줄 배경 |
+| `actions-border` | 동작 줄 테두리 색 |
+| `actions-padding` | 동작 줄 안쪽 여백 |
+| `actions-stacked-align` | 동작 줄 세로로 쌓였을 때 정렬 |
+| `body-fg` | 본문 글자·아이콘 색 |
+| `body-text` | 본문 글자 크기/줄 높이 |
+| `from` | 나타날 때의 시작 모습(transform) |
+| `padding` | 안쪽 여백 |
+| `title-align` | 제목 정렬 |
+| `title-gap` | 제목 간격 |
+| `title-text` | 제목 글자 크기/줄 높이 |
+| `title-weight` | 제목 글자 굵기 |
+| `width-large` | 너비 large |
+| `width-medium` | 너비 medium |
+| `width-small` | 너비 small |
+
+**Sheet** `--nui-sheet-*` (19)
+
+| 이름 | 뜻 |
+|---|---|
+| `from` | 나타날 때의 시작 모습(transform) |
+| `handle-bg` | 손잡이 막대 배경 |
+| `handle-display` | 손잡이 막대 보일지(display) |
+| `handle-height` | 손잡이 막대 높이 |
+| `handle-margin` | 손잡이 막대 바깥 여백 |
+| `handle-width` | 손잡이 막대 너비 |
+| `header-columns` | 머리 열 구성 |
+| `header-padding` | 머리 안쪽 여백 |
+| `height-large` | 높이 large |
+| `height-medium` | 높이 medium |
+| `height-small` | 높이 small |
+| `max-height` | 최대 높이 |
+| `padding` | 안쪽 여백 |
+| `place` | 놓이는 자리(place-items) |
+| `radius` | 모서리 |
+| `stroke` | 선 굵기 |
+| `width-large` | 너비 large |
+| `width-medium` | 너비 medium |
+| `width-small` | 너비 small |
+
+**Menu** `--nui-menu-*` (14)
+
+| 이름 | 뜻 |
+|---|---|
+| `from` | 나타날 때의 시작 모습(transform) |
+| `icon-fg` | 아이콘 글자·아이콘 색 |
+| `icon-size` | 아이콘 크기 |
+| `item-bg-selected` | 항목 배경 선택됨 |
+| `item-fg-selected` | 항목 글자·아이콘 색 선택됨 |
+| `item-gap` | 항목 간격 |
+| `item-height` | 항목 높이 |
+| `item-padding` | 항목 안쪽 여백 |
+| `item-radius` | 항목 모서리 |
+| `max-width` | 최대 너비 |
+| `min-width` | 최소 너비 |
+| `padding` | 안쪽 여백 |
+| `separator-margin` | 구분선 바깥 여백 |
+| `title-padding` | 제목 안쪽 여백 |
+
+**Navigation** `--nui-navigation-*` (28)
+
+| 이름 | 뜻 |
+|---|---|
+| `badge-bg` | 배지 배경 |
+| `badge-fg` | 배지 글자·아이콘 색 |
+| `badge-top` | 배지 위치(위) |
+| `height` | 높이 |
+| `icon-bg-hover` | 아이콘 배경 hover |
+| `icon-bg-selected` | 아이콘 배경 선택됨 |
+| `icon-fg-selected` | 아이콘 글자·아이콘 색 선택됨 |
+| `icon-height` | 아이콘 높이 |
+| `icon-size` | 아이콘 크기 |
+| `icon-width` | 아이콘 너비 |
+| `indicator-bg` | 선택 표시 배경 |
+| `indicator-height` | 선택 표시 높이 |
+| `indicator-magnify` | 떠 있는 렌즈 안의 확대율 |
+| `indicator-radius` | 선택 표시 모서리 |
+| `indicator-width` | 선택 표시 너비 |
+| `item-fg` | 항목 글자·아이콘 색 |
+| `item-fg-selected` | 항목 글자·아이콘 색 선택됨 |
+| `item-gap` | 항목 간격 |
+| `item-radius` | 항목 모서리 |
+| `label-text` | 라벨 글자 크기/줄 높이 |
+| `label-weight` | 라벨 글자 굵기 |
+| `list-padding` | 목록 안쪽 여백 |
+| `list-width` | 목록 너비 |
+| `padding` | 안쪽 여백 |
+| `padding-end` | 끝쪽(뷰포트 아래) 여백 |
+| `toggle-height` | 여닫는 단추 높이 |
+| `toggle-icon-size` | 여닫는 단추 아이콘 크기 |
+| `toggle-width` | 여닫는 단추 너비 |
+
+**AppBar** `--nui-app-bar-*` (14)
+
+| 이름 | 뜻 |
+|---|---|
+| `action-gap` | 동작 단추 간격 |
+| `bg` | 배경 |
+| `bg-scrolled` | 배경 스크롤됨 |
+| `border-scrolled` | 테두리 색 스크롤됨 |
+| `columns` | 열 구성 |
+| `gap` | 간격 |
+| `headline-padding` | 큰 제목 안쪽 여백 |
+| `headline-text` | 큰 제목 글자 크기/줄 높이 |
+| `headline-tracking` | 큰 제목 자간 |
+| `headline-weight` | 큰 제목 글자 굵기 |
+| `height` | 높이 |
+| `padding` | 안쪽 여백 |
+| `stroke` | 선 굵기 |
+| `title-inset` | 제목 들여쓰기 |
+
+**Toast** `--nui-toast-*` (22)
+
+| 이름 | 뜻 |
+|---|---|
+| `action-fg` | 동작 단추 글자·아이콘 색 |
+| `action-text` | 동작 단추 글자 크기/줄 높이 |
+| `align` | 정렬 |
+| `bg` | 배경 |
+| `border` | 테두리 색 |
+| `description-fg` | 설명 글자·아이콘 색 |
+| `fg` | 글자·아이콘 색 |
+| `filter` | 뒤 배경 효과 |
+| `from` | 나타날 때의 시작 모습(transform) |
+| `gap` | 간격 |
+| `height` | 높이 |
+| `icon-display` | 아이콘 보일지(display) |
+| `icon-size` | 아이콘 크기 |
+| `margin` | 바깥 여백 |
+| `margin-end` | 뷰포트 끝쪽 여백 |
+| `max-width` | 최대 너비 |
+| `padding` | 안쪽 여백 |
+| `radius` | 모서리 |
+| `shadow` | 그림자 |
+| `text` | 글자 크기/줄 높이 |
+| `title-weight` | 제목 글자 굵기 |
+| `width` | 너비 |
+
+**Progress** `--nui-progress-*` (13)
+
+| 이름 | 뜻 |
+|---|---|
+| `circle-large` | 원형 large |
+| `circle-medium` | 원형 medium |
+| `circle-small` | 원형 small |
+| `circle-stroke` | 원형 선 굵기 |
+| `circle-track-bg` | 원형 트랙 배경 |
+| `gap` | 간격 |
+| `height` | 높이 |
+| `radius` | 모서리 |
+| `spin-duration` | 회전 시간 |
+| `spin-ease` | 회전 가속 곡선 |
+| `spinner` | 기다림 표시의 모양(mask 그림) |
+| `track-bg` | 트랙 배경 |
+| `track-height` | 트랙 높이 |
+
+**누른 자리의 반응** `--nui-press-*` (5)
+
+| 이름 | 뜻 |
+|---|---|
+| `duration` | 번지는 시간 |
+| `from` | 번지는 원의 시작 배율 |
+| `image` | 눌린 자리의 빛이나 물결(색 또는 그림) |
+| `opacity` | 반응의 진하기 |
+| `size` | 번지는 원의 최종 크기 |

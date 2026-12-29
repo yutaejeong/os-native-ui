@@ -1,0 +1,40 @@
+export interface SheetDrag {
+  /** 높이의 이 비율만큼 내리면 닫는다 */
+  ratio: number;
+  /** 이보다 빠르게 튕기면 닫는다(px/ms) */
+  velocity: number;
+}
+
+export type ActionRole = "confirm" | "cancel" | "other";
+
+/**
+ * CSS만으로 안 되는, 디자인마다 다른 동작의 interface.
+ *
+ * 움직이는 코드는 모든 디자인이 같이 쓰고, 여기에는 켤지와 어떤 값으로 할지만 적는다.
+ * 컴포넌트는 이 이름들만 보고 어떤 디자인인지 묻지 않으므로, 디자인을 더할 때는 객체 하나만 더하면 된다.
+ * 클래스 이름, 색, 크기는 CSS의 일이라 넣지 않는다.
+ */
+export interface DesignBehavior {
+  /** 탭·세그먼트의 선택 표시를 누른 채 끌어 고르기 */
+  dragSelect: boolean;
+  /** 그 표시가 떠 있는 동안 렌즈가 되어 뒤를 맑게 비추고 칸을 확대한다. dragSelect가 있어야 한다. 확대율은 CSS가 정한다 */
+  indicatorMagnify: boolean;
+  /** 시트를 아래로 끌어 닫기 */
+  sheetDrag: SheetDrag | null;
+  /** 시트 머리의 요소 순서. DOM 순서이자 초점 순서다 */
+  sheetHeader: readonly ("close" | "title" | "confirm")[];
+  /** 대화 상자 단추의 순서. 나란히 놓을 때와 쌓을 때 */
+  actionOrder: { inline: readonly ActionRole[]; stacked: readonly ActionRole[] };
+  /** 나란히 놓을 수 있는 단추의 최대 개수. 폭이 모자라면 이보다 적어도 쌓는다 */
+  maxInlineActions: number;
+  /** 대화 상자와 시트의 동작 단추가 쓸 Button variant */
+  actionVariant: Record<ActionRole, "primary" | "secondary" | "plain">;
+  /** 바깥을 눌러 닫기. alert는 언제나 닫히지 않는다 */
+  dismissOnScrim: { dialog: boolean; sheet: boolean };
+  /** 좁은 화면에서 Navigation이 단추로 여닫는 창인지(Escape, 바깥 누르기, 초점 복귀) */
+  navigationPane: boolean;
+  /** 동시에 보일 토스트 수와 보이는 시간(ms). null이면 저절로 사라지지 않는다 */
+  toast: { max: number; duration: number | null; durationWithAction: number | null };
+  /** 메뉴와 여는 단추 사이(px) */
+  menuOffset: number;
+}

@@ -1,0 +1,320 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/hero-dark.webp">
+  <img alt="The same os-native-ui components floating above three slabs: iOS, Android and Windows" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/hero-light.webp" width="100%">
+</picture>
+
+# os-native-ui
+
+**One set of React components that looks native on iOS, Android and Windows.**
+
+[![npm](https://img.shields.io/npm/v/os-native-ui)](https://www.npmjs.com/package/os-native-ui)
+[![license](https://img.shields.io/npm/l/os-native-ui)](https://github.com/yutaejeong/os-native-ui/blob/main/LICENSE)
+[![types](https://img.shields.io/npm/types/os-native-ui)](https://www.typescriptlang.org/)
+![runtime dependencies: 0](https://img.shields.io/badge/runtime_dependencies-0-brightgreen)
+
+English · [한국어](https://github.com/yutaejeong/os-native-ui/blob/main/README.ko.md)
+
+</div>
+
+You write `<Switch>` once. An iPhone gets a Liquid Glass style switch, an Android phone gets Material 3, a Windows PC gets Fluent 2.
+
+- **One API.** No per-platform components, no `if (isIOS)`.
+- **Automatic, or your choice.** Follow the device, or force one design for the whole app or any part of it.
+- **More than colors.** Dialog button order, sheet gestures, menu placement and navigation layout follow each platform too.
+- **Server-rendering friendly.** The design is set before first paint, without a hydration mismatch.
+- **No runtime dependencies.** Only React 18 or later as a peer.
+
+## Same code, three designs
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-screen-dark.webp">
+  <img alt="One settings screen rendered in the iOS, Android and Windows designs" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-screen-light.webp" width="100%">
+</picture>
+
+The button order in this dialog comes from the design. The code only says which action confirms and which one cancels.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-dialog-dark.webp">
+  <img alt="The same delete confirmation in the three designs, with a different button order on Windows" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-dialog-light.webp" width="100%">
+</picture>
+
+<sub>Both images are screenshots of the real components in desktop Chrome, using the fonts available on that PC.</sub>
+
+## Quick start
+
+```sh
+npm install os-native-ui
+```
+
+```tsx
+import { Button, List, ListItem, NativeUI, Switch } from "os-native-ui";
+import "os-native-ui/styles.css";
+
+export function App() {
+  return (
+    <NativeUI>
+      <List variant="secondary" title="Settings">
+        <ListItem label="Notifications" trailing={<Switch aria-label="Notifications" defaultChecked />} />
+      </List>
+      <Button variant="primary">Save</Button>
+    </NativeUI>
+  );
+}
+```
+
+`<NativeUI>` adds no layout box and does not paint your page background. To match the design, use its tokens, for example `background: var(--nui-color-bg)` on an element inside it.
+
+### Next.js (App Router)
+
+The components are already marked `"use client"`, so you can wrap your app in a server layout:
+
+```tsx
+// app/layout.tsx
+import type { ReactNode } from "react";
+import { NativeUI } from "os-native-ui";
+import "os-native-ui/styles.css";
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <NativeUI>{children}</NativeUI>
+      </body>
+    </html>
+  );
+}
+```
+
+The server HTML includes a small inline script that picks the design before first paint. If you use a Content Security Policy, pass `nonce` to `<NativeUI>`, or hash the exported `DETECT_SCRIPT`. In server code, `detectDesign(userAgent)` from `os-native-ui/detect` gives the same answer from the request header (`null` when it is none of the three), except for iPads and iPhones that identify as a Mac. Those can only be told apart in the browser.
+
+## Choosing a design
+
+| Device | `design="auto"` gives |
+|---|---|
+| iPhone, iPad (also when they identify as a Mac) | `ios` |
+| Android | `android` |
+| Windows | `windows` |
+| Anything else, such as macOS and Linux | `fallback`, which is `windows` unless you change it |
+
+```tsx
+import { Button, NativeUI, useDesign } from "os-native-ui";
+
+const Current = () => <p>Now using {useDesign()}</p>;
+
+export const Designs = () => (
+  <>
+    {/* Follow the device, and use the iOS design on macOS and Linux */}
+    <NativeUI fallback="ios">
+      <Current />
+    </NativeUI>
+
+    {/* Always Material 3, always dark */}
+    <NativeUI design="android" scheme="dark">
+      <Button variant="primary">Save</Button>
+
+      {/* Nesting changes only this part */}
+      <NativeUI design="windows">
+        <Button variant="primary">Save</Button>
+      </NativeUI>
+    </NativeUI>
+  </>
+);
+```
+
+`scheme` is `"system"` by default and also takes `"light"` and `"dark"`. A nested provider inherits everything you leave out.
+
+## Brand color
+
+```tsx
+import { Button, NativeUI } from "os-native-ui";
+
+export const Branded = () => (
+  <NativeUI accent="#0f766e" accentDark="#5eead4">
+    <Button variant="primary">Save</Button>
+  </NativeUI>
+);
+```
+
+For `#hex` and `rgb()` colors, the text color on top is chosen for you: white where it reaches 4.5:1, otherwise black. For any other color format, pass `onAccent` and `onAccentDark` yourself. Without `accent`, each design keeps its own default color.
+
+## Dialogs, menus and toasts
+
+You describe what an action *means*. Each design decides where it goes and how it looks.
+
+```tsx
+import { useState } from "react";
+import { Button, Dialog, Menu, Toaster, useToast } from "os-native-ui";
+
+function Backup() {
+  const [open, setOpen] = useState(false);
+  const toast = useToast();
+  return (
+    <>
+      <Menu
+        trigger={(props) => <Button {...props}>Backup</Button>}
+        items={[
+          { label: "Back up now", onSelect: () => toast.show({ title: "Backup started" }) },
+          "separator",
+          { label: "Delete", tone: "danger", onSelect: () => setOpen(true) },
+        ]}
+      />
+      <Dialog
+        alert
+        open={open}
+        onOpenChange={setOpen}
+        title="Delete this backup?"
+        actions={[
+          { role: "confirm", label: "Delete", tone: "danger", onSelect: () => toast.show({ title: "Deleted" }) },
+          { role: "cancel", label: "Cancel" },
+        ]}
+      >
+        You can’t undo this.
+      </Dialog>
+    </>
+  );
+}
+
+// Render inside <NativeUI>
+export const Example = () => (
+  <Toaster label="Notifications" closeLabel="Close">
+    <Backup />
+  </Toaster>
+);
+```
+
+Toasts wait their turn, except errors: a toast with `tone: "danger"` appears right away unless other errors already fill the space. If there is no room, another toast steps aside and comes back afterwards, so an “Undo” in it is not lost.
+
+The library contains no built-in text. Every label, including the ones for screen readers, comes from you, so it works in any language.
+
+## Components
+
+| Component | iOS | Android | Windows |
+|---|---|---|---|
+| `Button` | Capsule buttons | Filled, tonal, outlined, text | Accent, standard, outline, subtle |
+| `IconButton` | Round button | Icon button | Subtle button |
+| `TextField` | Rounded field, label above | Outlined or filled, floating label | Text box with bottom line |
+| `SearchField` | Capsule, Cancel while typing | Search bar | Search box |
+| `Switch` | Green toggle | Material switch | Toggle switch |
+| `Checkbox` | Round check mark ¹ | Checkbox | Check box |
+| `RadioGroup` | Selection list with radio semantics ¹ | Radio buttons | Radio buttons |
+| `Slider` | Thin track, capsule thumb | Thick track, bar handle | Thin track, round thumb |
+| `SegmentedControl` | Sliding segment you can drag | Connected button group | Selector bar |
+| `List`, `ListItem` | Plain, inset grouped | Standard, segmented | List view, card group |
+| `Card` | Grouped background | Filled, outlined, elevated | Card surface |
+| `Dialog` | Alert | Basic dialog | Content dialog |
+| `Sheet` | Sheet you can drag to close | Bottom sheet | Side drawer |
+| `Menu` | Glass menu | Menu | Menu flyout |
+| `Navigation` | Floating tab bar with a draggable lens | Navigation bar, then rail | Navigation pane |
+| `AppBar` | Centered or large title | Small or large top app bar | Page title |
+| `Toast` (`Toaster`, `useToast`) | Glass notice ¹ | Snackbar | Toast |
+| `Progress` | Linear, spinner | Linear, circular | Progress bar, progress ring |
+
+¹ iOS has no standard equivalent. See [Known limits](#known-limits).
+
+The vocabulary is shared by all of them:
+
+| Prop | Values |
+|---|---|
+| `variant` | `primary` `secondary` `outline` `plain`, and `raised` for cards |
+| `size` | `small` `medium` `large` |
+| `tone` | `neutral` `accent` `danger` `success` `warning` |
+
+Each component takes only the values that make sense for it, and TypeScript tells you which.
+
+## How it works
+
+Think of a Java interface with several implementations. The contract lists every class, attribute and token. `base.css` implements the structure once, and each design file gives a value to exactly the same tokens.
+
+```mermaid
+flowchart TB
+  C["contract.ts<br/>the interface: names only"]
+  C --> B["base.css<br/>structure, written once"]
+  C --> I["ios.css"] & A["android.css"] & W["windows.css"]
+  C --> D["DesignBehavior<br/>the interface for behavior"]
+  D --> R["React components<br/>never ask which design is active"]
+```
+
+Tests fail when a design misses a token, defines an extra one, or when `base.css` mentions a design by name. The full specification is in [docs/interface.md](https://github.com/yutaejeong/os-native-ui/blob/main/docs/interface.md) (Korean).
+
+### Overriding tokens
+
+Design files define tokens with zero specificity, so any selector of yours wins:
+
+```css
+/* Every design */
+[data-nui-design] {
+  --nui-radius-card: 6px;
+}
+
+/* One design */
+[data-nui-design="android"] {
+  --nui-button-radius-medium: 8px;
+}
+```
+
+To use your own font everywhere, set `--nui-font` on `<NativeUI>` or an element around it. A single `className` is enough to override a component rule.
+
+### Loading fewer styles
+
+`styles.css` contains all three designs. If you force a design, load only what you need, with `base.css` first:
+
+```ts
+import "os-native-ui/base.css";
+import "os-native-ui/ios.css";
+```
+
+### Adding a design
+
+1. Copy one of the files in `src/styles` and give every token a value.
+2. Add one `DesignBehavior` object in `src/behaviors/designs.ts`.
+3. Add the name to `DESIGNS` in `src/styles/contract.ts`, and to `src/detect.ts` if it should be automatic.
+
+Type checking and tests list whatever is still missing. Components and `base.css` stay as they are.
+
+## Accessibility
+
+- Built on native elements: `<button>`, `<input>`, `<dialog>` and popovers. Forms, focus and the Escape key behave as the browser defines them.
+- Labels are required by the types where a control would otherwise have no name.
+- Menus support arrow keys, Home, End, type-ahead and Escape, and return focus to the button.
+- Visual order and focus order match, with one exception: the bottom bar on narrow screens comes first in focus order. Pass `skipLabel` to add a skip link.
+- Styles respond to reduced motion, increased contrast, reduced transparency, forced colors and right-to-left text.
+- Tests compute text contrast from the tokens. Some official platform colors stay below 4.5:1 by default. They are listed in [tests/contrast.test.ts](https://github.com/yutaejeong/os-native-ui/blob/main/tests/contrast.test.ts), and `prefers-contrast: more` allows no exceptions.
+
+## Browser support
+
+| Chrome, Edge | Safari | Firefox |
+|---|---|---|
+| 123 | 17.5 | 125 |
+
+These minimums come from the CSS features used. Firefox before 146 has no `@scope`, so some platform-specific decoration is missing there.
+
+## Known limits
+
+This is an independent interpretation of three public guidelines, not a port of the system toolkits.
+
+- **Most iOS measurements are estimates.** Apple’s Human Interface Guidelines describe principles but publish few numbers. Sizes, radii, motion and glass values are our reading of them.
+- **iOS has no standard checkbox, radio button or toast.** They exist here so that shared code keeps working, and their look is our own.
+- **Android brand colors are approximations.** With `accent`, the related colors are mixed in CSS. They are not produced by Material’s color algorithm.
+- **Not yet checked on real devices, or in Safari or Firefox.** Visual checks so far were done in desktop Chrome on Windows. Reports are very welcome.
+- **No system fonts or icons are bundled.** Text uses the fonts on the device, and you bring your own icons.
+
+## Development
+
+```sh
+npm install
+npm run dev        # component gallery
+npm test
+npm run typecheck
+npm run check:css  # CSS against the contract
+node tools/capture-hero.ts  # rebuild the images above (needs Chrome and ffmpeg)
+```
+
+Bug reports and pull requests are welcome in [issues](https://github.com/yutaejeong/os-native-ui/issues). For visual problems, please include the device, the browser version and a screenshot.
+
+## License
+
+[MIT](https://github.com/yutaejeong/os-native-ui/blob/main/LICENSE)
+
+Not affiliated with, endorsed by or sponsored by Apple, Google or Microsoft. iOS, iPhone, iPad, Liquid Glass, Android, Material Design, Windows, Fluent and other names are trademarks of their respective owners.

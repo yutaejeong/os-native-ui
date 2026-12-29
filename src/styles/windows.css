@@ -1,0 +1,190 @@
+/*
+ * Windows(Fluent 2) 구현체. 값의 근거는 docs/guidelines.md.
+ * WinUI 3의 값을 먼저 쓰고, WinUI에 없는 것(Sheet, Toast, small과 large 크기)만 Fluent UI v9의 값을 쓴다.
+ */
+:where([data-nui-design="windows"]) {
+  --_text: light-dark(#000000e4, #fff); --_strong: light-dark(#00000072, #ffffff8b);
+  --_control-border: light-dark(#0000000f, #ffffff18) light-dark(#0000000f, #ffffff12) light-dark(#00000029, #ffffff12);
+
+  --nui-color-bg: light-dark(#f3f3f3, #202020); --nui-color-surface: light-dark(#ffffffb3, #ffffff0d); --nui-color-text: var(--_text); --nui-color-text-secondary: light-dark(#0000009e, #ffffffc5); --nui-color-text-tertiary: light-dark(#00000072, #ffffff87);
+  --nui-color-separator: light-dark(#0000000f, #ffffff15); --nui-color-border: light-dark(#0000000f, #ffffff12); --nui-color-border-strong: var(--_strong);
+  --nui-color-disabled: light-dark(#f9f9f94d, #ffffff0b); --nui-color-on-disabled: light-dark(#0000005c, #ffffff5d); --nui-color-disabled-strong: light-dark(#00000037, #ffffff28); --nui-color-on-disabled-strong: light-dark(#fff, #ffffff87);
+  --nui-color-scrim: #0000004d; --nui-color-subtle-hover: light-dark(#00000009, #ffffff0f); --nui-color-subtle-press: light-dark(#00000006, #ffffff0a);
+
+  /* 강조색은 hover 90%, press 80% 불투명도(WinUI). WinUI에는 채운 danger·success·warning 단추가 없어 4.5:1을 지키는 96%와 92%로 둔다(추정). soft의 hover와 press도 추정 */
+  --nui-color-neutral: var(--_text); --nui-color-neutral-hover: color-mix(in srgb, var(--_text) 90%, transparent); --nui-color-neutral-press: color-mix(in srgb, var(--_text) 80%, transparent); --nui-color-on-neutral: light-dark(#fff, #000); --nui-color-neutral-soft: light-dark(#ffffffb3, #ffffff0f); --nui-color-neutral-soft-hover: light-dark(#f9f9f980, #ffffff15); --nui-color-neutral-soft-press: light-dark(#f9f9f94d, #ffffff08); --nui-color-on-neutral-soft: var(--_text); --nui-color-neutral-text: var(--_text);
+  --nui-color-accent: light-dark(#0f6cbd, #479ef5); --nui-color-accent-hover: color-mix(in srgb, light-dark(#0f6cbd, #479ef5) 90%, transparent); --nui-color-accent-press: color-mix(in srgb, light-dark(#0f6cbd, #479ef5) 80%, transparent); --nui-color-on-accent: light-dark(#fff, #000); --nui-color-accent-soft: light-dark(#ebf3fc, #082338); --nui-color-accent-soft-hover: color-mix(in srgb, light-dark(#ebf3fc, #082338) 90%, transparent); --nui-color-accent-soft-press: color-mix(in srgb, light-dark(#ebf3fc, #082338) 80%, transparent); --nui-color-on-accent-soft: light-dark(#0f548c, #96c6fa); --nui-color-accent-text: light-dark(#0f6cbd, #479ef5);
+  --nui-color-danger: light-dark(#c42b1c, #ff99a4); --nui-color-danger-hover: color-mix(in srgb, light-dark(#c42b1c, #ff99a4) 96%, transparent); --nui-color-danger-press: color-mix(in srgb, light-dark(#c42b1c, #ff99a4) 92%, transparent); --nui-color-on-danger: light-dark(#fff, #000); --nui-color-danger-soft: light-dark(#fde7e9, #442726); --nui-color-danger-soft-hover: color-mix(in srgb, light-dark(#fde7e9, #442726) 90%, transparent); --nui-color-danger-soft-press: color-mix(in srgb, light-dark(#fde7e9, #442726) 80%, transparent); --nui-color-on-danger-soft: light-dark(#c42b1c, #ff99a4); --nui-color-danger-text: light-dark(#c42b1c, #ff99a4);
+  --nui-color-success: light-dark(#0f7b0f, #6ccb5f); --nui-color-success-hover: color-mix(in srgb, light-dark(#0f7b0f, #6ccb5f) 96%, transparent); --nui-color-success-press: color-mix(in srgb, light-dark(#0f7b0f, #6ccb5f) 92%, transparent); --nui-color-on-success: light-dark(#fff, #000); --nui-color-success-soft: light-dark(#dff6dd, #393d1b); --nui-color-success-soft-hover: color-mix(in srgb, light-dark(#dff6dd, #393d1b) 90%, transparent); --nui-color-success-soft-press: color-mix(in srgb, light-dark(#dff6dd, #393d1b) 80%, transparent); --nui-color-on-success-soft: light-dark(#0f7b0f, #6ccb5f); --nui-color-success-text: light-dark(#0f7b0f, #6ccb5f);
+  --nui-color-warning: light-dark(#9d5d00, #fce100); --nui-color-warning-hover: color-mix(in srgb, light-dark(#9d5d00, #fce100) 96%, transparent); --nui-color-warning-press: color-mix(in srgb, light-dark(#9d5d00, #fce100) 92%, transparent); --nui-color-on-warning: light-dark(#fff, #000); --nui-color-warning-soft: light-dark(#fff4ce, #433519); --nui-color-warning-soft-hover: color-mix(in srgb, light-dark(#fff4ce, #433519) 90%, transparent); --nui-color-warning-soft-press: color-mix(in srgb, light-dark(#fff4ce, #433519) 80%, transparent); --nui-color-on-warning-soft: light-dark(#9d5d00, #fce100); --nui-color-warning-text: light-dark(#9d5d00, #fce100);
+
+  --nui-font-family: var(--nui-font, "Segoe UI Variable Text", "Segoe UI", "Malgun Gothic", system-ui, sans-serif);
+  --nui-font-caption-size: .75rem; --nui-font-caption-line: 1rem; --nui-font-caption-weight: 400; --nui-font-caption-tracking: normal;
+  --nui-font-label-size: .875rem; --nui-font-label-line: 1.25rem; --nui-font-label-weight: 400; --nui-font-label-tracking: normal;
+  --nui-font-body-size: .875rem; --nui-font-body-line: 1.25rem; --nui-font-body-weight: 400; --nui-font-body-tracking: normal;
+  --nui-font-title-size: 1.25rem; --nui-font-title-line: 1.75rem; --nui-font-title-weight: 600; --nui-font-title-tracking: normal;
+
+  --nui-radius-card: 4px; --nui-radius-overlay: 8px; --nui-radius-modal: 8px; --nui-radius-full: 4px;
+  --nui-space-small: 8px; --nui-space-medium: 12px; --nui-space-large: 16px;
+  --nui-size-control-small: 24px; --nui-size-control-medium: 32px; --nui-size-control-large: 40px; --nui-size-icon-small: 16px; --nui-size-icon-medium: 16px; --nui-size-icon-large: 20px; --nui-size-target: 32px;
+  --nui-stroke-thin: 1px; --nui-icon-weight: 1.5; --nui-opacity-disabled: 1;
+
+  /* 그림자는 v9의 값. 윤곽은 그림자가 아니라 테두리가 잡는다 */
+  --_shadow8: 0 0 2px light-dark(#0000001f, #0000003d), 0 4px 8px light-dark(#00000024, #00000047); --_shadow16: 0 0 2px light-dark(#0000001f, #0000003d), 0 8px 16px light-dark(#00000024, #00000047); --_shadow64: 0 0 8px light-dark(#0000001f, #0000003d), 0 32px 64px light-dark(#00000024, #00000047);
+  --nui-layer-raised-bg: light-dark(#fff, #2c2c2c); --nui-layer-raised-filter: none; --nui-layer-raised-border: light-dark(#0000000f, #00000019); --nui-layer-raised-shadow: var(--_shadow8);
+  --nui-layer-bar-bg: light-dark(#f3f3f3, #202020); --nui-layer-bar-filter: none;
+  /* Acrylic. 흐림은 추정 */
+  --nui-layer-overlay-bg: light-dark(#fcfcfcd9, #2c2c2cf5); --nui-layer-overlay-filter: blur(30px) saturate(125%); --nui-layer-overlay-border: light-dark(#0000000f, #00000033); --nui-layer-overlay-shadow: var(--_shadow16);
+  --nui-layer-modal-bg: light-dark(#fff, #2c2c2c); --nui-layer-modal-filter: none; --nui-layer-modal-border: light-dark(#0000000f, #00000033); --nui-layer-modal-shadow: var(--_shadow64);
+
+  --nui-motion-duration-fast: 83ms; --nui-motion-duration-medium: 167ms; --nui-motion-duration-slow: 250ms;
+  --nui-motion-ease-standard: cubic-bezier(.55, .55, 0, 1); --nui-motion-ease-enter: cubic-bezier(0, 0, 0, 1); --nui-motion-ease-exit: cubic-bezier(1, 0, 1, 1); --nui-motion-ease-spring: cubic-bezier(0, 0, 0, 1);
+  /* 바깥 2, 안쪽 1의 이중 링. 바깥 끝이 컨트롤에서 3 떨어진다 */
+  --nui-focus-color: light-dark(#000000e4, #fff); --nui-focus-width: 2px; --nui-focus-offset: 1px; --nui-focus-shadow: 0 0 0 1px light-dark(#ffffffb3, #000000b3);
+
+  --nui-press-image: none; --nui-press-size: 0px; --nui-press-from: 1; --nui-press-opacity: 0; --nui-press-duration: 0s;
+
+  /* 눌리면 글자가 옅어진다(TextSecondary, 약 70%) */
+  --nui-button-gap: 8px; --nui-button-icon-size: 16px; --nui-button-padding-small: 8px; --nui-button-padding-medium: 11px; --nui-button-padding-large: 16px;
+  --nui-button-text-small: .75rem / 1rem; --nui-button-text-medium: .875rem / 1.25rem; --nui-button-text-large: 1rem / 1.375rem;
+  --nui-button-radius-small: 4px; --nui-button-radius-medium: 4px; --nui-button-radius-large: 4px; --nui-button-radius-press-small: 4px; --nui-button-radius-press-medium: 4px; --nui-button-radius-press-large: 4px;
+  --nui-button-scale-press: 1; --nui-button-content-opacity-press: .7; --nui-button-secondary-border: var(--_control-border); --nui-button-plain-fg: var(--_text);
+  --nui-button-outline-bg: transparent; --nui-button-outline-bg-hover: var(--nui-color-subtle-hover); --nui-button-outline-bg-press: var(--nui-color-subtle-press); --nui-button-outline-border: light-dark(#d1d1d1, #666); --nui-button-outline-fg: var(--_text);
+  --nui-button-danger-bg: var(--nui-color-danger); --nui-button-danger-bg-hover: var(--nui-color-danger-hover); --nui-button-danger-bg-press: var(--nui-color-danger-press); --nui-button-danger-fg: var(--nui-color-on-danger);
+  --nui-icon-button-fg: var(--_text);
+  --nui-icon-button-plain-bg-selected: var(--nui-color-accent); --nui-icon-button-plain-fg-selected: var(--nui-color-on-accent); --nui-icon-button-secondary-bg-selected: var(--nui-color-accent); --nui-icon-button-secondary-fg-selected: var(--nui-color-on-accent); --nui-icon-button-outline-bg-selected: var(--nui-color-accent); --nui-icon-button-outline-fg-selected: var(--nui-color-on-accent);
+
+  /* 입력창은 아래 테두리만 진하고, 초점이 오면 아래가 강조색 2가 된다 */
+  --_field: light-dark(#ffffffb3, #ffffff0f); --_field-focus: light-dark(#fff, #1e1e1eb3); --_side: light-dark(#0000000f, #ffffff12); --_field-border: var(--_side) var(--_side) var(--_strong); --_field-border-focus: var(--_side) var(--_side) var(--nui-color-accent-text);
+  --nui-text-field-gap: 8px; --nui-text-field-padding: 11px; --nui-text-field-height-small: 24px; --nui-text-field-height-medium: 32px; --nui-text-field-height-large: 40px; --nui-text-field-note-inset: 0px;
+  --nui-text-field-label-text: .875rem / 1.25rem; --nui-text-field-label-weight: 400; --nui-text-field-label-fg: var(--_text); --nui-text-field-placeholder: var(--nui-color-text-secondary); --nui-text-field-bg-disabled: var(--nui-color-disabled);
+  --nui-text-field-outline-bg: var(--_field); --nui-text-field-outline-bg-focus: var(--_field-focus); --nui-text-field-outline-border: var(--_field-border); --nui-text-field-outline-border-focus: var(--_field-border-focus); --nui-text-field-outline-shadow-focus: inset 0 -1px var(--nui-color-accent-text); --nui-text-field-outline-radius: 4px;
+  --nui-text-field-secondary-bg: var(--_field); --nui-text-field-secondary-bg-focus: var(--_field-focus); --nui-text-field-secondary-border: var(--_field-border); --nui-text-field-secondary-border-focus: var(--_field-border-focus); --nui-text-field-secondary-shadow-focus: inset 0 -1px var(--nui-color-accent-text); --nui-text-field-secondary-radius: 4px;
+  --nui-search-field-height: 32px; --nui-search-field-radius: 4px; --nui-search-field-padding: 11px; --nui-search-field-gap: 8px; --nui-search-field-bg: var(--_field); --nui-search-field-bg-focus: var(--_field-focus); --nui-search-field-border: var(--_field-border); --nui-search-field-border-focus: var(--_field-border-focus); --nui-search-field-shadow-focus: inset 0 -1px var(--nui-color-accent-text);
+  --nui-search-field-icon-size: 12px; --nui-search-field-icon-order: 1; --nui-search-field-icon-fg: var(--nui-color-text-secondary); --nui-search-field-clear-size: 24px; --nui-search-field-clear-icon-size: 12px;
+
+  --nui-switch-width: 40px; --nui-switch-height: 20px; --nui-switch-stroke: 1px; --nui-switch-border: var(--_strong); --nui-switch-bg: light-dark(#00000006, #00000019); --nui-switch-bg-hover: light-dark(#0000000f, #ffffff0b); --nui-switch-on-bg: var(--nui-color-accent); --nui-switch-label-order: -1;
+  --nui-switch-thumb-width: 12px; --nui-switch-thumb-height: 12px; --nui-switch-thumb-width-selected: 12px; --nui-switch-thumb-height-selected: 12px; --nui-switch-thumb-width-press: 17px; --nui-switch-thumb-height-press: 14px; --nui-switch-thumb-center: 10px; --nui-switch-thumb-center-press: 11.5px;
+  --nui-switch-thumb-bg: var(--nui-color-text-secondary); --nui-switch-thumb-bg-selected: var(--nui-color-on-accent); --nui-switch-thumb-shadow: none;
+  --nui-checkbox-size: 20px; --nui-checkbox-radius: 4px; --nui-checkbox-stroke: 1px; --nui-checkbox-border: var(--_strong); --nui-checkbox-bg: light-dark(#00000006, #00000019); --nui-checkbox-bg-hover: light-dark(#0000000f, #ffffff0b); --nui-checkbox-bg-press: light-dark(#00000018, #ffffff12); --nui-checkbox-icon-size: 12px; --nui-checkbox-gap: 8px;
+  --nui-radio-group-title-inset: 0px; --nui-radio-group-gap: 0px; --nui-radio-group-bg: none; --nui-radio-group-radius: 0px; --nui-radio-group-option-height: 32px; --nui-radio-group-option-padding: 0px; --nui-radio-group-option-gap: 8px;
+  --nui-radio-group-mark-order: 0; --nui-radio-group-mark-size: 20px; --nui-radio-group-mark-stroke: 1px; --nui-radio-group-mark-stroke-selected: 4px; --nui-radio-group-mark-stroke-selected-hover: 3px; --nui-radio-group-mark-stroke-selected-press: 5px; --nui-radio-group-mark-bg-selected: var(--nui-color-on-accent); --nui-radio-group-dot-size: 0px;
+
+  /* 안쪽 점은 12. hover와 press에서 달라지는 크기는 추정 */
+  --nui-slider-track-height: 4px; --nui-slider-track-radius: 2px; --nui-slider-track-radius-inner: 0px; --nui-slider-track-bg: var(--_strong); --nui-slider-gap: 0px;
+  --nui-slider-thumb-width: 18px; --nui-slider-thumb-width-press: 18px; --nui-slider-thumb-height: 18px; --nui-slider-thumb-bg: light-dark(#fff, #454545); --nui-slider-thumb-shadow: 0 0 0 1px light-dark(#0000000f, #ffffff12), 0 1px 2px #00000024; --nui-slider-thumb-inset: 3px; --nui-slider-thumb-inset-hover: 2px; --nui-slider-thumb-inset-press: 4px;
+
+  /* SelectorBar. 면을 채우지 않고 아래 막대로 고른 것을 보인다 */
+  --nui-segmented-control-width: max-content; --nui-segmented-control-height: 40px; --nui-segmented-control-padding: 0px; --nui-segmented-control-gap: 8px; --nui-segmented-control-radius: 0px; --nui-segmented-control-bg: none; --nui-segmented-control-text: 400 .875rem / 1.25rem;
+  --nui-segmented-control-item-padding: 10px 12px 7px; --nui-segmented-control-item-radius: 4px; --nui-segmented-control-item-radius-edge: 4px; --nui-segmented-control-item-radius-press: 4px; --nui-segmented-control-item-radius-selected: 4px; --nui-segmented-control-item-bg: transparent; --nui-segmented-control-item-bg-hover: transparent; --nui-segmented-control-item-bg-selected: transparent; --nui-segmented-control-item-fg: var(--_text); --nui-segmented-control-item-fg-selected: var(--_text); --nui-segmented-control-item-weight-selected: 400;
+  --nui-segmented-control-indicator-width: 16px; --nui-segmented-control-indicator-height: 3px; --nui-segmented-control-indicator-place: end center; --nui-segmented-control-indicator-magnify: 0; --nui-segmented-control-indicator-bg: var(--nui-color-accent-text); --nui-segmented-control-indicator-shadow: none;
+
+  --nui-list-title-text: 600 .875rem / 1.25rem; --nui-list-title-fg: var(--_text); --nui-list-title-padding: 8px 0; --nui-list-description-padding: 8px 0; --nui-list-plain-gap: 4px; --nui-list-secondary-gap: 4px; --nui-list-secondary-radius: 0px;
+  --nui-list-item-height: 40px; --nui-list-item-padding: 8px 12px; --nui-list-item-gap: 12px; --nui-list-item-stroke: 1px; --nui-list-item-plain-radius: 4px; --nui-list-item-secondary-bg: var(--nui-color-surface); --nui-list-item-secondary-border: light-dark(#0000000f, #00000019); --nui-list-item-secondary-radius: 4px; --nui-list-item-separator-width: 0px;
+  --nui-list-item-bg-selected: var(--nui-color-subtle-hover); --nui-list-item-fg-selected: var(--_text); --nui-list-item-description-text: 400 .75rem / 1rem; --nui-list-item-value-text: 400 .875rem / 1.25rem; --nui-list-item-trailing-inset: 12px;
+
+  --nui-card-padding: 12px; --nui-card-scale-press: 1; --nui-card-secondary-bg: var(--nui-color-surface); --nui-card-secondary-border: light-dark(#0000000f, #00000019); --nui-card-outline-bg: var(--nui-color-surface); --nui-card-outline-border: light-dark(#0000000f, #00000019);
+
+  /* 단추는 아래 띠에서 폭을 똑같이 나누고, 하나뿐이면 끝쪽 절반에 둔다 */
+  --nui-dialog-width-small: 320px; --nui-dialog-width-medium: 440px; --nui-dialog-width-large: 548px; --nui-dialog-padding: 24px; --nui-dialog-title-text: 1.25rem / 1.75rem; --nui-dialog-title-weight: 600; --nui-dialog-title-align: start; --nui-dialog-title-gap: 12px; --nui-dialog-body-text: 400 .875rem / 1.25rem; --nui-dialog-body-fg: var(--_text);
+  --nui-dialog-actions-padding: 24px; --nui-dialog-actions-bg: light-dark(#f3f3f3, #202020); --nui-dialog-actions-border: light-dark(#0000000f, #00000019); --nui-dialog-actions-stacked-align: stretch; --nui-dialog-action-flex: 1 1 0; --nui-dialog-action-only-width: calc(50% - 4px); --nui-dialog-from: scale(1.05);
+  --nui-sheet-place: stretch end; --nui-sheet-width-small: 320px; --nui-sheet-width-medium: 592px; --nui-sheet-width-large: 940px; --nui-sheet-height-small: 100%; --nui-sheet-height-medium: 100%; --nui-sheet-height-large: 100%; --nui-sheet-max-height: 100dvh; --nui-sheet-stroke: 0px; --nui-sheet-radius: 0; --nui-sheet-padding: 24px; --nui-sheet-from: translateX(100%);
+  --nui-sheet-handle-display: none; --nui-sheet-handle-width: 0px; --nui-sheet-handle-height: 0px; --nui-sheet-handle-margin: 0; --nui-sheet-handle-bg: transparent; --nui-sheet-header-columns: 1fr auto auto; --nui-sheet-header-padding: 24px 24px 8px;
+  /* 최소 폭은 추정 */
+  --nui-menu-padding: 2px 4px; --nui-menu-min-width: 96px; --nui-menu-max-width: 456px; --nui-menu-from: translateY(-8px); --nui-menu-title-padding: 8px 11px; --nui-menu-item-height: 32px; --nui-menu-item-padding: 8px 11px 9px; --nui-menu-item-gap: 12px; --nui-menu-item-radius: 4px; --nui-menu-item-bg-selected: transparent; --nui-menu-item-fg-selected: var(--_text); --nui-menu-icon-size: 16px; --nui-menu-icon-fg: var(--_text); --nui-menu-separator-margin: 2px -4px;
+
+  --nui-navigation-padding: 0 4px; --nui-navigation-padding-end: 0px; --nui-navigation-height: 48px; --nui-navigation-list-width: none; --nui-navigation-list-padding: 0px;
+  --nui-navigation-item-gap: 16px; --nui-navigation-item-radius: 4px; --nui-navigation-item-fg: var(--_text); --nui-navigation-item-fg-selected: var(--_text); --nui-navigation-label-text: .875rem / 1.25rem; --nui-navigation-label-weight: 400;
+  --nui-navigation-icon-size: 16px; --nui-navigation-icon-width: 16px; --nui-navigation-icon-height: 16px; --nui-navigation-icon-bg-hover: transparent; --nui-navigation-icon-bg-selected: transparent; --nui-navigation-icon-fg-selected: var(--_text);
+  --nui-navigation-indicator-width: 3px; --nui-navigation-indicator-height: 16px; --nui-navigation-indicator-radius: 2px; --nui-navigation-indicator-magnify: 0; --nui-navigation-indicator-bg: var(--nui-color-accent-text);
+  --nui-navigation-badge-bg: var(--nui-color-accent); --nui-navigation-badge-fg: var(--nui-color-on-accent); --nui-navigation-badge-top: -8px; --nui-navigation-toggle-width: 40px; --nui-navigation-toggle-height: 36px; --nui-navigation-toggle-icon-size: 16px;
+
+  --nui-app-bar-height: 48px; --nui-app-bar-padding: 16px; --nui-app-bar-gap: 12px; --nui-app-bar-action-gap: 4px; --nui-app-bar-columns: auto minmax(0, 1fr) auto; --nui-app-bar-title-inset: 0px; --nui-app-bar-stroke: 1px; --nui-app-bar-bg: light-dark(#f3f3f3, #202020); --nui-app-bar-bg-scrolled: light-dark(#f3f3f3, #202020); --nui-app-bar-border-scrolled: var(--nui-color-separator);
+  --nui-app-bar-headline-text: 1.75rem / 2.25rem; --nui-app-bar-headline-weight: 600; --nui-app-bar-headline-tracking: normal; --nui-app-bar-headline-padding: 8px 16px 12px;
+
+  --nui-toast-margin: 16px; --nui-toast-margin-end: 16px; --nui-toast-align: flex-end; --nui-toast-gap: 16px; --nui-toast-width: 292px; --nui-toast-max-width: 292px; --nui-toast-height: 44px; --nui-toast-padding: 12px; --nui-toast-radius: 4px; --nui-toast-bg: light-dark(#fff, #292929); --nui-toast-fg: light-dark(#242424, #fff); --nui-toast-description-fg: light-dark(#424242, #d6d6d6); --nui-toast-border: transparent; --nui-toast-filter: none; --nui-toast-shadow: var(--_shadow8); --nui-toast-from: translateX(40px);
+  --nui-toast-text: 400 .875rem / 1.25rem; --nui-toast-title-weight: 600; --nui-toast-icon-display: inline-grid; --nui-toast-icon-size: 16px; --nui-toast-action-fg: var(--nui-color-accent-text); --nui-toast-action-text: .875rem / 1.25rem;
+
+  --nui-progress-height: 3px; --nui-progress-track-height: 1px; --nui-progress-radius: 1.5px; --nui-progress-track-bg: var(--_strong); --nui-progress-gap: 0px; --nui-progress-circle-small: 16px; --nui-progress-circle-medium: 32px; --nui-progress-circle-large: 40px; --nui-progress-circle-stroke: 4px; --nui-progress-circle-track-bg: light-dark(#0000000f, #ffffff15);
+  --nui-progress-spinner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Ccircle cx='16' cy='16' r='14' stroke-width='4' stroke-dasharray='30.8 88.0'/%3E%3C/svg%3E"); --nui-progress-spin-duration: 1.2s; --nui-progress-spin-ease: linear;
+}
+
+@scope ([data-nui-design="windows"]) to (:scope [data-nui-design]) {
+  /* 강조 단추만 비활성일 때 더 진하다(WinUI AccentButton) */
+  :is(.nui-button, .nui-icon-button):where([data-variant="primary"]):where(:disabled, [aria-disabled="true"]:not([aria-busy="true"])) { background: var(--nui-color-disabled-strong); color: var(--nui-color-on-disabled-strong); }
+  @media (hover: hover) { .nui-switch:where(:has(.nui-switch__input:hover:not(:disabled))) { --nui-switch-thumb-width: 14px; --nui-switch-thumb-height: 14px; --nui-switch-thumb-width-selected: 14px; --nui-switch-thumb-height-selected: 14px; } }
+  /* 마우스에서는 좁은 여백, 터치에서는 넓은 여백(WinUI ThemePaddingNarrow) */
+  @media (pointer: fine) { .nui-menu { --nui-menu-item-height: 0px; --nui-menu-item-padding: 4px 11px 5px; } }
+  .nui-switch:where(:has(:disabled)) { --nui-switch-border: var(--nui-color-disabled-strong); --nui-switch-thumb-bg: var(--nui-color-on-disabled); --nui-switch-bg: transparent; --nui-switch-bg-hover: transparent; }
+  .nui-checkbox:where(:has(:disabled)) { --nui-checkbox-border: var(--nui-color-disabled-strong); --nui-checkbox-bg: transparent; --nui-checkbox-bg-hover: transparent; }
+  .nui-slider:where(:has(:disabled)) { --nui-slider-track-bg: var(--nui-color-disabled-strong); }
+  .nui-text-field:where(:has(:disabled)) { --nui-text-field-outline-border: light-dark(#0000000f, #ffffff12); --nui-text-field-secondary-border: light-dark(#0000000f, #ffffff12); }
+  .nui-radio-group__input:where(:checked:disabled) ~ .nui-radio-group__mark { background: var(--nui-color-on-disabled-strong); }
+  @media (hover: hover) { .nui-segmented-control__item:where(:hover:not(:has(:disabled))) { color: var(--nui-color-text-secondary); } }
+  .nui-segmented-control__item:where([data-pressed]) { color: var(--nui-color-text-tertiary); }
+  .nui-segmented-control__indicator::before { border-radius: 2px; }
+  .nui-segmented-control:where(:has(:checked:disabled)) > .nui-segmented-control__indicator::before { background: var(--nui-color-disabled-strong); }
+  /* 고른 행은 앞쪽의 강조색 막대로 보인다 */
+  .nui-list-item__action:where([aria-current="true"])::before { content: ""; position: absolute; inset-inline-start: 0; inset-block: calc(50% - 8px); inline-size: 3px; border-radius: 1.5px; background: var(--nui-color-accent-text); }
+  .nui-sheet__panel:where([dir="rtl"], [dir="rtl"] *):where(:not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) { --nui-sheet-from: translateX(-100%); }
+  .nui-toast__item:where([dir="rtl"], [dir="rtl"] *):where(:not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) { --nui-toast-from: translateX(-40px); }
+
+  /* minimal: 단추만 보이고, 누르면 창이 내용 위로 겹친다 */
+  .nui-navigation__bar { grid-area: top; inset-block: 0 auto; justify-content: flex-start; align-items: center; box-sizing: border-box; block-size: calc(48px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 4px 0; }
+  .nui-navigation__toggle { display: grid; position: relative; z-index: 1; }
+  .nui-navigation__pane { display: none; box-sizing: border-box; justify-content: flex-start; position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 320px; max-inline-size: calc(100vw - 48px); block-size: 100dvh; padding-block: calc(48px + env(safe-area-inset-top)) 4px; overflow: hidden auto; }
+  .nui-navigation:where([data-state="expanded"]) > .nui-navigation__bar > .nui-navigation__pane { display: flex; border-inline-end: 1px solid var(--nui-layer-overlay-border); border-start-end-radius: 8px; border-end-end-radius: 8px; background: var(--nui-layer-overlay-bg); -webkit-backdrop-filter: var(--nui-layer-overlay-filter); backdrop-filter: var(--nui-layer-overlay-filter); box-shadow: var(--_shadow16); }
+  .nui-navigation__list { display: block; position: relative; block-size: max-content; }
+  .nui-navigation__list > li { box-sizing: border-box; block-size: 40px; padding: 2px 4px; }
+  .nui-navigation__item { flex-direction: row; justify-content: flex-start; min-block-size: 36px; block-size: 36px; padding: 0 12px; }
+  .nui-navigation__item:where([aria-current="page"]) { background: var(--nui-color-subtle-hover); }
+  @media (hover: hover) { .nui-navigation__item:where(:hover) { background: var(--nui-color-subtle-hover); } }
+  .nui-navigation__item:where([data-pressed]) { background: var(--nui-color-subtle-press); }
+  .nui-navigation__list > .nui-navigation__indicator { z-index: 1; inset-block: 0 auto; inset-inline: 0; box-sizing: border-box; inline-size: 100%; block-size: 40px; padding: 0 4px; translate: 0 calc(var(--nui-run-index) * 100%); place-items: center start; }
+
+  /* compact: 아이콘만 있는 창 48. 이름은 화면낭독기를 위해 남기고 눈에만 가린다 */
+  @container nui-navigation (min-width: 641px) {
+    .nui-navigation__bar { grid-area: side; flex-direction: column; align-items: flex-start; gap: 4px; inline-size: calc(48px + env(safe-area-inset-left)); block-size: 100dvh; max-block-size: 100%; padding: calc(6px + env(safe-area-inset-top)) 0 4px env(safe-area-inset-left); }
+    .nui-navigation__toggle { margin-inline-start: 4px; }
+    .nui-navigation__pane { display: flex; flex: 1; position: static; inline-size: 100%; block-size: auto; padding: 0; }
+    .nui-navigation__content { border: solid light-dark(#0000000f, #00000019); border-width: 1px 0 0 1px; border-start-start-radius: 8px; background: light-dark(#f9f9f9, #282828); }
+    .nui-navigation__content:where([dir="rtl"], [dir="rtl"] *):where(:not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) { border-width: 1px 1px 0 0; }
+    .nui-app-bar:where(.nui-navigation__content *) { --nui-app-bar-bg: light-dark(#f9f9f9, #282828); --nui-app-bar-bg-scrolled: light-dark(#f9f9f9, #282828); }
+    .nui-app-bar__bar:where(.nui-navigation__content *) { border-start-start-radius: 7px; }
+  }
+  @container nui-navigation (min-width: 641px) and (max-width: 1007.98px) {
+    .nui-navigation__label { position: absolute; clip-path: inset(50%); }
+    .nui-navigation:where([data-state="expanded"]) > .nui-navigation__bar > .nui-navigation__pane { position: absolute; inline-size: 320px; max-inline-size: none; block-size: 100%; padding-block: calc(46px + env(safe-area-inset-top)) 4px; }
+    .nui-navigation:where([data-state="expanded"]) .nui-navigation__label { position: relative; clip-path: none; }
+  }
+  /* expanded: 이름까지 보이는 창 320 */
+  @container nui-navigation (min-width: 1008px) {
+    .nui-navigation:where(:not([data-state="collapsed"])) > .nui-navigation__bar { inline-size: calc(320px + env(safe-area-inset-left)); }
+    .nui-navigation:where([data-state="collapsed"]) .nui-navigation__label { position: absolute; clip-path: inset(50%); }
+    .nui-navigation:where([data-state="expanded"]) > .nui-navigation__bar > .nui-navigation__pane { border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  /* 이름이 보이는 창에서는 배지를 줄 끝에 둔다 */
+  @container nui-navigation (max-width: 1007.98px) {
+    .nui-navigation:where([data-state="expanded"]) .nui-navigation__icon { position: static; }
+    .nui-navigation:where([data-state="expanded"]) .nui-navigation__badge { inset-block-start: 10px; inset-inline: auto 12px; }
+    .nui-navigation:where([data-state="expanded"]) .nui-navigation__badge:where(:empty) { inset-block-start: 13px; }
+  }
+  @container nui-navigation (min-width: 1008px) {
+    .nui-navigation:where(:not([data-state="collapsed"])) .nui-navigation__icon { position: static; }
+    .nui-navigation:where(:not([data-state="collapsed"])) .nui-navigation__badge { inset-block-start: 10px; inset-inline: auto 12px; }
+    .nui-navigation:where(:not([data-state="collapsed"])) .nui-navigation__badge:where(:empty) { inset-block-start: 13px; }
+  }
+  /* 여닫는 단추가 없으면(toggleLabel 생략) 좁아도 아이콘 창을 남긴다 */
+  @container nui-navigation (max-width: 640.98px) {
+    .nui-navigation__bar:where(:not(:has(> .nui-navigation__toggle))) { grid-area: side; flex-direction: column; align-items: flex-start; inline-size: calc(48px + env(safe-area-inset-left)); block-size: 100dvh; max-block-size: 100%; padding: calc(4px + env(safe-area-inset-top)) 0 4px env(safe-area-inset-left); }
+    .nui-navigation__bar:where(:not(:has(> .nui-navigation__toggle))) > .nui-navigation__pane { display: flex; flex: 1; position: static; inline-size: 100%; block-size: auto; padding: 0; }
+    .nui-navigation__bar:where(:not(:has(> .nui-navigation__toggle))) .nui-navigation__label { position: absolute; clip-path: inset(50%); }
+  }
+}
+
+/* 터치로 쓰는 기기에서는 누를 수 있는 영역을 넓힌다(조건은 추정) */
+@media (pointer: coarse) { :where([data-nui-design="windows"]) { --nui-size-target: 40px; } }
+@media (prefers-reduced-transparency: reduce) { :where([data-nui-design="windows"]) { --nui-layer-overlay-bg: light-dark(#f9f9f9, #2c2c2c); --nui-layer-overlay-filter: none; } }
+@media (prefers-contrast: more) {
+  :where([data-nui-design="windows"]) { --_control-border: var(--_text); --_strong: var(--_text); --_side: var(--_text); --nui-color-separator: var(--_text); --nui-color-border: var(--_text); --nui-color-text-secondary: var(--_text); --nui-color-text-tertiary: light-dark(#000000b3, #ffffffd0); --nui-color-accent-hover: color-mix(in srgb, var(--nui-color-accent) 95%, transparent); --nui-color-accent-press: color-mix(in srgb, var(--nui-color-accent) 92%, transparent); }
+}
