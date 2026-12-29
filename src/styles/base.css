@@ -656,5 +656,6 @@
   .nui-pull-to-refresh__indicator { border: 1px solid ButtonBorder; }
   .nui-menu__separator { forced-color-adjust: none; background: ButtonBorder; block-size: 1px; }
   .nui-list-item:where(:not(:last-child)) .nui-list-item__content::after { border-block-end: 1px solid ButtonBorder; }
-  :is(.nui-menu__item, .nui-menu__action):where(:hover, :focus) { forced-color-adjust: none; background: Highlight; color: HighlightText; --_lead: currentColor; }
+  .nui-menu__item:where(:hover, :focus, [aria-expanded="true"]) > .nui-menu__chevron { color: currentColor; }
+  :is(.nui-menu__item, .nui-menu__action):where(:hover, :focus, [aria-expanded="true"]) { forced-color-adjust: none; background: Highlight; color: HighlightText; --_lead: currentColor; }
 }
