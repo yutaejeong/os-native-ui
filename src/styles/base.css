@@ -471,6 +471,10 @@
 .nui-menu__icon { color: var(--_lead, currentColor); }
 .nui-menu__label { flex: 1; min-inline-size: 0; }
 .nui-menu__hint { flex: none; margin-inline-start: var(--nui-space-large); font: var(--nui-font-caption-weight) var(--nui-font-caption-size) / var(--nui-font-caption-line) var(--nui-font-family); color: var(--nui-color-text-secondary); }
+/* 상자를 만들지 않으므로 안쪽 배치가 그대로다 */
+.nui-context-menu { display: contents; }
+/* 길게 누르는 동안 글자가 골라지거나 iOS의 링크 미리 보기가 뜨지 않게 한다 */
+@media (pointer: coarse) { .nui-context-menu { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } }
 .nui-menu__separator { block-size: var(--nui-stroke-thin); margin: var(--nui-menu-separator-margin); border: 0; background: var(--nui-color-separator); }
 
 /* ── Navigation ── */

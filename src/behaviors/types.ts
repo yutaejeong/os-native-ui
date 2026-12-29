@@ -1,3 +1,5 @@
+import type { LongPress } from "./longPress.js";
+
 export interface SheetDrag {
   /** 높이의 이 비율만큼 내리면 닫는다 */
   ratio: number;
@@ -65,4 +67,15 @@ export interface DesignBehavior {
   swipe: SwipeBehavior;
   /** 당겨서 새로 고침 */
   refresh: RefreshBehavior;
+
+  contextMenu: {
+    /** 메뉴와 누른 자리 사이(px) */
+    offset: number;
+    /** 터치로 여는 길게 누르기 */
+    longPress: LongPress;
+    /** 비활성 항목을 보일지 */
+    showDisabled: boolean;
+    /** 단축키를 보일지 */
+    showHint: boolean;
+  };
 }

@@ -38,6 +38,13 @@ export function scrollableOf(el: HTMLElement): Element {
   return document.scrollingElement ?? document.documentElement;
 }
 
+export interface Point {
+  x: number;
+  y: number;
+}
+/** 메뉴를 놓을 기준. 요소이거나 화면 좌표(DOMRect도 된다) */
+export type Anchor = Element | (Point & { width?: number; height?: number });
+
 let release = () => {};
 
 /** 지금 누르고 있는 것이 만들 click을 삼키고 초점도 옮기지 않게 한다. 다음에 누르기 시작하면 풀린다 */

@@ -276,6 +276,7 @@ export const contract = {
       attrs: { state: STATE, tone: ITEM_TONE, pressed: true },
       focusable: ["item"],
     },
+    "context-menu": { parts: [], attrs: {} },
     navigation: {
       parts: ["bar", "skip", "toggle", "pane", "list", "indicator", "lens", "copy", "item", "icon", "badge", "label", "content"],
       attrs: { state: { values: ["expanded", "collapsed"] }, dragging: true, pressed: true },

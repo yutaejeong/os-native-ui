@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { StrictMode, useState, type ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Button, Dialog, Layer, NativeUI, Sheet, type BeforeClose, type Design } from "../src/index.js";
+import { attachLongPress, Button, ContextMenu, Dialog, Layer, Menu, NativeUI, Sheet, type BeforeClose, type Design, type MenuEntry } from "../src/index.js";
 
 const show = (node: ReactElement, design: Design = "windows") =>
   render(node, { wrapper: ({ children }) => <NativeUI design={design}>{children}</NativeUI> });
@@ -239,4 +239,149 @@ it("Layer: 이름이 있는 모달이고, 닫는 길은 다른 모달과 같다"
   await escape(box);
   expect(ask.mock.calls).toEqual([["escape"]]);
   await gone();
+});
+
+describe("Menu", () => {
+  const box = () => document.querySelector<HTMLElement>(".nui-menu")!;
+  const noMenu = () => waitFor(() => expect(document.querySelector(".nui-menu")).toBeNull());
+
+  it("좌표에서 열고, 스크롤하면 닫힌다. 닫히면 열기 전 자리로 초점이 간다", async () => {
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
+    const onOpenChange = vi.fn();
+    const ui = (open: boolean) => (
+      <><button>앞</button><Menu open={open} onOpenChange={onOpenChange} anchor={{ x: 30, y: 40 }} label="항목" items={[{ label: "열기" }]} /></>
+    );
+    const { rerender } = show(ui(false));
+    role("button", "앞").focus();
+    rerender(ui(true));
+    expect(role("menu", "항목")).toBe(box());
+    expect([box().style.left, box().style.top]).toEqual(["30px", "40px"]);
+    fireEvent.scroll(box());
+    expect(onOpenChange).not.toHaveBeenCalled();
+    fireEvent.scroll(document);
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+    await userEvent.keyboard("{Escape}");
+    expect(document.activeElement).toBe(role("button", "앞"));
+    vi.restoreAllMocks();
+  });
+  it("기준 요소가 사라지면 마지막 자리에 머문다", () => {
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
+    const el = document.body.appendChild(document.createElement("i"));
+    el.getBoundingClientRect = () => (el.isConnected ? new DOMRect(50, 60, 10, 10) : new DOMRect());
+    show(<Menu open anchor={el} label="항목" items={[{ label: "열기" }]} />);
+    el.remove();
+    fireEvent(window, new Event("resize"));
+    expect([box().style.left, box().style.top]).toEqual(["50px", "74px"]);
+    vi.restoreAllMocks();
+  });
+  it("href는 링크고 Space로도 누른다. onSelect가 막으면 이동하지 않는다", async () => {
+    const seen: string[] = [];
+    show(<Menu defaultOpen trigger={(p) => <Button {...p}>더</Button>} items={[
+      { label: "문서", href: "#docs", target: "_self", onSelect: (e) => { e.preventDefault(); seen.push(e.currentTarget.tagName); } },
+      { label: "막힘", href: "#no", disabled: true },
+    ]} />);
+    expect(role("menuitem", "막힘").hasAttribute("href")).toBe(false);
+    expect(role("menuitem", "문서").getAttribute("href")).toBe("#docs");
+    role("menuitem", "문서").focus();
+    await userEvent.keyboard(" ");
+    expect(seen).toEqual(["A"]);
+    expect(location.hash).toBe("");
+    await noMenu();
+  });
+  it("떠 있는 동안 키는 앱까지 가지 않고, blockOutsideClick은 닫는 click을 삼킨다", async () => {
+    const onKey = vi.fn();
+    const onClick = vi.fn();
+    addEventListener("keydown", onKey);
+    show(<><Menu defaultOpen blockOutsideClick trigger={(p) => <Button {...p}>더</Button>} items={[{ label: "열기" }]} /><button onClick={onClick}>밖</button></>);
+    await userEvent.keyboard("{Delete}");
+    expect(onKey).not.toHaveBeenCalled();
+    removeEventListener("keydown", onKey);
+    await userEvent.click(role("button", "밖"));
+    expect(onClick).not.toHaveBeenCalled();
+    await noMenu();
+    await userEvent.click(role("button", "밖"));
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+});
+
+describe("ContextMenu", () => {
+  const items: MenuEntry[] = [{ label: "열기", hint: "Enter" }, "separator", { label: "옮기기", disabled: true }, "separator", { label: "삭제" }];
+  const ui = (onClick = vi.fn(), onOpenChange = vi.fn()) => (
+    <ContextMenu label="항목" onOpenChange={onOpenChange} items={(t) => (t.closest("[data-skip]") ? null : items)}>
+      <button onClick={onClick}>사진</button>
+      <button data-skip="">그대로</button>
+    </ContextMenu>
+  );
+  const labels = () => [...document.querySelector(".nui-menu")!.children].map((n) => n.textContent);
+  const right = (el: Element, x = 10) => {
+    fireEvent.pointerDown(el, { button: 2, pointerType: "mouse" });
+    return !fireEvent.contextMenu(el, { button: 2, clientX: x, clientY: 20 });
+  };
+
+  it("오른쪽 클릭으로 열고, 항목이 없으면 브라우저에 맡긴다. 다른 곳을 누르면 옮겨 간다", async () => {
+    const onOpenChange = vi.fn();
+    show(ui(undefined, onOpenChange));
+    expect(right(role("button", "그대로"))).toBe(false);
+    expect(document.querySelector(".nui-menu")).toBeNull();
+    expect(right(role("button", "사진"))).toBe(true);
+    const first = role("menu", "항목");
+    expect(right(role("button", "사진"), 30)).toBe(true);
+    expect(role("menu", "항목")).not.toBe(first);
+    await userEvent.keyboard("{Escape}");
+    expect(onOpenChange.mock.calls.at(-1)).toEqual([false]);
+  });
+  it("비활성 항목과 단축키를 보일지는 디자인을 따른다", () => {
+    const seen = (["ios", "windows"] as const).map((d) => {
+      const { unmount } = show(ui(), d);
+      right(role("button", "사진"));
+      const out = labels();
+      unmount();
+      return out;
+    });
+    expect(seen).toEqual([["열기", "", "삭제"], ["열기Enter", "", "옮기기", "", "삭제"]]);
+  });
+  it("길게 누르면 한 번만 열리고, 손을 뗄 때의 click은 삼킨다", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const onClick = vi.fn();
+    const onOpenChange = vi.fn();
+    show(ui(onClick, onOpenChange), "android");
+    const el = role("button", "사진");
+    const touch = { pointerType: "touch", isPrimary: true, button: 0, clientX: 5, clientY: 5 };
+    fireEvent.pointerDown(el, touch);
+    fireEvent.pointerMove(el, { ...touch, clientX: 20 });
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    fireEvent.pointerDown(el, touch);
+    act(() => void vi.advanceTimersByTime(400));
+    expect(fireEvent.contextMenu(el, { clientX: 5, clientY: 5 })).toBe(false);
+    fireEvent.pointerUp(el, touch);
+    fireEvent.click(el, { detail: 1 });
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(role("menu", "항목")).toBeTruthy();
+    vi.useRealTimers();
+  });
+});
+
+it("attachLongPress: 마우스는 받지 않고, false를 돌려주면 click이 살아 있다", () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const el = document.body.appendChild(document.createElement("button"));
+  const onClick = vi.fn();
+  el.addEventListener("click", onClick);
+  const onLongPress = vi.fn(() => false);
+  const press = attachLongPress(el, { onLongPress });
+  const down = (pointerType: string) => {
+    fireEvent.pointerDown(el, { pointerType, isPrimary: true, button: 0, clientX: 1, clientY: 2 });
+    vi.advanceTimersByTime(500);
+    fireEvent.pointerUp(el);
+    fireEvent.click(el, { detail: 1 });
+  };
+  down("mouse");
+  expect(onLongPress).not.toHaveBeenCalled();
+  down("touch");
+  expect(onLongPress.mock.calls).toEqual([[{ x: 1, y: 2 }, el]]);
+  expect(onClick).toHaveBeenCalledTimes(2);
+  press();
+  el.remove();
+  vi.useRealTimers();
 });
