@@ -82,13 +82,16 @@ function onPop() {
   returned = false;
   look();
   restoreScroll();
-  // 우리 칸에 내렸으면 앱의 화면에서 돌아온 것이다. 맞추기를 기다리는 동안은 어느 칸에 있어야 하는지 모른다
-  if (isOwn() || timer !== undefined) return;
-  if (layers.length) {
+  // 앱의 화면에서 우리 칸으로 돌아온 것이다
+  if (isOwn()) return;
+  if (!layers.length) {
+    if (pass) history.back();
+  } else if (timer === undefined) {
+    // 맞추기를 기다리는 동안은 아직 우리 칸이 없으므로 닫지 않는다
     layers.at(-1)!();
     // 아직 남은 것이 있으면(여러 겹, 닫기를 거절함) 칸을 다시 만든다. 앱이 닫힘을 그릴 시간을 준다(React 18은 늦다)
     schedule(50);
-  } else if (pass) history.back();
+  }
 }
 
 function listen() {
