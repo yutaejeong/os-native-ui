@@ -1,13 +1,32 @@
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { build } from "esbuild";
+import { basename, join } from "node:path";
+import { build, type Plugin } from "esbuild";
+import MagicString from "magic-string";
 import { DESIGNS } from "../src/styles/contract.ts";
 
 const root = join(import.meta.dirname, "..");
 const dist = join(root, "dist");
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist);
+
+/**
+ * 최상위에서 부르는 forwardRef, createContext, parts에 부수 효과가 없다고 적는다. 적지 않으면 소비자의 번들러가
+ * 쓰지 않는 컴포넌트를 지우지 못한다. esbuild의 pure 옵션은 가져온 함수에 듣지 않는다.
+ * 소스 대신 여기서 붙여 새 컴포넌트에서 빠뜨리지 않게 한다. 소스맵은 원래 소스를 가리킨다.
+ */
+const pureCalls: Plugin = {
+  name: "pure-calls",
+  setup: ({ onLoad }) =>
+    onLoad({ filter: /[\\/]src[\\/].*\.tsx?$/ }, ({ path }) => {
+      const source = readFileSync(path, "utf8");
+      const code = new MagicString(source);
+      for (const m of source.matchAll(/^(?:export )?const \w+ = (?=(?:forwardRef|createContext|parts)\b)/gm))
+        code.appendLeft(m.index + m[0].length, "/* @__PURE__ */ ");
+      const map = code.generateMap({ source: basename(path), includeContent: true, hires: true });
+      return { contents: `${code}\n//# sourceMappingURL=${map.toUrl()}`, loader: path.endsWith("x") ? "tsx" : "ts" };
+    }),
+};
 
 // 자바스크립트. index.ts의 "use client"는 진입점의 지시문이라 esbuild가 남긴다. detect는 서버 컴포넌트에서도 쓰므로 따로 둔다
 for (const format of ["esm", "cjs"] as const) {
@@ -23,6 +42,7 @@ for (const format of ["esm", "cjs"] as const) {
     jsx: "automatic",
     external: ["react", "react-dom", "react/jsx-runtime"],
     sourcemap: true,
+    plugins: [pureCalls],
     logLevel: "warning",
   });
 }
