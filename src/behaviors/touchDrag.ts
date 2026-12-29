@@ -1,5 +1,7 @@
 /** 이만큼 움직인 뒤에 방향을 정한다(px) */
 const SLOP = 8;
+/** 마지막 움직임 뒤로 이만큼 머물다 떼면 튕긴 것이 아니다(ms). Android의 VelocityTracker가 돌아보는 시간과 같다 */
+const STILL = 100;
 
 export interface Drag {
   dx: number;
@@ -73,7 +75,10 @@ export function attachTouchDrag(el: HTMLElement, { axis, begin, move, end }: Tou
     e.stopPropagation();
     move(drag);
   };
-  const onEnd = () => stop(false);
+  const onEnd = (e: TouchEvent) => {
+    if (e.timeStamp - lt > STILL) vx = vy = 0;
+    stop(false);
+  };
   const onCancel = () => stop(true);
 
   el.addEventListener("touchstart", onStart, { passive: true });

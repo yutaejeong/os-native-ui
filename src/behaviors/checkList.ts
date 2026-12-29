@@ -1,19 +1,19 @@
 /**
  * 확인란이 든 목록에서 여러 행을 한꺼번에 고르기.
  * 화살표·Home·End는 초점만 옮기고, Shift를 함께 누르면 고른 범위를 늘리거나 줄인다. Shift+누르기는 마지막에 바꾼 행까지, Ctrl/⌘+A는 모두 고른다.
- * toggle은 그 입력을 사용자가 누른 것처럼 바꾼다.
+ * 바꾸는 입력마다 사용자가 누른 것과 같은 click과 change가 난다. 돌려주는 함수를 목록의 이벤트에 단다.
  */
-export function attachCheckList(el: HTMLElement, selector: string, toggle: (input: HTMLInputElement) => void) {
+export function createCheckList(root: () => HTMLElement | null, selector: string) {
   /** 마지막에 바꾼 행(누르기)과 Shift를 누르기 시작한 행(키보드) */
   let anchor: HTMLInputElement | null = null;
   let start: HTMLInputElement | null = null;
   let shift = false;
   /** 여기서 바꾸는 중에 생긴 change는 새 기준이 아니다 */
   let busy = false;
-  const inputs = () => [...el.querySelectorAll<HTMLInputElement>(selector)].filter((n) => !n.disabled);
+  const inputs = () => [...(root()?.querySelectorAll<HTMLInputElement>(selector) ?? [])].filter((n) => !n.disabled);
   const set = (list: HTMLInputElement[], on: boolean) => {
     busy = true;
-    for (const input of list) if (input.checked !== on) toggle(input);
+    for (const input of list) if (input.checked !== on) input.click();
     busy = false;
   };
 
@@ -58,12 +58,10 @@ export function attachCheckList(el: HTMLElement, selector: string, toggle: (inpu
     } else start = null;
     next.focus();
   };
-  el.addEventListener("click", press, true);
-  el.addEventListener("change", change);
-  el.addEventListener("keydown", key);
-  return () => {
-    el.removeEventListener("click", press, true);
-    el.removeEventListener("change", change);
-    el.removeEventListener("keydown", key);
+  return {
+    /** click, capture 단계 */
+    press,
+    change,
+    key,
   };
 }

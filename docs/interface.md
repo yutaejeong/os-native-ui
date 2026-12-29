@@ -467,7 +467,7 @@ li.nui-list-item [data-tone data-swipeable? data-swipe? data-armed? data-draggin
 **여러 개 고르기** (`checked` `defaultChecked` `onCheckedChange`)
 
 - `checked`를 주는 동안 행은 `<label>`이 되고 네이티브 확인란이 앞에 선다. 행 안에 다른 조작 요소가 있을 수 있어 `listbox`가 아니라 확인란의 목록으로 둔다(guidelines 3.23). 고르는 상태를 언제 켤지는 소비자가 정한다. 켜진 동안 `href`와 `onClick`은 쓰지 않는다.
-- 화살표·Home·End는 초점만 옮긴다. Shift와 함께면 범위를 늘리고 줄인다. Shift+누르기는 마지막에 바꾼 행까지, Ctrl/⌘+A는 모두 고른다. 바뀌는 행마다 `onCheckedChange`가 차례로 불리고 그 사이에 다시 그려진다.
+- 화살표·Home·End는 초점만 옮긴다. Shift와 함께면 범위를 늘리고 줄인다. Shift+누르기는 마지막에 바꾼 행까지, Ctrl/⌘+A는 모두 고른다. 바뀌는 행마다 `onCheckedChange`가 차례로 불리고, 모두 부른 다음 한 번만 그려진다. 그래서 다음 값은 그려진 값이 아니라 바로 앞의 값에서 만든다(`setPicked((prev) => …)`).
 - 고른 개수를 읽어 주는 것과 Escape·뒤로 가기로 나가는 것은 소비자의 화면이 할 일이다.
 - 길게 누르기를 고르기와 컨텍스트 메뉴에 함께 걸지 않는다. 목록마다 하나만 쓴다.
 
@@ -486,7 +486,8 @@ li.nui-list-item [data-tone data-swipeable? data-swipe? data-armed? data-draggin
 **순서 바꾸기** (List의 `reorder`)
 
 - 모든 행의 끝에 손잡이가 생긴다. 끄는 것 말고도, 손잡이를 눌러(Enter, Space, 톡 누르기) 집은 뒤 옆에 나타나는 위로·아래로 단추나 화살표·Home·End로 옮긴다. 다시 누르거나 바깥을 누르면 놓고, Escape는 되돌린다. 공식 단축키가 없어 추정이다(guidelines 3.28).
-- 놓을 때까지 DOM 순서는 그대로이고 `onMove(from, to)`는 놓을 때 한 번만 부른다. 자리는 `labels.position`의 문구로 `__status`가 읽어 준다.
+- 놓을 때까지 DOM 순서는 그대로이고 `onMove(from, to)`는 놓을 때 한 번만 부른다. 옮기는 동안 행이 늘거나 줄면 번호가 맞지 않으므로 부르지 않고, 옮기던 행이 사라지면 그 자리에서 끝낸다. 자리는 `labels.position`의 문구로 `__status`가 읽어 준다.
+- 위로·아래로 단추는 끝에서 `aria-disabled`가 된다(`disabled`면 초점을 잃는다). 놓으려고 바깥을 누른 click은 누른 것을 실행하지 않는다.
 - 손잡이는 Windows에는 없는 요소지만 터치와 키보드를 위해 세 디자인 모두에 둔다(D7의 대체).
 
 ### 7.11 Card — `nui-card`
@@ -626,7 +627,8 @@ div.nui-pull-to-refresh [data-dragging? data-armed? data-refreshing?]
 | 표시 | 살이 하나씩 나타남 (추정) | 원 40 안의 호 | 도는 고리(새로 고침 화살표 대체), 문턱에서 150% |
 
 - 가장 가까운 스크롤 영역을 스스로 찾고, 없으면 창을 본다. 맨 위에 있을 때만 시작한다. 위에 붙는 AppBar는 바깥에 둔다.
-- 터치에서만 움직인다. **마우스와 키보드로는 당길 수 없으므로 새로 고침 단추를 반드시 함께 둔다.** 단추로 시작했을 때도 `refreshing`을 주면 같은 표시가 나온다.
+- 터치에서만 움직인다. **마우스와 키보드로는 당길 수 없으므로 새로 고침 단추를 반드시 함께 둔다.** 단추로 시작했을 때도 `refreshing`을 주면 같은 표시가 나온다. `onRefresh`의 Promise가 거절되면 `doneLabel`을 읽지 않고 오류는 그대로 흘려보낸다. `refreshing`만으로 알릴 때는 성공인지 모르므로, 실패했으면 `doneLabel`을 비운다.
+- Windows의 공식 표시는 화살표지만 여기서는 고리로 대신한다. 크기와 움직임은 공식 값이다(guidelines의 당겨서 새로 고침).
 - `onRefresh`가 Promise를 돌려주면 끝날 때까지 표시한다. 실패도 끝난 것으로 치며, 알리는 것은 소비자가 한다.
 
 ---

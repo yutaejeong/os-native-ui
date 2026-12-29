@@ -36,7 +36,8 @@ export function attachRefresh(
     move: ({ dy }) => place(pullDistance(dy, behavior)),
     end: ({ dy }, cancelled) => {
       delete el.dataset.dragging;
-      const go = !cancelled && pullDistance(dy, behavior) >= behavior.threshold;
+      // 당기는 사이에 다른 길로 새로 고침이 시작됐을 수 있다
+      const go = !cancelled && canPull() && pullDistance(dy, behavior) >= behavior.threshold;
       place(0);
       if (go) onRefresh();
     },

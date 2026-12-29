@@ -216,12 +216,12 @@ const [picked, setPicked] = useState<string[]>([]);
 </PullToRefresh>
 ```
 
-- **Select:** while `checked` is set, pressing the row toggles its check box. Shift selects a range, Ctrl or ⌘ with A selects all, and the arrow keys only move focus.
+- **Select:** while `checked` is set, pressing the row toggles its check box. Shift selects a range, Ctrl or ⌘ with A selects all, and the arrow keys only move focus. When several rows change at once, `onCheckedChange` runs for each of them before a single render, so use the updater form of `setState` as above.
 - **Swipe:** `start` and `end` each take a `mode`. `"reveal"` shows the buttons, `"execute"` runs the first action after a full swipe, and `"both"` does both. The default is `"both"` on iOS and `"reveal"` elsewhere, so pass `mode: "reveal"` if a full swipe should never delete anything. Windows has no `"both"` and reveals the buttons.
-- **Reorder:** drag the handle, or press it and use the arrow keys or the two buttons that appear. Escape puts the row back. `onMove` runs once, when the row is dropped.
+- **Reorder:** drag the handle, or press it and use the arrow keys or the two buttons that appear. Escape puts the row back. `onMove` runs once, when the row is dropped. It does not run if rows were added or removed during the move, because the indexes would be wrong.
 - **Pull to refresh:** works with the nearest scrolling element, or the window.
 
-Swiping and pulling work with touch only. Always offer the same action another way, such as a button or a menu item. For refresh, pass `refreshing` to show the same indicator when a button started it.
+Swiping and pulling work with touch only. Always offer the same action another way, such as a button or a menu item. For refresh, pass `refreshing` to show the same indicator when a button started it. `doneLabel` is read out after success only: a rejected promise skips it, and its error reaches `unhandledrejection` unless you handle it. If you use `refreshing`, leave `doneLabel` out after a failure.
 
 ## Components
 

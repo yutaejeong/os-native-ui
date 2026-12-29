@@ -21,14 +21,15 @@ import { Icon, joinIds, Press, useMergedRef, type Tone } from "./util.js";
 
 const list = parts("list");
 const item = parts("list-item");
-const HANDLE = `.${item("handle").className}`;
-const CHECK = `.${item("mark").className} input`;
+// 최상위에서 부르면 List를 쓰지 않는 번들에도 남는다
+const handleSelector = () => `.${item("handle").className}`;
+const checkSelector = () => `.${item("mark").className} input`;
 
 export interface ListReorder {
-  /** 놓았을 때 한 번. from의 항목을 빼서 to의 자리에 넣는다 */
+  /** 놓았을 때 한 번. from의 항목을 빼서 to의 자리에 넣는다. 옮기는 동안 행이 늘거나 줄면 부르지 않는다 */
   onMove: (from: number, to: number) => void;
+  /** handle, up, down은 단추의 이름이고 뒤에 항목의 라벨이 이어진다 */
   labels: {
-    /** 손잡이. 뒤에 항목의 라벨이 이어진다 */
     handle: string;
     up: string;
     down: string;
@@ -61,13 +62,14 @@ export const List = forwardRef<HTMLElement, ListProps>(function List(
 ) {
   const id = useId();
   const body = useRef<HTMLUListElement>(null);
-  useCheckList(body, CHECK);
-  const { state, last, step } = useReorder(body, HANDLE, reorder?.onMove);
+  const checking = useCheckList(body, checkSelector());
+  const { state, last, step } = useReorder(body, handleSelector(), reorder?.onMove);
   return (
     <section {...rest} {...list("root", { variant }, className)} ref={ref}>
       {title && <div {...list("title")} id={`${id}-t`}>{title}</div>}
       {/* Safari는 점을 없앤 ul을 목록으로 읽지 않는다 */}
       <ul
+        {...checking}
         {...list("body")}
         ref={body}
         role="list"
@@ -125,6 +127,7 @@ export interface ListItemProps
   /** 주면 여러 개 고르기의 한 행이 된다. 확인란이 생기고, 누르면 href와 onClick 대신 이것이 바뀐다 */
   checked?: boolean;
   defaultChecked?: boolean;
+  /** 여러 행을 한꺼번에 바꾸면 행마다 불리고 한 번에 그려진다. 다음 값은 `setState((prev) => …)`로 만든다 */
   onCheckedChange?: (checked: boolean) => void;
   /** 옆으로 밀기(터치). 지름길일 뿐이므로 같은 일을 하는 단추나 메뉴를 함께 둔다 */
   swipe?: { start?: SwipeSide; end?: SwipeSide };
@@ -243,10 +246,11 @@ export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(function ListIt
         <span {...item("reorder")}>
           {held && (
             <>
-              <IconButton size="small" label={reorder.labels.up} disabled={held.to === 0} onClick={() => reorder.step(-1)}>
+              {/* disabled로 끄면 끝까지 옮긴 순간 초점을 잃는다. 끝에서 눌러도 더 가지 않는다 */}
+              <IconButton size="small" id={`${id}-u`} label={reorder.labels.up} aria-labelledby={`${id}-u ${id}-l`} aria-disabled={held.to === 0 || undefined} onClick={() => reorder.step(-1)}>
                 <Icon name="up" />
               </IconButton>
-              <IconButton size="small" label={reorder.labels.down} disabled={held.to === held.count - 1} onClick={() => reorder.step(1)}>
+              <IconButton size="small" id={`${id}-w`} label={reorder.labels.down} aria-labelledby={`${id}-w ${id}-l`} aria-disabled={held.to === held.count - 1 || undefined} onClick={() => reorder.step(1)}>
                 <Icon name="down" />
               </IconButton>
             </>

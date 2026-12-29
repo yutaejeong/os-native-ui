@@ -22,7 +22,7 @@ beforeEach(() => {
 });
 
 /** 여러 번에 나눠 천천히 끈다. release가 false면 손을 떼지 않는다 */
-const drag = async (el: Element, dx: number, dy = 0, { release = true, x = 500, y = 300, ms = 100 } = {}) => {
+const drag = async (el: Element, dx: number, dy = 0, { release = true, x = 500, y = 300, ms = 100, rest = 0 } = {}) => {
   let t = 1000;
   const send = (type: "touchStart" | "touchMove" | "touchEnd", at?: [number, number]) => {
     const init = { bubbles: true, cancelable: true, touches: at ? [{ clientX: at[0], clientY: at[1] }] : [] };
@@ -36,6 +36,7 @@ const drag = async (el: Element, dx: number, dy = 0, { release = true, x = 500, 
   let last!: Event;
   for (let i = 1; i <= 5; i++) last = send("touchMove", [x + (dx * i) / 5, y + (dy * i) / 5]);
   if (release) {
+    t += rest - ms;
     send("touchEnd");
     await flush();
   }
@@ -57,6 +58,14 @@ describe("행 밀기", () => {
     return { ...r, li: r.container.querySelector("li")!, action: r.container.querySelector(".nui-list-item__action")! };
   };
   const swiped = (li: HTMLElement) => li.style.getPropertyValue("--nui-run-swipe");
+  it("빠르게 밀었어도 멈췄다 놓으면 실행하지 않는다", async () => {
+    const { action } = row({ end: end("execute") }, "android");
+    // 문턱은 56px
+    await drag(action, -45, 0, { ms: 16, rest: 1000 });
+    expect(log).not.toHaveBeenCalled();
+    await drag(action, -45, 0, { ms: 16, rest: 10 });
+    expect(log.mock.calls).toEqual([["삭제"]]);
+  });
 
   it("밀기 전에는 단추가 없고, 밀면 보이는 순서대로 나타난다", async () => {
     const { li, action } = row({ end: end() });
@@ -157,7 +166,7 @@ describe("여러 개 고르기", () => {
               description="설명"
               disabled={s === off}
               checked={picked.includes(s)}
-              onCheckedChange={(v) => setPicked(v ? [...picked, s] : picked.filter((x) => x !== s))}
+              onCheckedChange={(v) => setPicked((now) => (v ? [...now, s] : now.filter((x) => x !== s)))}
               trailing={<Switch aria-label={`${s} 알림`} />}
             />
           ))}
@@ -202,6 +211,16 @@ describe("여러 개 고르기", () => {
     await user.keyboard("{Control>}a{/Control}");
     expect(picked()).toBe("가나다라마");
   });
+  it("여러 행이 바뀌어도 한 번만 그린다", async () => {
+    show(<Songs />);
+    box("가").focus();
+    const seen = new Set<string | null>();
+    const watch = new MutationObserver(() => seen.add(picked()));
+    watch.observe(document.querySelector("output")!, { childList: true, characterData: true, subtree: true });
+    await userEvent.keyboard("{Control>}a{/Control}");
+    watch.disconnect();
+    expect([picked(), [...seen]]).toEqual(["가나다라마", ["가나다라마"]]);
+  });
   it("새 prop을 주지 않으면 0.1과 같은 행이고, NativeUI 밖에서도 그려진다", () => {
     const node = <List><ListItem label="가" onClick={() => {}} /></List>;
     expect(renderToString(node)).not.toMatch(/checkbox|reorder|swipe|status/);
@@ -211,8 +230,9 @@ describe("여러 개 고르기", () => {
 describe("순서 바꾸기", () => {
   const onMove = vi.fn();
   beforeEach(() => onMove.mockReset());
-  function Songs() {
+  function Songs({ onReady }: { onReady?: (drop: (s: string) => void) => void }) {
     const [list, setList] = useState(["가", "나", "다", "라"]);
+    onReady?.((s) => setList((l) => l.filter((x) => x !== s)));
     return (
       <List
         reorder={{
@@ -260,11 +280,35 @@ describe("순서 바꾸기", () => {
   it("끌지 않고 누르기만으로도 옮긴다", async () => {
     show(<Songs />);
     await userEvent.click(handle("라"));
-    expect((screen.getByRole("button", { name: "아래로" }) as HTMLButtonElement).disabled).toBe(true);
-    await userEvent.click(screen.getByRole("button", { name: "위로" }));
+    expect(screen.getByRole("button", { name: "아래로 라" }).getAttribute("aria-disabled")).toBe("true");
+    await userEvent.click(screen.getByRole("button", { name: "위로 라" }));
     await userEvent.click(document.body);
     await flush();
-    expect([order(), screen.queryByRole("button", { name: "위로" })]).toEqual(["가나라다", null]);
+    expect([order(), screen.queryByRole("button", { name: /^위로/ })]).toEqual(["가나라다", null]);
+  });
+  it.each([["위로", "나", "{Enter}", "나가다라"], ["아래로", "다", "{Enter}", "가나라다"], ["위로", "나", "{Escape}", "가나다라"], ["아래로", "다", "{Escape}", "가나다라"]])(
+    "%s 단추로 끝까지 옮겨도 초점이 남고, %s에서 %s가 듣는다", async (label, song, key, result) => {
+      show(<Songs />);
+      await userEvent.click(handle(song));
+      const step = screen.getByRole("button", { name: `${label} ${song}` });
+      step.focus();
+      await userEvent.keyboard("{Enter}{Enter}");
+      expect([document.activeElement, step.getAttribute("aria-disabled")]).toEqual([step, "true"]);
+      if (key === "{Enter}") handle(song).focus();
+      await userEvent.keyboard(key);
+      await flush();
+      expect([order(), document.activeElement]).toEqual([result, handle(song)]);
+    });
+  it("바깥을 눌러 놓은 click은 누른 것을 실행하지 않는다", async () => {
+    const onClick = vi.fn();
+    show(<><Songs /><button onClick={onClick}>다른 일</button></>);
+    await userEvent.click(handle("가"));
+    await userEvent.keyboard("{ArrowDown}");
+    await userEvent.click(screen.getByText("다른 일"));
+    await flush();
+    expect([order(), onClick.mock.calls.length]).toEqual(["나가다라", 0]);
+    await userEvent.click(screen.getByText("다른 일"));
+    expect(onClick).toHaveBeenCalledOnce();
   });
   it("끌면 놓을 때 한 번 알리고, 뒤따르는 click은 집기가 아니다", async () => {
     show(<Songs />);
@@ -279,6 +323,40 @@ describe("순서 바꾸기", () => {
     await flush();
     expect([order(), onMove.mock.calls]).toEqual(["가다라나", [[1, 3]]]);
     expect(handle("나").getAttribute("aria-pressed")).toBe("false");
+  });
+  it.each(["끌기", "집기"])("옮기던 행이 사라지면 끝낸다: %s", async (how) => {
+    let drop!: (s: string) => void;
+    show(<Songs onReady={(f) => (drop = f)} />);
+    const h = handle("나");
+    if (how === "끌기") {
+      fireEvent.pointerDown(h, { clientY: 100, pointerId: 1, button: 0, isPrimary: true });
+      fireEvent.pointerMove(h, { clientY: 200, pointerId: 1 });
+    } else fireEvent.click(h);
+    await flush();
+    expect(document.querySelectorAll("[data-moving]")).toHaveLength(2);
+    await act(async () => drop("나"));
+    expect(document.querySelectorAll("[data-moving]")).toHaveLength(0);
+    // 막지 않은 키는 true다
+    expect(fireEvent.keyDown(document.body, { key: "ArrowDown" })).toBe(true);
+    const raf = vi.spyOn(window, "requestAnimationFrame");
+    await flush();
+    expect(raf).not.toHaveBeenCalled();
+    raf.mockRestore();
+    fireEvent.pointerUp(window, { pointerId: 1 });
+    // 다음에는 처음처럼 된다
+    fireEvent.click(handle("가"));
+    expect(status()).toBe("3개 중 1번째");
+    expect(onMove).not.toHaveBeenCalled();
+  });
+  it("놓자마자 목록이 사라져도 알린다", async () => {
+    const { unmount } = show(<Songs />);
+    handle("가").focus();
+    await userEvent.keyboard(" {ArrowDown}");
+    act(() => {
+      fireEvent.click(handle("가"));
+      unmount();
+    });
+    expect(onMove.mock.calls).toEqual([[0, 1]]);
   });
   it("시스템이 손짓을 가져가면 제자리로 돌아간다", async () => {
     show(<Songs />);
@@ -324,6 +402,32 @@ describe("당겨서 새로 고침", () => {
     expect(onRefresh).toHaveBeenCalledOnce();
     await act(async () => done());
     expect([root.dataset.refreshing, screen.getByRole("status").textContent]).toEqual([undefined, "끝"]);
+  });
+  it("실패하면 끝났다고 읽지 않고, 오류를 삼키지 않는다", async () => {
+    const errors: unknown[] = [];
+    const listen = (e: unknown) => void errors.push(e);
+    process.on("unhandledRejection", listen);
+    let fail!: (e: Error) => void;
+    const { root, body } = setup(() => new Promise((_, no) => (fail = no)));
+    await drag(body, 0, 200);
+    await act(async () => fail(new Error("끊김")));
+    await flush();
+    process.off("unhandledRejection", listen);
+    expect([root.dataset.refreshing, screen.getByRole("status").textContent, String(errors[0])]).toEqual([undefined, "", "Error: 끊김"]);
+  });
+  it("당기는 사이에 다른 길로 시작했으면 또 부르지 않고, 끝나면 읽는다", async () => {
+    const onRefresh = vi.fn();
+    const view = (refreshing: boolean) => (
+      <NativeUI design="android"><PullToRefresh label="l" doneLabel="끝" refreshing={refreshing} onRefresh={onRefresh}><p>안</p></PullToRefresh></NativeUI>
+    );
+    const { rerender } = render(view(false));
+    const body = screen.getByText("안");
+    await drag(body, 0, 200, { release: false });
+    rerender(view(true));
+    act(() => void body.dispatchEvent(Object.assign(new Event("touchend", { bubbles: true }), { touches: [] })));
+    expect([onRefresh.mock.calls.length, screen.getByRole("status").textContent]).toEqual([0, "l"]);
+    rerender(view(false));
+    expect(screen.getByRole("status").textContent).toBe("끝");
   });
   it("창이나 바깥 영역이 내려가 있으면 스크롤에 맡긴다", async () => {
     const onRefresh = vi.fn();

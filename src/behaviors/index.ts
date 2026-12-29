@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { useDesign, useOptionalDesign } from "../NativeUI.js";
-import { attachCheckList } from "./checkList.js";
+import { createCheckList } from "./checkList.js";
 import { behaviors } from "./designs.js";
 import { attachDragSelect, type DragSelectHandle } from "./dragSelect.js";
 import { createLens } from "./lens.js";
@@ -82,13 +82,20 @@ export function useSheetDrag(ref: RefObject<HTMLElement | null>, open: boolean, 
   }, [ref, sheetDrag, open]);
 }
 
-/** 목록의 몸통에 단다. selector는 행을 고르는 확인란이다 */
+/**
+ * 목록의 몸통에 펼쳐 넣는다. selector는 행을 고르는 확인란이다.
+ * React의 이벤트 안에서 바꾸면 여러 행이 바뀌어도 한 번만 그린다. 밖에서 바꾸면 행마다 목록 전체를 그린다
+ */
 export function useCheckList(ref: RefObject<HTMLElement | null>, selector: string) {
-  useEffect(
-    // 소비자가 지난 상태에서 다음 상태를 만들 수 있게 하나씩 그리고 넘어간다
-    () => (ref.current ? attachCheckList(ref.current, selector, (input) => flushSync(() => input.click())) : undefined),
-    [ref, selector],
-  );
+  const [props] = useState(() => {
+    const { press, change, key } = createCheckList(() => ref.current, selector);
+    return {
+      onClickCapture: (e: MouseEvent) => press(e.nativeEvent),
+      onChange: (e: FormEvent) => change(e.nativeEvent),
+      onKeyDown: (e: KeyboardEvent) => key(e.nativeEvent),
+    };
+  });
+  return props;
 }
 
 /** 목록의 몸통에 단다. onMove가 없으면 아무 일도 하지 않는다 */
