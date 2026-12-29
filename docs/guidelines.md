@@ -1,6 +1,6 @@
 # 공식 가이드라인 정리 (GL, 1라운드)
 
-`src/styles/*.css`의 값을 정할 때 쓰는 기준 문서다. 조사일 2026-12-29.
+`src/styles/*.css`의 값을 정할 때 쓰는 기준 문서다. 조사일 2026-12-29, 0.2 추가분(3.19~3.30)은 2026-12-30.
 
 ## 0. 읽는 법
 
@@ -16,7 +16,7 @@
 | 디자인 | 쓴 출처 | 한계 |
 |---|---|---|
 | iOS | HIG 본문 | 색, 글자, 터치 영역 외에는 치수를 거의 밝히지 않는다. 컴포넌트 크기와 모션 수치는 대부분 추정이다. |
-| Android | Jetpack Compose Material 3 토큰과 기본값 | m3.material.io는 JS로 그려져 본문을 읽지 못했다. 그래서 Material 수치의 등급은 "공식 문서"가 아니라 "공식 소스 코드"다. |
+| Android | Jetpack Compose Material 3 토큰과 기본값, 0.2부터 MDC-Android 문서와 developer.android.com | m3.material.io는 JS로 그려져 본문을 읽지 못했다. 그래서 Material 수치의 등급은 "공식 문서"가 아니라 "공식 소스 코드"다. |
 | Windows | WinUI 3 리소스, Microsoft Learn, fluent2.microsoft.design, Fluent UI React v9 | WinUI와 v9는 값이 다르다. 아래 규칙으로 고른다. |
 
 ### Windows에서 WinUI와 v9 중 고르는 규칙
@@ -46,6 +46,14 @@ Fluent 2 공식 사이트가 Windows 경험의 구성 요소로 WinUI를 쓰라�
 | 눌림 | 밝기·크기 | 상태 레이어 + 모서리 변화 | 채움색 단계, 글자색 옅어짐 |
 | 입력 라벨 | 필드 위나 행 안 | 떠오르는 라벨 | 필드 위 |
 | 세그먼트 | 미끄러지는 선택면 | 연결된 단추 그룹 | SelectorBar(아래 막대) |
+| 컨텍스트 메뉴의 비활성 항목 | 숨긴다 | 흐리게 [추정] | 흐리게 [추정] |
+| 컨텍스트 메뉴의 단축키 | 보이지 않는다 | 규정을 찾지 못함 | 보일 수 있다 |
+| 전체 화면 시트의 닫기·확인 | 위 앞쪽·위 끝쪽 | 위 앞쪽 X·위 끝쪽 글자 단추 | 위 끝쪽·아래 동작 줄 |
+| 밀기의 기본 방식 | 드러내기 + 끝까지 밀어 실행 | 드러내기 또는 실행 | 방향마다 하나 |
+| 선택 모드에 들어가기 | "선택" 단추 | 길게 누르기 | 모드 없이도 됨 |
+| 선택 모드의 동작 막대 | 아래 [추정] | 위(앱 바 자리) | CommandBar |
+| 당겨서 새로 고침 | 내용이 밀림 | 지시자가 위에 겹침 | 내용이 밀림, 터치만 → 단추 필요 |
+| 도구 막대 넘침 | iPadOS·macOS는 시스템, iPhone은 More 메뉴 | 끝에 넘침 단추 | 저절로 넘침 |
 
 근거는 각 컴포넌트 절에 있다.
 
@@ -797,16 +805,125 @@ iOS [HIG progress-indicators](https://developer.apple.com/design/human-interface
 - Windows 투명도의 시작 값은 소스가 .4이고 Learn 본문은 60%라고 적어 서로 다르다. 소스를 따른다.
 - 새로 고치는 동안 목록에 `aria-busy`를 두고, 끝나면 한 번만 알린다. [추정: 공식 수치·규정 없음]
 
+### 3.25 Menu: 하위 메뉴와 빠른 동작
+
+| | iOS | Android(expressive) | Windows |
+|---|---|---|---|
+| 하위 메뉴 | 있음, 한 단계 | cascading menu | MenuFlyoutSubItem |
+| 하위 항목 수 | 5개 안팎까지 | 규정을 찾지 못함 | 규정을 찾지 못함 |
+| 꺾쇠 | 항목에 표시 | 끝 아이콘 20 | TextSecondary, 앞 여백 24, 눌림 TextTertiary |
+| 빠른 동작 | 맨 위 한 줄. small 4개(기호만), medium 3개(기호 + 짧은 라벨) | 가로 항목 묶음, 위아래 8, 틈 4, 아이콘 20 | CommandBarFlyout의 primary commands |
+
+iOS [HIG menus](https://developer.apple.com/design/human-interface-guidelines/menus) [공식 문서]. Android [Menu.kt](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Menu.kt) [SegmentedMenuTokens](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/SegmentedMenuTokens.kt) [공식 소스 코드]. Windows [WinUI MenuFlyout](https://github.com/microsoft/microsoft-ui-xaml/blob/16f0e9438e27871e951f7b68fc2cbd01e98498aa/controls/dev/CommonStyles/MenuFlyout_themeresources.xaml) [공식 소스 코드], [MS Learn command-bar-flyout](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/command-bar-flyout) [공식 문서]
+
+- iOS: 하위 항목이 모두 비활성이어도 하위 메뉴는 열 수 있어야 한다. 중요한 동작 셋이면 medium, 늘 함께 나오는 밀접한 동작이면 small을 쓴다. 기본은 모두 목록으로 보이는 large다. [HIG menus](https://developer.apple.com/design/human-interface-guidelines/menus) [공식 문서]
+- Windows: primary commands는 자리가 모자라도 저절로 넘침 메뉴로 가지 않는다. 적게 넣는다. 아이콘과 라벨을 함께 보이는 것은 Windows App SDK 1.5부터이고, 그 전에는 아이콘과 툴팁이다. [MS Learn command-bar-flyout](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/command-bar-flyout) [공식 문서]
+- 키보드: 오른쪽 화살표나 Enter로 하위 메뉴를 열고, 왼쪽 화살표나 Esc로 닫는다. [MS Learn menus](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/menus) [공식 문서], [ARIA APG menubar](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/) [공식 문서]. 오른쪽에서 왼쪽으로 쓰는 언어에서는 반대다. [추정]
+- 기호만 보이는 빠른 동작에도 이름(`aria-label`)이 있어야 한다.
+- 좁은 Android에서 메뉴를 아래 시트로 바꾸는 규칙은 이번에 읽은 Android 문서와 소스에서 찾지 못했다. 넣는다면 이 패키지의 결정이다. [추정: 공식 근거 없음]
+
+### 3.26 켜고 끄는 Button (`pressed`)
+
+| | iOS | Android ToggleButton | Windows ToggleButton |
+|---|---|---|---|
+| 꺼짐 | 배경 강조 없음 | filled: surface-container / on-surface-variant | 표준 단추(3.1) |
+| 켜짐 | 배경에 강조색 | filled: primary / on-primary | AccentFill / TextOnAccent |
+| 켜짐, tonal | 〃 | secondary / on-secondary(꺼짐은 secondary-container) | 〃 |
+| 켜짐, outlined | 〃 | inverse-surface / inverse-on-surface | 〃 |
+| 모서리 | 바뀌지 않음 [추정] | **꺼짐 Full → 켜짐 12**, 눌림 8 | 4 |
+| 켜짐 + 누름 | 어둡게 [추정] | 상태 레이어 + 모서리 8 | AccentFillTertiary, 글자 TextOnAccentSecondary |
+
+iOS [HIG toggles](https://developer.apple.com/design/human-interface-guidelines/toggles) [UIKit changesselectionasprimaryaction](https://developer.apple.com/documentation/uikit/uibutton/changesselectionasprimaryaction) [공식 문서]. Android [ToggleButton.kt](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ToggleButton.kt) [FilledButtonTokens](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FilledButtonTokens.kt) [FilledTonalButtonTokens](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FilledTonalButtonTokens.kt) [OutlinedButtonTokens](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/OutlinedButtonTokens.kt) [ButtonSmallTokens](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ButtonSmallTokens.kt) [공식 소스 코드]. Windows [WinUI ToggleButton](https://github.com/microsoft/microsoft-ui-xaml/blob/16f0e9438e27871e951f7b68fc2cbd01e98498aa/controls/dev/CommonStyles/ToggleButton_themeresources.xaml) [공식 소스 코드]
+
+- iOS: **목록 밖에서는 스위치 대신 이 단추를 쓴다**(예: 거르기 단추). 상태는 배경으로 보이고, 하는 일을 설명하는 글자는 붙이지 않는다. [HIG toggles](https://developer.apple.com/design/human-interface-guidelines/toggles) [공식 문서]
+- `aria-pressed`를 쓰고 **라벨은 상태에 따라 바꾸지 않는다.** 라벨을 바꾸는 방식이면 `aria-pressed`를 쓰지 않는다. [ARIA APG button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) [공식 문서]
+- 켜짐을 색만으로 전하지 않는다(4절 2번). 아이콘을 채운 모양으로 바꾸거나 체크를 더한다.
+
+### 3.27 Toast 안의 진행 표시와 갱신
+
+| | iOS | Android 스낵바 | Windows v9 Toast |
+|---|---|---|---|
+| 진행 표시 | 표준 없음(토스트 자체가 없음) | 규격 없음 | **progress toast로 공식** |
+| 모양 | 글 아래 막대 4 [추정] | 글 아래 막대 4 [추정: 3.18] | 알면 막대와 퍼센트, 모르면 스피너. **둘을 함께 쓰지 않는다** |
+| 자리 | 글 아래 [추정] | 글 아래 [추정] | 토스트 가장자리가 아니라 본문 안. 본문은 제목 6 아래, 꼬리는 16 아래 |
+| 막대 두께 | 4 [추정] | 4 | 2(medium) / 4(large) |
+| 닫히는 때 | 끝날 때까지 유지 [추정] | 동작이 있으면 무기한, 없으면 4초. 진행용 규정 없음 | **끝날 때까지 유지**(conditional dismissal) |
+
+Windows 규칙 [Fluent 2 toast](https://fluent2.microsoft.design/components/web/react/core/toast/usage) [공식 문서], 값 [v9 ToastBodyStyles](https://github.com/microsoft/fluentui/blob/95441fe3a9da5aab6a6bdf21a4418885a20d8818/packages/react-components/react-toast/library/src/components/ToastBody/useToastBodyStyles.styles.ts) [v9 ToastFooterStyles](https://github.com/microsoft/fluentui/blob/95441fe3a9da5aab6a6bdf21a4418885a20d8818/packages/react-components/react-toast/library/src/components/ToastFooter/useToastFooterStyles.styles.ts) [v9 ProgressBarStyles](https://github.com/microsoft/fluentui/blob/95441fe3a9da5aab6a6bdf21a4418885a20d8818/packages/react-components/react-progress/library/src/components/ProgressBar/useProgressBarStyles.styles.ts) [공식 소스 코드]. 막대가 본문 안에 온다는 것은 토스트에 가장자리 막대용 자리가 없다는 v9 구조에서 읽은 것이다. Android [SnackbarTokens](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/SnackbarTokens.kt) [SnackbarHost.kt](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/SnackbarHost.kt) [공식 소스 코드]
+
+- Windows 문구: 제목은 진행 중인 일로 시작한다("파일 올리는 중"). 끝나면 "파일을 올렸습니다"로 바꾼다. [Fluent 2 toast](https://fluent2.microsoft.design/components/web/react/core/toast/usage) [공식 문서]
+- iOS: 앱 안의 진행은 토스트가 아니라 그 일이 일어나는 자리에 보인다. 표시 자리를 일정하게 두고, 멈출 수 있으면 취소를 둔다. [HIG progress-indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators) [공식 문서]
+- **바꿔치기**: Android 스낵바는 한 번에 하나이고 새 것은 줄을 선다. 보이는 것을 갈아 끼우는 API는 없고, 호출을 취소하면 화면이나 줄에서 빠진다. [SnackbarHost.kt](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/SnackbarHost.kt) [공식 소스 코드]. 같은 일의 갱신을 제자리에서 바꾸는 것을 막는 규정은 찾지 못했다. 그래서 `key`가 같을 때만 바꾸고 나머지는 줄을 세운다. 이것은 이 문서의 결정이다.
+- 진행률이 바뀔 때마다 읽어 주지 않는다. 시작과 끝만 `role="status"`로 알리고 값은 `role="progressbar"`에 둔다. [추정: 공식 규정을 찾지 못함]
+
+### 3.28 순서 바꾸기
+
+| | iOS | Android | Windows |
+|---|---|---|---|
+| 공식 요소 | reorder control | ReorderList 토큰 | ListView `CanReorderItems` |
+| 손잡이 | **편집 모드에서만**, 끝쪽 가로줄. 다른 끝쪽 요소를 잠시 대신한다 | 규정을 찾지 못함 | 없음. 행 전체를 끈다 [추정] |
+| 끄는 항목 | 그림자로 떠오름 [추정] | tertiary-container / on-tertiary-container, 모서리 16 | 투명도 .80 |
+| 놓을 자리 | 빈자리 [추정] | surface-container-low | 투명도 .50, 크기 .95, 옆 항목이 10 비켜남 |
+
+iOS [UIKit showsreordercontrol](https://developer.apple.com/documentation/uikit/uitableviewcell/showsreordercontrol) [HIG lists-and-tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables) [공식 문서]. Android [ReorderListTokens](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ReorderListTokens.kt) [공식 소스 코드]. Windows [WinUI ListViewItem](https://github.com/microsoft/microsoft-ui-xaml/blob/16f0e9438e27871e951f7b68fc2cbd01e98498aa/controls/dev/CommonStyles/ListViewItem_themeresources.xaml) [공식 소스 코드], [MS Learn CanReorderItems](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.listviewbase.canreorderitems) [공식 문서]
+
+- Compose의 `DragHandleTokens`(4×48)는 창 크기를 나누는 손잡이의 값이다. 목록 손잡이에 쓰지 않는다.
+- Windows는 순서 바꾸기가 기본으로 꺼져 있다. [MS Learn CanReorderItems](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.listviewbase.canreorderitems) [공식 문서]
+- **끌지 않는 방법이 반드시 있어야 한다.** 위로·아래로 단추나 메뉴 항목을 둔다. 키보드 조작만 더하면 터치 사용자에게는 부족하다. [WCAG 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) [공식 문서]
+- 키보드로 옮기는 공식 단축키는 세 디자인 모두에서 찾지 못했다. Space로 집고 화살표로 옮기고 Space로 놓고 Esc로 되돌리는 방식은 [추정]이다. 옮긴 자리는 "5개 중 2번째"처럼 `aria-live`로 알린다. [추정]
+
+### 3.29 Toolbar와 넘침 메뉴
+
+| | iOS toolbar | Android | Windows CommandBar |
+|---|---|---|---|
+| 형태 | 유리 묶음, 최대 3묶음 | docked(붙음) / floating(떠 있음) | 줄 하나 + 넘침 메뉴 |
+| 높이 | 44 [추정] | 64 | 48(라벨이 아래로 펼쳐지면 64) |
+| 모서리 | 캡슐 [추정] | docked 0, floating Full | 0 |
+| 여백 | 좌우 16 [추정] | docked 좌우 16, 간격 4~32. floating 안쪽 8, 사이 4, 바깥 16 | 단추가 붙어 있음 |
+| 면 | 유리 | surface-container(강조형 primary-container), floating Level 3 | 투명, 열리면 Acrylic |
+| 아이콘 / 라벨 | 기호 우선 | 24 / 없음 | 20 / 12, 넘침 메뉴 안 16 |
+| 넘침 | iPadOS·macOS에서 **시스템이 만든다**. iPhone은 앱이 More 메뉴를 둔다 | 자리가 모자라면 끝에 넘침 단추 | 자리가 모자라면 저절로. 넘침 단추는 끝쪽 |
+| 켜짐 | 배경 강조 | secondary-container | AppBarToggleButton, 넘침 메뉴에서는 체크 |
+
+iOS [HIG toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars) [공식 문서]. Android [DockedToolbarTokens](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/DockedToolbarTokens.kt) [FloatingToolbarTokens](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FloatingToolbarTokens.kt) [AppBarRow.kt](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/AppBarRow.kt) [공식 소스 코드]. Windows [WinUI CommandBar](https://github.com/microsoft/microsoft-ui-xaml/blob/16f0e9438e27871e951f7b68fc2cbd01e98498aa/controls/dev/CommonStyles/CommandBar_themeresources.xaml) [WinUI AppBarButton](https://github.com/microsoft/microsoft-ui-xaml/blob/16f0e9438e27871e951f7b68fc2cbd01e98498aa/controls/dev/CommonStyles/AppBarButton_themeresources.xaml) [공식 소스 코드], [MS Learn command-bar](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/command-bar) [공식 문서]
+
+- iOS: 넘침 메뉴에 기대지 말고 **기본 폭에서 넘치지 않게** 고른다. 끝쪽 항목은 늘 보이고 가운데 항목이 먼저 접힌다. 글자 단추끼리, 글자와 기호는 서로 붙이지 않는다. 강조 단추는 하나만, 끝쪽에 둔다. [HIG toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars) [공식 문서]
+- Windows: 중요한 순서로 넣는다. 폭 320에서는 주 명령을 4개까지만 둔다. 작은 기기는 아래, 큰 화면은 위에 둔다. 넘침 메뉴 폭 160~480(터치는 최소 240). [MS Learn command-bar](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/command-bar) [공식 문서], [WinUI CommandBar](https://github.com/microsoft/microsoft-ui-xaml/blob/16f0e9438e27871e951f7b68fc2cbd01e98498aa/controls/dev/CommonStyles/CommandBar_themeresources.xaml) [공식 소스 코드]
+- Android: 넘친 항목은 같은 이름과 아이콘으로 메뉴에 들어간다. [MDC-Android DockedToolbar](https://github.com/material-components/material-components-android/blob/5f5a738da40765b5d945d028651831f22303cc1a/docs/components/DockedToolbar.md) [공식 소스 코드]. 넘침 단추도 한 자리를 차지하므로 최대 개수를 정하면 마지막 자리는 넘침 단추의 것이다. [AppBarRow.kt](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/AppBarRow.kt) [공식 소스 코드]
+- 선택 모드의 Android 막대는 도구 막대가 아니라 앱 바 자리의 contextual action bar다(3.23).
+- 접근성: `role="toolbar"`와 이름. Tab은 한 번만 들어가고 좌우 화살표로 옮긴다. Home·End는 선택. 다시 들어오면 마지막에 있던 단추로 간다. [ARIA APG toolbar](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/) [공식 문서]
+- 넘침 메뉴로 들어갈 때 초점이 있던 단추가 사라지면 초점을 넘침 단추로 옮긴다. 이것은 이 문서의 결정이다.
+
+### 3.30 Navigation: 레일 머리와 곁들이는 자리
+
+| | iOS | Android 레일 | Windows NavigationView |
+|---|---|---|---|
+| 머리에 두는 것 | 표준 없음 | 메뉴 단추, FAB, 로고 | 메뉴 단추 → PaneTitle → PaneHeader, 그 아래 AutoSuggestBox |
+| 자리 | — | **늘 맨 위** | 창 위쪽 |
+| 치수 | — | 위 여백 44, 머리와 항목 사이 최소 40 | 머리 줄 최소 40, 검색 줄 40·좌우 16 |
+| 아래쪽 자리 | 탭 바의 보조 자리(accessory) | 규정을 찾지 못함 | FooterMenuItems(이동 항목만), PaneFooter(자유 내용) |
+| 검색 | 끝쪽의 전용 검색 탭 | — | AutoSuggestBox |
+
+iOS [HIG tab-bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars) [UIKit bottomaccessory](https://developer.apple.com/documentation/uikit/uitabbarcontroller/bottomaccessory) [UIKit uisearchtab](https://developer.apple.com/documentation/uikit/uisearchtab) [공식 문서]. Android [WideNavigationRail.kt](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/WideNavigationRail.kt) [NavigationRailBaselineItemTokens](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailBaselineItemTokens.kt) [NavigationRailCollapsedTokens](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationRailCollapsedTokens.kt) [공식 소스 코드]. Windows [MS Learn navigationview](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/navigationview) [공식 문서], [WinUI NavigationView](https://github.com/microsoft/microsoft-ui-xaml/blob/16f0e9438e27871e951f7b68fc2cbd01e98498aa/controls/dev/NavigationView/NavigationView_themeresources.xaml) [공식 소스 코드]
+
+- Android: 레일은 항목이 3~7개일 때, 태블릿이나 데스크톱 배치에 쓴다. [Android navigation-rail](https://developer.android.com/develop/ui/compose/components/navigation-rail) [공식 문서]. FAB는 56, 모서리 16, 아이콘 24, primary-container다. [FabPrimaryContainerTokens](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FabPrimaryContainerTokens.kt) [FabBaselineTokens](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FabBaselineTokens.kt) [공식 소스 코드]. 레일을 접힌 채로 두는 것이 기본값이다. [WideNavigationRail.kt](https://github.com/androidx/androidx/blob/3dba9d2e51fe31cd6e23c5910284f232ad1f40cb/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/WideNavigationRail.kt) [공식 소스 코드]
+- iOS: 탭 바에 동작 단추를 넣지 않는다(3.15). 레일 머리의 "새로 만들기"는 iOS에서 화면 위 도구 막대로 옮긴다. 자리를 옮기는 것은 이 문서의 결정이다.
+- iOS: 스크롤할 때 탭 바를 접을 수 있다. 누르거나 맨 위로 올라가면 다시 펼쳐진다. [HIG tab-bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars) [UIKit tabbarminimizebehavior](https://developer.apple.com/documentation/uikit/uitabbarcontroller/tabbarminimizebehavior) [공식 문서]. 이 패키지는 아직 하지 않는다.
+- Windows: 접힌 창에서는 검색 칸이 아이콘 단추로 바뀐다. [추정: 이번에 값을 읽지 못함]
+
 ---
 
 ## 4. 접근성에서 바꿀 수 없는 것
 
 1. 글자 대비 4.5:1, 18pt 이상 또는 굵은 글자는 3:1. [HIG accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) [공식 문서]. 아이콘 3:1. [Fluent 2 button](https://fluent2.microsoft.design/components/web/react/core/button/usage) [공식 문서]
 2. 정보를 색만으로 전하지 않는다. [Fluent 2 color](https://fluent2.microsoft.design/color) [공식 문서]
-3. 제스처(시트 끌기, 렌즈 끌기)에는 단추나 키보드 대안을 둔다. [HIG gestures](https://developer.apple.com/design/human-interface-guidelines/gestures) [공식 문서]
+3. 제스처(시트 끌기, 렌즈 끌기, 밀기, 순서 바꾸기, 당겨서 새로 고침, 길게 누르기)에는 단추나 키보드 대안을 둔다. [HIG gestures](https://developer.apple.com/design/human-interface-guidelines/gestures) [공식 문서]
 4. `prefers-reduced-transparency`: 흐림을 없애고 불투명한 면으로 바꾼다.
 5. `prefers-contrast: more`: iOS는 2.1의 대비↑ 값을 쓴다.
 6. `forced-colors`: 시스템 색만 쓴다. 선택 상태는 `Highlight`, 테두리는 `CanvasText`/`ButtonBorder`.
+7. 끌어서 하는 모든 일은 **끌지 않고 한 번 누르는 방법**으로도 할 수 있어야 한다. 키보드 조작만으로는 이 요구를 채우지 못한다. [WCAG 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) [공식 문서]
+8. 토글 단추의 라벨은 상태에 따라 바꾸지 않는다. [ARIA APG button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) [공식 문서]
+9. 컨텍스트 메뉴는 Shift+F10과 메뉴 키로도 열리고, 닫으면 초점이 연 요소로 돌아간다. 여는 키는 [MS Learn collection-commanding](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/collection-commanding) [공식 문서], 초점 복귀는 [ARIA APG menubar](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/) [공식 문서].
 
 ## 5. 웹에서 어긋날 수밖에 없는 점
 
@@ -846,3 +963,9 @@ README에서 "Apple·Google·Microsoft 공식"으로 읽힐 표현을 쓰지 않
 4. SF Symbols의 웹 사용 조항 원문.
 5. `-apple-system`의 자동 자간 적용 여부.
 6. WinUI의 입력 상자 최소 높이 상수(`TextControlThemeMinHeight`). 이름만 확인했고 값은 찾지 못했다.
+7. iOS 컨텍스트 메뉴가 열리는 시간, 밀기의 실행 문턱과 단추 폭, 당겨서 새로 고침의 문턱. 공개된 수치가 없다.
+8. Windows의 길게 누르기 시간과 움직임 허용. 사용자가 바꿀 수 있다는 것만 확인했다.
+9. Material 전체 화면 대화 상자의 머리 높이와 여백. MDC 문서는 구성만 적고 정해진 구현이 없다고 한다.
+10. 목록 순서를 키보드로 바꾸는 공식 단축키(세 디자인 모두).
+11. Android 메뉴를 좁은 화면에서 아래 시트로 바꾸라는 규정, 스낵바에 진행 막대를 넣는 규정.
+12. 같은 일을 알리는 토스트를 제자리에서 바꿔도 된다는 명시적 규정(세 디자인 모두).
