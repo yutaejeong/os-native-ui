@@ -7,8 +7,9 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { setInputValue } from "../behaviors/dom.js";
 import { parts } from "../parts.js";
-import { Icon, joinIds, setInputValue, useMergedRef, type Size } from "./util.js";
+import { Icon, joinIds, useMergedRef, type Size } from "./util.js";
 
 interface FieldCommon {
   variant?: "outline" | "secondary";
