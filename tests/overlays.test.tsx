@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { StrictMode, useState, type ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Button, Dialog, NativeUI, Sheet, type BeforeClose, type Design } from "../src/index.js";
+import { Button, Dialog, Layer, NativeUI, Sheet, type BeforeClose, type Design } from "../src/index.js";
 
 const show = (node: ReactElement, design: Design = "windows") =>
   render(node, { wrapper: ({ children }) => <NativeUI design={design}>{children}</NativeUI> });
@@ -185,4 +185,58 @@ describe("history", () => {
     expect(held()).toBe(false);
     expect(location.hash).toBe("");
   });
+});
+
+describe("Sheet", () => {
+  const heads = (node: ReactElement) =>
+    (["ios", "android", "windows"] as const).map((d) => {
+      const { unmount } = show(node, d);
+      const out = [...document.querySelector(".nui-sheet__header")!.children].map((n) => n.textContent || n.getAttribute("aria-label"));
+      unmount();
+      return out;
+    });
+  it("머리의 추가 요소와 전체 화면의 순서는 디자인을 따른다", () => {
+    const props = { open: true, title: "제목", closeLabel: "닫기", confirm: { label: "완료" }, header: "추가" };
+    expect(heads(<Sheet {...props} />)).toEqual([["닫기", "제목", "완료", "추가"], ["제목", "완료", "닫기", "추가"], ["추가", "제목", "완료", "닫기"]]);
+    expect(heads(<Sheet {...props} size="full" />)).toEqual([["닫기", "제목", "완료", "추가"], ["닫기", "제목", "완료", "추가"], ["추가", "제목", "완료", "닫기"]]);
+  });
+  it("onSubmit을 주면 Enter가 완료 단추와 같다. 못 누르는 단추면 보내지 않는다", async () => {
+    const calls: string[] = [];
+    const ui = (disabled: boolean) => (
+      <Sheet defaultOpen title="t" closeLabel="닫기" footer={<Button>더</Button>}
+        onSubmit={(e) => calls.push(`submit ${e.defaultPrevented}`)} confirm={{ label: "완료", disabled, onSelect: () => calls.push("confirm") }}>
+        <input aria-label="이름" />
+      </Sheet>
+    );
+    const { rerender } = show(ui(true));
+    await userEvent.type(role("textbox", "이름"), "가{Enter}");
+    expect(calls).toEqual([]);
+    rerender(ui(false));
+    await userEvent.type(role("textbox", "이름"), "{Enter}");
+    expect(calls).toEqual(["submit true", "confirm"]);
+    await gone();
+  });
+  it("화면 키보드가 가린 만큼을 알리고, 확대한 것은 키보드로 치지 않는다", () => {
+    const view = Object.assign(new EventTarget(), { height: innerHeight, offsetTop: 0, scale: 1 });
+    vi.stubGlobal("visualViewport", view);
+    Element.prototype.scrollIntoView ??= () => {}; // jsdom에 없다
+    show(<Sheet defaultOpen title="t" closeLabel="닫기" />);
+    const at = () => role("dialog").style.getPropertyValue("--nui-run-keyboard");
+    const resize = (next: Partial<typeof view>) => (Object.assign(view, next), view.dispatchEvent(new Event("resize")), at());
+    expect(resize({ height: innerHeight - 300, offsetTop: 20 })).toBe("280px");
+    expect(resize({ scale: 2 })).toBe("0px");
+    vi.unstubAllGlobals();
+  });
+});
+
+it("Layer: 이름이 있는 모달이고, 닫는 길은 다른 모달과 같다", async () => {
+  const ask = vi.fn<BeforeClose>(() => true);
+  show(<Layer defaultOpen label="사진" className="mine" style={{ color: "red" }} beforeClose={ask}>내용</Layer>);
+  const box = role("dialog", "사진");
+  expect([box.className, box.style.color, box.textContent]).toEqual(["nui-overlay mine", "red", "내용"]);
+  scrim(box);
+  expect(ask).not.toHaveBeenCalled();
+  await escape(box);
+  expect(ask.mock.calls).toEqual([["escape"]]);
+  await gone();
 });

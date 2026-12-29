@@ -1,3 +1,5 @@
+import { attachKeyboard } from "./keyboard.js";
+
 /** 열려 있는 모달. 뒤가 위다. Toast가 맨 위 모달을 따라간다 */
 const stack: HTMLDialogElement[] = [];
 /** 그 가운데 문서의 스크롤을 막는 것 */
@@ -127,6 +129,7 @@ export function attachModal(el: HTMLDialogElement, { isOpen, onRequestClose, ini
   el.addEventListener("cancel", cancel);
   el.addEventListener("close", close);
   el.showModal();
+  const detachKeyboard = attachKeyboard(el);
   initialFocus?.()?.focus();
   change(() => {
     stack.push(el);
@@ -137,6 +140,7 @@ export function attachModal(el: HTMLDialogElement, { isOpen, onRequestClose, ini
       stack.splice(stack.indexOf(el), 1);
       locking.delete(el);
     });
+    detachKeyboard();
     el.removeEventListener("cancel", cancel);
     el.removeEventListener("close", close);
     // 화면에서 빠지기 전에 닫아야 브라우저가 초점을 원래 자리로 돌려준다

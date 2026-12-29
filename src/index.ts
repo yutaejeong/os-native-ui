@@ -27,6 +27,8 @@ export { PullToRefresh } from "./components/PullToRefresh.js";
 export type { PullToRefreshProps } from "./components/PullToRefresh.js";
 export { Dialog, Sheet } from "./components/Dialog.js";
 export type { Action, DialogProps, SheetProps } from "./components/Dialog.js";
+export { Layer } from "./components/Layer.js";
+export type { LayerProps } from "./components/Layer.js";
 export type { BeforeClose, DismissReason } from "./behaviors/modal.js";
 export { Menu } from "./components/Menu.js";
 export type { MenuItem, MenuProps, MenuTriggerProps } from "./components/Menu.js";

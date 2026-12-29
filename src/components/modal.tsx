@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode, type RefObject } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { useBack, useIsoLayoutEffect } from "../behaviors/index.js";
 import { attachModal, createDismiss, createScrimPress, type BeforeClose, type DismissReason } from "../behaviors/modal.js";
 import { usePresence, useControlled } from "./util.js";
@@ -59,7 +59,7 @@ export function useModal(
 
 interface ModalProps {
   /** `parts()`가 만든 클래스와 data 속성 */
-  frame: { className: string };
+  frame: { className: string; style?: CSSProperties };
   modal: ModalState;
   alert?: boolean;
   label?: string;

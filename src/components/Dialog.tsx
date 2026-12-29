@@ -1,6 +1,6 @@
-import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type Ref } from "react";
 import { fitsInline, orderActions } from "../behaviors/actions.js";
-import { useBehavior, useIsoLayoutEffect, useSheetDrag } from "../behaviors/index.js";
+import { useBehavior, useIsoLayoutEffect, useOverflow, useSheetDrag } from "../behaviors/index.js";
 import type { ActionRole } from "../behaviors/types.js";
 import { Portal } from "../NativeUI.js";
 import { parts } from "../parts.js";
@@ -136,8 +136,18 @@ export interface SheetProps extends ModalOwnProps {
   closeLabel: string;
   /** 머리의 완료 단추 */
   confirm?: Omit<Action, "role">;
+  /** 머리에 고정할 한 줄(검색 칸, 세그먼트 등). 제목 줄의 위인지 아래인지는 디자인이 정한다 */
+  header?: ReactNode;
   children?: ReactNode;
-  size?: Size;
+  /** 아래에 고정할 동작 줄 */
+  footer?: ReactNode;
+  /**
+   * 주면 시트가 form이 된다. 입력에서 Enter를 누르거나 키보드의 완료를 누르면 완료 단추와 같다.
+   * 페이지 이동은 이미 막혀 있다. 완료 단추가 없으면 저절로 닫지 않는다
+   */
+  onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
+  /** "full"은 화면을 다 덮고 끌어서 닫을 수 없다 */
+  size?: Size | "full";
   /** 바깥을 눌러 닫을지. 기본값은 디자인을 따른다 */
   dismissOnScrim?: boolean;
   className?: string;
@@ -156,13 +166,14 @@ export function Sheet(props: SheetProps) {
 }
 
 function SheetBody({
-  title, closeLabel, confirm, children, size = "medium", dismissOnScrim, className, style, modal,
+  title, closeLabel, confirm, header: extra, children, footer, onSubmit, size = "medium", dismissOnScrim, className, style, modal,
 }: SheetProps & { modal: ModalState }) {
   const id = useId();
   const { state, close, dismiss } = modal;
   const { sheetHeader, dismissOnScrim: scrim, actionVariant } = useBehavior();
-  const panel = useRef<HTMLDivElement>(null);
-  useSheetDrag(panel, state === "open", { onDismiss: () => dismiss("drag") });
+  const panel = useRef<HTMLElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  useSheetDrag(panel, state === "open" && size !== "full", { onDismiss: () => dismiss("drag") });
   const header = {
     close: (
       <IconButton key="close" className={sheet("close").className} label={closeLabel} onClick={() => dismiss("button")}>
@@ -182,12 +193,30 @@ function SheetBody({
         tone={confirm.tone ?? "accent"}
         disabled={confirm.disabled}
         loading={confirm.loading}
-        onClick={() => run(confirm, close)}
+        type={onSubmit ? "submit" : "button"}
+        onClick={onSubmit ? undefined : () => run(confirm, close)}
       >
         {confirm.label}
       </Button>
     ),
+    extra: extra && (
+      <div key="extra" {...sheet("extra")}>
+        {extra}
+      </div>
+    ),
   };
+  const more = useOverflow(body, !!footer);
+  const content = (
+    <>
+      <span {...sheet("handle")} aria-hidden />
+      <header {...sheet("header")}>{sheetHeader[size === "full" ? "full" : "panel"].map((name) => header[name])}</header>
+      <div {...sheet("body")} ref={body}>
+        {children}
+      </div>
+      {footer && <div {...sheet("footer", { more })}>{footer}</div>}
+    </>
+  );
+  const box = { ...sheet("panel", {}, className), style };
   return (
     <Modal
       frame={sheet("root", { size, state })}
@@ -195,11 +224,26 @@ function SheetBody({
       labelledBy={`${id}-t`}
       dismissOnScrim={dismissOnScrim ?? scrim.sheet}
     >
-      <div {...sheet("panel", {}, className)} style={style} ref={panel}>
-        <span {...sheet("handle")} aria-hidden />
-        <header {...sheet("header")}>{sheetHeader.map((name) => header[name])}</header>
-        <div {...sheet("body")}>{children}</div>
-      </div>
+      {onSubmit ? (
+        <form
+          {...box}
+          ref={panel as Ref<HTMLFormElement>}
+          onSubmit={(e) => {
+            // 안에서 연 다른 시트의 form도 React에서는 여기로 올라온다
+            if (e.target !== e.currentTarget) return;
+            e.preventDefault();
+            if (state !== "open") return;
+            onSubmit(e);
+            if (confirm) run(confirm, close);
+          }}
+        >
+          {content}
+        </form>
+      ) : (
+        <div {...box} ref={panel as Ref<HTMLDivElement>}>
+          {content}
+        </div>
+      )}
     </Modal>
   );
 }

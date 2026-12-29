@@ -8,6 +8,7 @@ import { createCheckList } from "./checkList.js";
 import { behaviors } from "./designs.js";
 import { attachDragSelect, type DragSelectHandle } from "./dragSelect.js";
 import { createLens } from "./lens.js";
+import { attachOverflow } from "./overflow.js";
 import { attachPress } from "./press.js";
 import { attachRefresh } from "./refresh.js";
 import { attachReorder, type ReorderOptions, type ReorderState } from "./reorder.js";
@@ -74,6 +75,23 @@ export function useBack(active: boolean, onBack: () => void) {
     latest.current = onBack;
   });
   useEffect(() => (active ? attachBack(() => latest.current()) : undefined), [active]);
+}
+
+/** 스크롤 영역 아래에 내용이 더 있는지. 다시 그릴 때마다 새로 잰다 */
+export function useOverflow(ref: RefObject<HTMLElement | null>, active: boolean): boolean {
+  const [more, setMore] = useState(false);
+  const handle = useRef<ReturnType<typeof attachOverflow> | null>(null);
+  useEffect(() => {
+    if (!active || !ref.current) return;
+    const h = (handle.current = attachOverflow(ref.current, setMore));
+    return () => {
+      handle.current = null;
+      h.destroy();
+      setMore(false);
+    };
+  }, [ref, active]);
+  useEffect(() => handle.current?.update());
+  return more;
 }
 
 /** 시트의 패널에 단다. 열려 있는 동안만 움직인다 */

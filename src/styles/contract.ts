@@ -148,7 +148,8 @@ export const contract = {
     sheet: [
       "place", "width-small", "width-medium", "width-large", "height-small", "height-medium", "height-large",
       "max-height", "stroke", "radius", "padding", "from", "handle-display", "handle-width", "handle-height",
-      "handle-margin", "handle-bg", "header-columns", "header-padding",
+      "handle-margin", "handle-bg", "header-columns", "header-columns-full", "header-padding", "header-padding-full",
+      "extra-margin", "footer-padding", "footer-justify", "footer-flex", "footer-border",
     ],
     menu: [
       "padding", "min-width", "max-width", "from", "title-padding", "item-height", "item-padding",
@@ -198,6 +199,7 @@ export const contract = {
     "--nui-run-shift": "순서를 바꾸는 동안 행이 제자리에서 비켜난 거리(px)",
     "--nui-run-pull": "당겨서 새로 고칠 때 따라 내려온 거리(px)",
     "--nui-run-value": "Slider와 Progress의 채워진 정도, 당겨서 새로 고칠 때 문턱까지의 정도 0~1",
+    "--nui-run-keyboard": "화면 키보드가 가린 높이(px). 모달에만 쓴다",
     "--nui-run-count": "SegmentedControl과 Navigation의 칸 수",
     "--nui-run-anchor-x": "메뉴가 펼쳐지는 기준점(px, 메뉴의 왼쪽 위 기준)",
     "--nui-run-anchor-y": "메뉴가 펼쳐지는 기준점(px)",
@@ -263,10 +265,12 @@ export const contract = {
       focusable: ["body", "actions", "action"],
     },
     sheet: {
-      parts: ["panel", "handle", "header", "close", "title", "confirm", "body"],
-      attrs: { size: SIZE, state: STATE, dragging: true },
-      focusable: ["header", "close", "confirm", "body"],
+      parts: ["panel", "handle", "header", "close", "title", "confirm", "extra", "body", "footer"],
+      attrs: { size: { values: [...SIZE.values, "full"] }, state: STATE, dragging: true, more: true },
+      focusable: ["header", "close", "confirm", "extra", "body", "footer"],
     },
+    // Layer 컴포넌트. `nui-layer`는 공급자의 자리가 쓴다
+    overlay: { parts: [], attrs: { state: STATE }, focusable: ["root"] },
     menu: {
       parts: ["title", "item", "separator", "check", "icon", "label", "hint"],
       attrs: { state: STATE, tone: ITEM_TONE, pressed: true },
