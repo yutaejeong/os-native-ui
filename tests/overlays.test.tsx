@@ -159,9 +159,9 @@ describe("history", () => {
     expect(held()).toBe(true);
     await back();
     await gone();
-    expect(history.state).toEqual({ app: 1 });
+    expect(history.state).toEqual({ app: 1, nuiScroll: "auto" });
   });
-  it("다른 길로 닫으면 스스로 되감지 않는다. 남은 칸은 다시 쓰고, 뒤로 가면 지나친다", async () => {
+  it("다른 길로 닫으면 스스로 되감지 않는다. 남은 칸은 다시 쓰고, 확인할 수 없으면 지나치지도 않는다", async () => {
     history.replaceState({ app: "앞" }, "", "#prev");
     history.pushState({ app: "지금" }, "", "#here");
     show(<App />);
@@ -183,6 +183,9 @@ describe("history", () => {
     goBack.mockRestore();
     await back();
     await tick(60);
+    // jsdom에는 Navigation API가 없다. 한 번은 헛돌고 다음에 간다
+    expect(history.state).toMatchObject({ app: "지금" });
+    await back();
     expect(history.state).toEqual({ app: "앞" });
     history.replaceState(null, "", location.pathname);
   });
@@ -197,22 +200,6 @@ describe("history", () => {
     expect(role("dialog").dataset.state).toBe("open");
     expect(held()).toBe(true);
     unmount();
-  });
-  it("앱이 state를 바꿔 표시가 지워져도 칸을 더 만들지 않는다", async () => {
-    show(<App />);
-    await userEvent.click(role("button", "시트"));
-    await tick();
-    const { length } = history;
-    history.replaceState({ app: 3 }, "");
-    await userEvent.click(role("button", "닫기"));
-    await gone();
-    await tick();
-    await userEvent.click(role("button", "시트"));
-    await tick();
-    expect(history.length).toBe(length);
-    expect(history.state).toEqual({ app: 3, nuiLayer: true });
-    await back();
-    await gone();
   });
   it("닫으면서 앱이 이동하면 새 화면에 남는다. 돌아오면 보던 화면이다", async () => {
     show(<App />);

@@ -442,7 +442,8 @@
 .nui-sheet__title { margin: 0; min-inline-size: 0; font: var(--nui-font-title-weight) var(--nui-font-title-size) / var(--nui-font-title-line) var(--nui-font-family); letter-spacing: var(--nui-font-title-tracking); }
 .nui-sheet__close { justify-self: start; }
 .nui-sheet__confirm { justify-self: end; }
-.nui-sheet__extra { grid-column: 1 / -1; min-inline-size: 0; touch-action: pan-x; }
+/* 안의 내용이 머리의 열 너비를 부풀리지 않게 한다 */
+.nui-sheet__extra { grid-column: 1 / -1; inline-size: 0; min-inline-size: 100%; touch-action: pan-x; }
 .nui-sheet__body { flex: 1; min-block-size: 0; overflow: auto; overscroll-behavior: contain; padding: 0 var(--nui-sheet-padding) max(var(--nui-sheet-padding), env(safe-area-inset-bottom)); }
 .nui-sheet__body:where(:has(+ .nui-sheet__footer)) { padding-block-end: var(--nui-space-small); }
 .nui-sheet__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: var(--nui-sheet-footer-justify); gap: var(--nui-space-small); flex: none; padding: var(--nui-sheet-footer-padding); border-block-start: 1px solid transparent; transition: border-color var(--nui-motion-duration-fast) linear; }
