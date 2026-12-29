@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { useDesign, useOptionalDesign } from "../NativeUI.js";
+import { attachBack } from "./back.js";
 import { createCheckList } from "./checkList.js";
 import { behaviors } from "./designs.js";
 import { attachDragSelect, type DragSelectHandle } from "./dragSelect.js";
@@ -64,6 +65,15 @@ export function useIndicator(
   }, [ref, dragSelect, indicatorMagnify, name]);
   useIsoLayoutEffect(() => handle.current?.update(index), [index]);
   return lifted;
+}
+
+/** active인 동안 뒤로 가기가 onBack을 부른다 */
+export function useBack(active: boolean, onBack: () => void) {
+  const latest = useRef(onBack);
+  useIsoLayoutEffect(() => {
+    latest.current = onBack;
+  });
+  useEffect(() => (active ? attachBack(() => latest.current()) : undefined), [active]);
 }
 
 /** 시트의 패널에 단다. 열려 있는 동안만 움직인다 */
