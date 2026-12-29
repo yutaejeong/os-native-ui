@@ -1,7 +1,7 @@
 import { useId, useState, type ComponentType, type ReactNode } from "react";
 import {
   AppBar, Button, Card, Checkbox, ContextMenu, Dialog, IconButton, Layer, List, ListItem, Menu, Navigation, Progress, PullToRefresh,
-  RadioGroup, SearchField, SegmentedControl, Sheet, Slider, Switch, TextField, Toaster, Toolbar, useToast,
+  RadioGroup, SearchField, SegmentedControl, Select, Sheet, Slider, Switch, TextField, Toaster, Toolbar, useToast,
 } from "../src/index.js";
 
 /** 데모용 아이콘. 24 격자에 직접 그린 것 */
@@ -45,7 +45,19 @@ function Buttons() {
         <Button disabled>취소</Button>
         <Button variant="plain" disabled>닫기</Button>
       </Row>
+      <ToggleButtons />
     </Stack>
+  );
+}
+
+function ToggleButtons() {
+  const [on, setOn] = useState<Record<string, boolean>>({ secondary: true, outline: true });
+  return (
+    <Row>
+      {(["primary", "secondary", "outline", "plain"] as const).map((v) => (
+        <Button key={v} variant={v} pressed={!!on[v]} onClick={() => setOn({ ...on, [v]: !on[v] })}>즐겨찾기</Button>
+      ))}
+    </Row>
   );
 }
 
@@ -63,6 +75,8 @@ function IconButtons() {
   );
 }
 
+const GENRES = [{ value: "jazz", label: "재즈" }, { value: "rock", label: "록" }, { value: "folk", label: "포크", disabled: true }];
+const REGIONS = [{ label: "수도권", options: [{ value: "seoul", label: "서울" }, { value: "incheon", label: "인천" }] }, { value: "busan", label: "부산" }];
 const Fields = () => (
   <Stack>
     <TextField label="이름" description="다른 사람에게 보입니다" />
@@ -70,6 +84,10 @@ const Fields = () => (
     <TextField label="금액" variant="secondary" defaultValue="12000" trailing="원" inputMode="numeric" />
     <TextField label="메모" multiline rows={2} placeholder="자유롭게 적어 주세요" />
     <TextField label="잠긴 값" defaultValue="바꿀 수 없음" disabled />
+    <Select label="장르" options={GENRES} defaultValue="jazz" />
+    <Select label="지역" variant="secondary" placeholder="고르세요" options={REGIONS} description="가까운 곳부터 보입니다" />
+    <Select label="장르" options={GENRES} error="하나를 골라 주세요" placeholder="고르세요" />
+    <Select label="잠긴 값" options={GENRES} disabled />
   </Stack>
 );
 

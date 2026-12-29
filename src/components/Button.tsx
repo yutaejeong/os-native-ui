@@ -24,6 +24,8 @@ export interface ButtonProps extends Common {
   icon?: ReactNode;
   /** 일하는 중. 너비와 초점은 그대로 두고 누르기만 막는다 */
   loading?: boolean;
+  /** 주면 켜고 끄는 단추가 된다. 라벨은 상태에 따라 바꾸지 않는다. href와 함께 쓰지 않는다 */
+  pressed?: boolean;
   /** 주면 링크(<a>)가 된다 */
   href?: string;
   target?: HTMLAttributeAnchorTarget;
@@ -44,7 +46,7 @@ const toneOf = (variant: Variant) => (variant === "primary" ? "accent" : "neutra
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
-    variant = "secondary", size = "medium", tone = toneOf(variant), icon, loading = false,
+    variant = "secondary", size = "medium", tone = toneOf(variant), icon, loading = false, pressed,
     href, target, rel, type = "button", disabled, className, onClick, children, ...rest
   },
   outer,
@@ -82,7 +84,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     );
   }
   return (
-    <button {...shared} ref={ref} type={type} disabled={disabled} aria-disabled={loading || undefined}>
+    <button {...shared} ref={ref} type={type} disabled={disabled} aria-disabled={loading || undefined} aria-pressed={pressed}>
       {body}
     </button>
   );

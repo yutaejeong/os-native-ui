@@ -7,8 +7,8 @@ export type { Design } from "./styles/contract.js";
 
 export { Button, IconButton } from "./components/Button.js";
 export type { ButtonProps, IconButtonProps } from "./components/Button.js";
-export { SearchField, TextField } from "./components/fields.js";
-export type { SearchFieldProps, TextFieldProps } from "./components/fields.js";
+export { SearchField, Select, TextField } from "./components/fields.js";
+export type { SearchFieldProps, SelectOption, SelectProps, TextFieldProps } from "./components/fields.js";
 export { Checkbox, RadioGroup, SegmentedControl, Slider, Switch } from "./components/choices.js";
 export type {
   CheckboxProps,

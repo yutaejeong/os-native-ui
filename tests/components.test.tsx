@@ -7,7 +7,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import {
   AppBar, Button, Card, Checkbox, Dialog, IconButton, List, ListItem, Menu, NativeUI, Navigation, Progress,
-  RadioGroup, SearchField, SegmentedControl, Sheet, Slider, Switch, TextField, Toaster, useToast, type Design, type ToastOptions,
+  RadioGroup, SearchField, SegmentedControl, Select, Sheet, Slider, Switch, TextField, Toaster, useToast, type Design, type ToastOptions,
 } from "../src/index.js";
 import { DESIGNS } from "../src/styles/contract.js";
 
@@ -41,6 +41,14 @@ describe("Button", () => {
     expect(role("link", "가기").getAttribute("href")).toBe("/x");
     expect(role("link", "막힘").hasAttribute("href")).toBe(false);
   });
+  it("pressed를 주면 켜고 끄는 단추다", () => {
+    const { rerender } = render(<NativeUI design="ios"><Button pressed={false}>즐겨찾기</Button></NativeUI>);
+    expect(role("button").getAttribute("aria-pressed")).toBe("false");
+    rerender(<NativeUI design="ios"><Button pressed>즐겨찾기</Button></NativeUI>);
+    expect(role("button").getAttribute("aria-pressed")).toBe("true");
+    rerender(<NativeUI design="ios"><Button>즐겨찾기</Button></NativeUI>);
+    expect(role("button").hasAttribute("aria-pressed")).toBe(false);
+  });
   it("IconButton은 이름을 갖고, pressed를 주면 켜고 끄는 단추다", () => {
     show(<><IconButton label="좋아요" pressed>♥</IconButton><IconButton label="닫기">x</IconButton></>);
     expect(role("button", "좋아요").getAttribute("aria-pressed")).toBe("true");
@@ -70,6 +78,25 @@ describe("입력", () => {
     show(<TextField multiline rows={3} ref={ref} label="메모" hideLabel />);
     expect(ref.current!.tagName).toBe("TEXTAREA");
     expect(role("textbox", "메모")).toBe(ref.current);
+  });
+  it("Select: 고르기 전 글자, 묶음, 오류, 폼, 초기화", async () => {
+    const onValueChange = vi.fn();
+    const { container } = show(
+      <form>
+        <Select label="지역" name="where" placeholder="고르세요" required error="필수입니다" onValueChange={onValueChange} options={[{ label: "수도권", options: abc.slice(0, 2) }, abc[2]!]} />
+      </form>,
+    );
+    const select = role("combobox", "지역") as HTMLSelectElement;
+    const form = container.querySelector("form")!;
+    expect(select.value).toBe("");
+    expect(form.checkValidity()).toBe(false);
+    expect(document.getElementById(select.getAttribute("aria-describedby")!)!.textContent).toBe("필수입니다");
+    expect(select.querySelector("optgroup")!.label).toBe("수도권");
+    await userEvent.selectOptions(select, "b");
+    expect(onValueChange.mock.calls).toEqual([["b"]]);
+    expect(formData(form)).toEqual({ where: "b" });
+    form.reset();
+    expect(select.value).toBe("");
   });
   it("SearchField: 지우기와 취소가 onValueChange로 알린다", async () => {
     const onValueChange = vi.fn();

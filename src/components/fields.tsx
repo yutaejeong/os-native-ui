@@ -88,6 +88,92 @@ export const TextField = forwardRef<HTMLInputElement, InnerFieldProps>(function 
   );
 }) as unknown as (props: TextFieldProps) => ReactElement;
 
+export interface SelectOption<V extends string = string> {
+  value: V;
+  label: string;
+  disabled?: boolean;
+}
+export type SelectProps<V extends string = string> = Omit<FieldCommon, "trailing" | "onValueChange"> &
+  FieldLabel &
+  Omit<ComponentPropsWithoutRef<"select">, Omitted | "multiple" | "value" | "defaultValue"> & {
+    /** `{ label, options }`는 제목이 붙은 묶음이다 */
+    options: readonly (SelectOption<V> | { label: string; options: readonly SelectOption<V>[] })[];
+    value?: V | "";
+    defaultValue?: V | "";
+    /** 고르기 전에 보일 글자. 값은 빈 문자열이고 다시 고를 수 없다. `required`와 함께 쓰면 고를 때까지 폼을 보내지 않는다 */
+    placeholder?: string;
+    onValueChange?: (value: V) => void;
+    ref?: Ref<HTMLSelectElement>;
+  };
+
+const optionsOf = (options: SelectProps["options"]) =>
+  options.map((o) =>
+    "options" in o ? (
+      <optgroup key={`g${o.label}`} label={o.label}>
+        {optionsOf(o.options)}
+      </optgroup>
+    ) : (
+      <option key={o.value} value={o.value} disabled={o.disabled}>
+        {o.label}
+      </option>
+    ),
+  );
+
+/** 닫힌 모습만 디자인을 따르고, 열린 목록은 기기의 것이다. className과 style은 바깥 요소에, ref와 나머지는 select에 간다 */
+export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
+  {
+    label, hideLabel = false, options, placeholder, variant = "outline", size = "medium", leading, description, error,
+    className, style, id, value, defaultValue, onChange, onValueChange, ...rest
+  },
+  ref,
+) {
+  const auto = useId();
+  const input = id ?? auto;
+  return (
+    <div {...field("root", { variant, size }, className)} style={style}>
+      {!hideLabel && (
+        <label {...field("label")} htmlFor={input}>
+          {label}
+        </label>
+      )}
+      <div {...field("control")}>
+        {leading && <span {...field("leading")}>{leading}</span>}
+        <select
+          {...rest}
+          {...field("input")}
+          ref={ref}
+          id={input}
+          value={value}
+          defaultValue={value === undefined ? (defaultValue ?? (placeholder ? "" : undefined)) : undefined}
+          aria-label={hideLabel ? (label as string) : undefined}
+          aria-invalid={error ? true : rest["aria-invalid"]}
+          aria-describedby={joinIds(rest["aria-describedby"], (error || description) && `${auto}-d`)}
+          onChange={(e) => {
+            onChange?.(e);
+            onValueChange?.(e.target.value);
+          }}
+        >
+          {placeholder && (
+            <option value="" disabled hidden>
+              {placeholder}
+            </option>
+          )}
+          {optionsOf(options)}
+        </select>
+        <span {...field("arrow")} aria-hidden />
+        <fieldset {...field("outline")} aria-hidden>
+          <legend {...field("notch")}>{!hideLabel && <span>{label}</span>}</legend>
+        </fieldset>
+      </div>
+      {(error || description) && (
+        <div {...field(error ? "error" : "description")} id={`${auto}-d`}>
+          {error || description}
+        </div>
+      )}
+    </div>
+  );
+}) as unknown as <V extends string = string>(props: SelectProps<V>) => ReactElement;
+
 export interface SearchFieldProps extends Omit<ComponentPropsWithoutRef<"input">, Omitted | "type"> {
   /** 스크린 리더가 읽는 이름 */
   label: string;
