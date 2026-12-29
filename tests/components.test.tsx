@@ -174,6 +174,29 @@ describe("면과 막대", () => {
     expect(role("link").querySelector(".nui-list-item__chevron")).not.toBeNull();
     expect(wifi.querySelector(".nui-list-item__chevron")).toBeNull();
   });
+  it("ListItem: htmlFor를 주면 행을 눌러도 컨트롤이 한 번만 바뀌고, 역할은 하나다", async () => {
+    const onCheckedChange = vi.fn();
+    const row = (disabled = false) => (
+      <List>
+        <ListItem label="알림" description="소리와 배지" htmlFor="n" disabled={disabled} trailing={<Switch id="n" aria-label="알림" onCheckedChange={onCheckedChange} />} />
+      </List>
+    );
+    const { rerender } = show(row());
+    await userEvent.click(screen.getByText("소리와 배지"));
+    expect(onCheckedChange.mock.calls).toEqual([[true]]);
+    await userEvent.click(role("switch", "알림"));
+    expect(onCheckedChange.mock.calls).toEqual([[true], [false]]);
+    // 행이 초점이나 역할을 하나 더 만들지 않는다
+    expect([...role("listitem").querySelectorAll("button, a, input, [role], [tabindex]")]).toEqual([role("switch")]);
+    rerender(row(true));
+    await userEvent.click(screen.getByText("소리와 배지"));
+    expect(onCheckedChange).toHaveBeenCalledTimes(2);
+  });
+  it("ListItem: htmlFor가 없으면 행을 눌러도 바뀌지 않는다", async () => {
+    show(<List><ListItem label="위치" trailing={<Switch aria-label="위치" />} /></List>);
+    await userEvent.click(screen.getByText("위치"));
+    expect((role("switch") as HTMLInputElement).checked).toBe(false);
+  });
   it("Card는 하는 일에 맞는 요소가 된다", () => {
     show(<><Card data-testid="d" actions={<Button>더</Button>}>가</Card><Card href="/x">나</Card><Card onClick={() => {}}>다</Card></>);
     expect(screen.getByTestId("d").tagName).toBe("DIV");

@@ -213,6 +213,12 @@ The library contains no built-in text. Every label, including the ones for scree
 
 ¹ iOS has no standard equivalent. See [Known limits](#known-limits).
 
+To let people press anywhere on a row to change its switch or checkbox, give the control an `id` and pass it to the row as `htmlFor`. The control stays the only thing in the row with a role and focus.
+
+```tsx
+<ListItem label="Vibrate" htmlFor="vibrate" trailing={<Switch id="vibrate" aria-label="Vibrate" />} />
+```
+
 The vocabulary is shared by all of them:
 
 | Prop | Values |
@@ -254,7 +260,17 @@ Design files define tokens with zero specificity, so any selector of yours wins:
 }
 ```
 
-To use your own font everywhere, set `--nui-font` on `<NativeUI>` or an element around it. A single `className` is enough to override a component rule.
+To use your own font everywhere, set `--nui-font` on `<NativeUI>` or an element around it. A single `className` is enough to override a rule from `base.css`, as long as your stylesheet loads later.
+
+The platform decoration in the design files sits inside `@scope`. When specificity is equal, a scoped rule beats an unscoped one **whatever the load order**, so raise the specificity for those:
+
+```css
+/* Loses to a scoped rule for the same property */
+.my-row { border-radius: 8px; }
+
+/* Wins */
+.nui-list-item.my-row { border-radius: 8px; }
+```
 
 ### Loading fewer styles
 

@@ -213,6 +213,12 @@ export const Example = () => (
 
 ¹ iOS에는 표준 요소가 없습니다. [솔직한 한계](#솔직한-한계)를 보세요.
 
+행 어디를 눌러도 그 안의 스위치나 체크박스가 바뀌게 하려면, 컨트롤에 `id`를 주고 행의 `htmlFor`에 같은 값을 넘기세요. 역할과 초점은 컨트롤에만 있습니다.
+
+```tsx
+<ListItem label="진동" htmlFor="vibrate" trailing={<Switch id="vibrate" aria-label="진동" />} />
+```
+
 모든 컴포넌트가 같은 말을 씁니다.
 
 | prop | 값 |
@@ -254,7 +260,17 @@ flowchart TB
 }
 ```
 
-모든 곳에 원하는 글꼴을 쓰려면 `<NativeUI>`나 그 바깥 요소에 `--nui-font`를 주세요. 컴포넌트 규칙은 `className` 하나로 덮을 수 있습니다.
+모든 곳에 원하는 글꼴을 쓰려면 `<NativeUI>`나 그 바깥 요소에 `--nui-font`를 주세요. `base.css`의 규칙은 스타일을 나중에 불러오기만 하면 `className` 하나로 덮을 수 있습니다.
+
+디자인 파일의 플랫폼별 장식은 `@scope` 안에 있습니다. 특이도가 같으면 **불러온 순서와 상관없이** 범위 안의 규칙이 이기므로, 이런 규칙을 덮을 때는 특이도를 올리세요.
+
+```css
+/* 같은 속성을 정한 범위 안 규칙에 집니다 */
+.my-row { border-radius: 8px; }
+
+/* 이깁니다 */
+.nui-list-item.my-row { border-radius: 8px; }
+```
 
 ### 필요한 스타일만 불러오기
 

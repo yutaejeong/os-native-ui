@@ -137,7 +137,7 @@
   .nui-radio-group__mark { background: none; color: var(--nui-color-accent-text); border-radius: 6px; }
   .nui-radio-group__mark::after { display: none; }
   .nui-radio-group__input:where(:checked) ~ .nui-radio-group__mark > .nui-radio-group__check { display: inline-grid; }
-  .nui-radio-group__option:where(:not(:last-child))::after { content: ""; position: absolute; inset: auto 16px 0; block-size: .5px; background: var(--nui-color-separator); }
+  .nui-radio-group__option:where(:not(:last-child))::after { content: ""; position: absolute; inset: auto 16px 0; border-block-end: .5px solid var(--nui-color-separator); }
   .nui-list-item__action:where([aria-current="true"]) > .nui-list-item__check { display: inline-grid; color: var(--nui-color-accent-text); }
   .nui-list-item__chevron { display: inline-grid; --_icon: 16px; color: var(--nui-color-text-tertiary); }
   .nui-list-item__chevron:where([dir="rtl"], [dir="rtl"] *):where(:not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) { transform: scaleX(-1); }
