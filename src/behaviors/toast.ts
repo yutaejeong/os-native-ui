@@ -15,6 +15,16 @@ export function enqueue<T extends { tone?: string }>(all: readonly T[], entry: T
   return [...shown, ...errors, entry, ...waiting.filter((t) => t.tone !== "danger")];
 }
 
+/** 있는 알림을 제자리에서 고친다. 기다리던 것이 오류가 되면 오류의 차례로 옮긴다 */
+export function revise<T extends { id: number; tone?: string }>(all: readonly T[], id: number, patch: Partial<T>, max: number): readonly T[] {
+  const at = all.findIndex((t) => t.id === id);
+  const old = all[at];
+  if (!old) return all;
+  const next = { ...old, ...patch };
+  if (at >= max && next.tone === "danger" && old.tone !== "danger") return enqueue(all.filter((t) => t !== old), next, max);
+  return all.map((t) => (t === old ? next : t));
+}
+
 /** 멈췄다 이어 가는 시계. 부르면 돌기 시작하고, 돌려주는 함수로 멈춘다. 다시 부르면 남은 시간만 기다린다 */
 export function createCountdown() {
   let left: number | null = null;

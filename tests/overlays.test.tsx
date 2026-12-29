@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { StrictMode, useState, type ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { attachLongPress, Button, ContextMenu, Dialog, Layer, Menu, NativeUI, Sheet, type BeforeClose, type Design, type MenuEntry } from "../src/index.js";
+import { attachLongPress, Button, ContextMenu, Dialog, Layer, Menu, NativeUI, Sheet, Toaster, useToast, type BeforeClose, type Design, type MenuEntry, type ToastApi } from "../src/index.js";
 
 const show = (node: ReactElement, design: Design = "windows") =>
   render(node, { wrapper: ({ children }) => <NativeUI design={design}>{children}</NativeUI> });
@@ -384,4 +384,64 @@ it("attachLongPress: 마우스는 받지 않고, false를 돌려주면 click이 
   press();
   el.remove();
   vi.useRealTimers();
+});
+
+describe("Toast", () => {
+  let api: ToastApi;
+  const Grab = () => ((api = useToast()), null);
+  const setup = (design: Design) => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    show(<Toaster label="알림"><Grab /></Toaster>, design);
+  };
+  const run = <T,>(fn: () => T) => {
+    let out!: T;
+    act(() => void (out = fn()));
+    return out;
+  };
+  const wait = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
+  const titles = () => [...document.querySelectorAll(".nui-toast__title")].map((n) => n.textContent);
+  afterEach(() => void vi.useRealTimers());
+
+  it("key가 같으면 제자리에서 바뀌고 시간을 다시 센다. 앞의 내용은 남지 않는다", async () => {
+    setup("android");
+    const id = run(() => api.show({ key: "copy", title: "복사 중", description: "잠시만" }));
+    const node = document.querySelector(".nui-toast__item");
+    run(() => api.show({ title: "다른 알림" }));
+    await wait(3000);
+    expect(run(() => api.show({ key: "copy", title: "복사함" }))).toBe(id);
+    expect(titles()).toEqual(["복사함"]);
+    expect(document.querySelector(".nui-toast__item")).toBe(node);
+    expect(document.querySelector(".nui-toast__description")).toBeNull();
+    await wait(3000);
+    expect(titles()).toEqual(["복사함"]);
+    await wait(1000);
+    expect(titles()).toEqual(["다른 알림"]);
+    run(() => api.show({ key: "copy", title: "또 복사함" }));
+    await wait(4000);
+    expect(titles()).toEqual(["또 복사함"]);
+  });
+  it("진행 중이면 사라지지 않고, 진행률을 빼면 그때부터 센다", async () => {
+    setup("windows");
+    const id = run(() => api.show({ title: "올리는 중", progress: "indeterminate" }));
+    expect(role("progressbar", "올리는 중").dataset.shape).toBe("circular");
+    run(() => api.update(id, { progress: 0.4 }));
+    expect(role("progressbar", "올리는 중").getAttribute("aria-valuenow")).toBe("0.4");
+    await wait(60000);
+    run(() => api.update(id, { title: "올렸습니다", progress: undefined }));
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    await wait(6900);
+    expect(titles()).toEqual(["올렸습니다"]);
+    await wait(100);
+    expect(titles()).toEqual([]);
+    run(() => api.update(id, { title: "늦음" }));
+    expect(titles()).toEqual([]);
+  });
+  it("기다리던 알림이 오류로 바뀌면 바로 나온다", () => {
+    setup("android");
+    run(() => api.show({ title: "저장됨" }));
+    const id = run(() => api.show({ title: "올리는 중", progress: 0 }));
+    expect(titles()).toEqual(["저장됨"]);
+    run(() => api.update(id, { title: "올리지 못함", tone: "danger", progress: undefined }));
+    expect(titles()).toEqual(["올리지 못함"]);
+  });
 });

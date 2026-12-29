@@ -182,6 +182,7 @@ export const contract = {
     "--nui-accent-dark": "어두울 때의 브랜드 색. 없으면 --nui-accent",
     "--nui-on-accent": "브랜드 색 위의 글자색. 없으면 흰색",
     "--nui-on-accent-dark": "어두울 때 브랜드 색 위의 글자색",
+    "--nui-toast-inset": "알림을 화면 끝에서 더 띄울 거리. 아래에 앱의 막대가 있을 때 쓴다. 없으면 0",
     "--nui-font": "글꼴 스택. 없으면 디자인의 시스템 글꼴",
   },
   run: {
@@ -288,7 +289,7 @@ export const contract = {
       focusable: ["leading", "trailing"],
     },
     toast: {
-      parts: ["list", "item", "icon", "content", "title", "description", "action", "close"],
+      parts: ["list", "item", "icon", "content", "title", "description", "progress", "action", "close"],
       attrs: { tone: TONE, state: STATE },
       focusable: ["item", "action", "close"],
     },
