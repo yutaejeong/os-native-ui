@@ -1,7 +1,7 @@
 import { useId, useState, type ComponentType, type ReactNode } from "react";
 import {
-  AppBar, Button, Card, Checkbox, Dialog, IconButton, List, ListItem, Menu, Navigation, Progress, RadioGroup,
-  PullToRefresh, SearchField, SegmentedControl, Sheet, Slider, Switch, TextField, Toaster, useToast,
+  AppBar, Button, Card, Checkbox, ContextMenu, Dialog, IconButton, Layer, List, ListItem, Menu, Navigation, Progress, PullToRefresh,
+  RadioGroup, SearchField, SegmentedControl, Sheet, Slider, Switch, TextField, Toaster, useToast,
 } from "../src/index.js";
 
 /** 데모용 아이콘. 24 격자에 직접 그린 것 */
@@ -261,7 +261,7 @@ const Progresses = () => (
 
 function Overlays() {
   const [grid, setGrid] = useState(true);
-  const [open, setOpen] = useState<"dialog" | "danger" | "three" | "sheet" | null>(null);
+  const [open, setOpen] = useState<"dialog" | "danger" | "three" | "sheet" | "full" | "layer" | null>(null);
   const bind = (name: NonNullable<typeof open>) => ({ open: open === name, onOpenChange: (v: boolean) => setOpen(v ? name : null) });
   return (
     <Row>
@@ -269,6 +269,8 @@ function Overlays() {
       <Button onClick={() => setOpen("danger")}>위험한 확인</Button>
       <Button onClick={() => setOpen("three")}>단추 셋</Button>
       <Button onClick={() => setOpen("sheet")}>시트</Button>
+      <Button onClick={() => setOpen("full")}>전체 화면 시트</Button>
+      <Button onClick={() => setOpen("layer")}>모양 없는 모달</Button>
       <Menu
         trigger={(p) => <Button {...p}>메뉴</Button>}
         items={[
@@ -297,6 +299,35 @@ function Overlays() {
           <Toggles />
         </Stack>
       </Sheet>
+      <Sheet
+        {...bind("full")}
+        history
+        size="full"
+        title="새 목록"
+        closeLabel="닫기"
+        confirm={{ label: "만들기" }}
+        header={<SearchField label="동영상 찾기" placeholder="찾기" clearLabel="지우기" cancelLabel="취소" />}
+        footer={<Button>링크로 더하기</Button>}
+        beforeClose={() => window.confirm("쓰던 내용을 버릴까요?")}
+        onSubmit={() => {}}
+      >
+        <TextField label="이름" description="Enter를 누르면 만들기와 같다" />
+      </Sheet>
+      <Layer {...bind("layer")} label="크게 보기" history dismissOnScrim style={{ background: "#000c" }}>
+        <Button onClick={() => setOpen(null)} style={{ margin: 24 }}>닫기</Button>
+      </Layer>
+      <ContextMenu
+        label="사진 메뉴"
+        items={[
+          { label: "열기", hint: "Enter" },
+          { label: "문서 보기", href: "https://github.com/yutaejeong/os-native-ui", target: "_blank", rel: "noreferrer" },
+          { label: "옮기기", disabled: true },
+          "separator",
+          { label: "삭제", tone: "danger" },
+        ]}
+      >
+        <Card variant="outline" style={{ padding: 24 }}>오른쪽 클릭하거나 길게 누르기</Card>
+      </ContextMenu>
     </Row>
   );
 }
@@ -304,10 +335,16 @@ function Overlays() {
 function Toasts() {
   const Buttons = () => {
     const toast = useToast();
+    const upload = () => {
+      const id = toast.show({ key: "upload", title: "올리는 중", progress: "indeterminate" });
+      for (let i = 1; i <= 4; i++) setTimeout(() => toast.update(id, { description: `4개 중 ${i}개`, progress: i / 4 }), i * 700);
+      setTimeout(() => toast.update(id, { title: "올렸습니다", description: undefined, progress: undefined }), 3500);
+    };
     return (
       <Row>
         <Button onClick={() => toast.show({ title: "저장했습니다" })}>알림</Button>
         <Button onClick={() => toast.show({ title: "삭제했습니다", action: { label: "실행 취소", onSelect: () => {} } })}>동작이 있는 알림</Button>
+        <Button onClick={upload}>진행 알림</Button>
         <Button onClick={() => toast.show({ title: "올리지 못했습니다", description: "연결을 확인해 주세요", tone: "danger", icon: <Glyph d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7.5v5.5M12 16.5h.01" /> })}>오류 알림</Button>
       </Row>
     );

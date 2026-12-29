@@ -108,7 +108,10 @@ export function attachMenu(el: HTMLElement, { anchor, offset, from, isOpen, onCl
 
   showPopover(el);
   update();
-  items().at(from === "last" ? -1 : 0)?.focus({ preventScroll: true });
+  const opened = anchor();
+  // 가리켜서 연 메뉴는 아직 고른 항목이 없다. 화살표를 누르면 첫 항목으로 간다
+  const first = opened && isPoint(opened) ? el : items().at(from === "last" ? -1 : 0);
+  first?.focus({ preventScroll: true });
   // 스크롤되는 조상이 움직여도 단추를 따라간다
   addEventListener("scroll", moved, true);
   addEventListener("resize", moved);

@@ -186,6 +186,43 @@ export const Example = () => (
 
 Toasts wait their turn, except errors: a toast with `tone: "danger"` appears right away unless other errors already fill the space. If there is no room, another toast steps aside and comes back afterwards, so an “Undo” in it is not lost.
 
+### Closing and going back
+
+`Dialog`, `Sheet` and `Layer` share these props:
+
+| Prop | What it does |
+|---|---|
+| `beforeClose` | Runs when the user tries to close. Return `false`, or a promise of it, to stay open. It receives the reason: `escape`, `scrim`, `drag`, `back` or `button`. |
+| `history` | Lets the back button close it. Adds one history entry, however many are open. |
+| `dismissOnScrim` | Overrides whether a press outside closes it. |
+| `returnFocus` | Chooses what gets focus afterwards. |
+| `scrollLock` | Set it to `false` if your app locks page scrolling itself. |
+
+`Sheet` also takes `size="full"`, a fixed `header` and `footer`, and `onSubmit`, which turns it into a form so that Enter acts like the confirm button. `Layer` is a modal without any look, for a photo viewer or a map.
+
+### Context menus
+
+```tsx
+<ContextMenu
+  label="Photo"
+  items={(target) => (target.closest("img") ? [{ label: "Open", href: "/photo" }] : null)}
+>
+  <Gallery />
+</ContextMenu>
+```
+
+It opens on right-click, the menu key and long press. Return `null` to keep the browser’s own menu. Offer the same actions somewhere else on the page too, because a context menu is easy to miss. To open a `Menu` without a button, pass `anchor` (an element or `{ x, y }`) with `open` and `label`.
+
+### Progress in a toast
+
+```tsx
+const id = toast.show({ key: "upload", title: "Uploading", progress: "indeterminate" });
+toast.update(id, { progress: 0.4 });
+toast.update(id, { title: "Uploaded", progress: undefined });
+```
+
+A toast stays while it has `progress`. Showing another toast with the same `key` replaces it in place. If your app has its own bar at the bottom, set `--nui-toast-inset` to its height.
+
 The library contains no built-in text. Every label, including the ones for screen readers, comes from you, so it works in any language.
 
 ### Lists you can edit
@@ -241,7 +278,9 @@ Swiping and pulling work with touch only. Always offer the same action another w
 | `Card` | Grouped background | Filled, outlined, elevated | Card surface |
 | `Dialog` | Alert | Basic dialog | Content dialog |
 | `Sheet` | Sheet you can drag to close | Bottom sheet | Side drawer |
+| `Layer` | Modal without a look | Modal without a look | Modal without a look |
 | `Menu` | Glass menu | Menu | Menu flyout |
+| `ContextMenu` | Glass menu, hides disabled items and shortcuts | Menu | Menu flyout |
 | `Navigation` | Floating tab bar with a draggable lens | Navigation bar, then rail | Navigation pane |
 | `AppBar` | Centered or large title | Small or large top app bar | Page title |
 | `Toast` (`Toaster`, `useToast`) | Glass notice ¹ | Snackbar | Toast |

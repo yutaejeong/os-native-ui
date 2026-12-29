@@ -149,7 +149,7 @@ export const contract = {
       "place", "width-small", "width-medium", "width-large", "height-small", "height-medium", "height-large",
       "max-height", "stroke", "radius", "padding", "from", "handle-display", "handle-width", "handle-height",
       "handle-margin", "handle-bg", "header-columns", "header-columns-full", "header-padding", "header-padding-full",
-      "extra-margin", "footer-padding", "footer-justify", "footer-flex", "footer-border",
+      "footer-padding", "footer-justify", "footer-flex", "footer-border",
     ],
     menu: [
       "padding", "min-width", "max-width", "from", "title-padding", "item-height", "item-padding",

@@ -325,6 +325,9 @@ describe("ContextMenu", () => {
     expect(document.querySelector(".nui-menu")).toBeNull();
     expect(right(role("button", "사진"))).toBe(true);
     const first = role("menu", "항목");
+    expect(document.activeElement).toBe(first);
+    await userEvent.keyboard("{ArrowDown}");
+    expect(document.activeElement).toBe(document.querySelector("[role=menuitem]"));
     expect(right(role("button", "사진"), 30)).toBe(true);
     expect(role("menu", "항목")).not.toBe(first);
     await userEvent.keyboard("{Escape}");
