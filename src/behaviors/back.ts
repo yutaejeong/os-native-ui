@@ -23,6 +23,11 @@ let own: string | undefined;
 let restoring: ScrollRestoration | undefined;
 /** 방금 우리 칸에서 바로 아래 칸으로 돌아왔다 */
 let returned = false;
+/**
+ * 곧 올 popstate가 기록을 오간 것인지. 페이지 안 링크(#)로 새 칸에 가도 popstate가 온다.
+ * 라우터가 우리보다 먼저 popstate를 받아 이동하거나 state를 고칠 수 있으므로 다른 이동으로는 지우지 않는다
+ */
+let traversed = false;
 
 /** TypeScript의 DOM 타입에 아직 없는 것만 적는다 */
 interface HistoryEntry {
@@ -70,23 +75,28 @@ function restoreScroll() {
 function onChange(e: Event) {
   const { navigationType, from } = e as EntryChange;
   const to = nav()!.currentEntry;
-  if (navigationType === "traverse") returned = from.key === own && from.index - 1 === to?.index && from.url === to.url;
+  if (navigationType === "traverse") {
+    traversed = true;
+    returned = from.key === own && from.index - 1 === to?.index && from.url === to.url;
+  }
   // 라우터가 popstate에서 state만 고쳐 쓰는 것은 이동이 아니다. 나머지는 앱이 이동한 것이다
   else if (navigationType !== "replace" || from.url !== to?.url) returned = false;
   // 새 칸은 떠난 칸의 방식을 물려받는다
   if (navigationType === "push" && restoring) history.scrollRestoration = restoring;
 }
 
-function onPop() {
+function onPop(e: PopStateEvent) {
   const pass = returned;
-  returned = false;
+  // 알려 주는 API가 없으면 우리 칸의 바로 아래에 내렸을 때만 뒤로 온 것으로 본다. 모르면 열어 둔다
+  const back = nav() ? traversed : !!(e.state as Record<string, unknown> | null)?.[BASE];
+  returned = traversed = false;
   look();
   restoreScroll();
   // 앱의 화면에서 우리 칸으로 돌아온 것이다
   if (isOwn()) return;
   if (!layers.length) {
     if (pass) history.back();
-  } else if (timer === undefined) {
+  } else if (back && timer === undefined) {
     // 맞추기를 기다리는 동안은 아직 우리 칸이 없으므로 닫지 않는다
     layers.at(-1)!();
     // 아직 남은 것이 있으면(여러 겹, 닫기를 거절함) 칸을 다시 만든다. 앱이 닫힘을 그릴 시간을 준다(React 18은 늦다)

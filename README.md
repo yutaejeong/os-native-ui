@@ -193,7 +193,7 @@ Toasts wait their turn, except errors: a toast with `tone: "danger"` appears rig
 | Prop | What it does |
 |---|---|
 | `beforeClose` | Runs when the user tries to close. Return `false`, or a promise of it, to stay open. It receives the reason: `escape`, `scrim`, `drag`, `back` or `button`. |
-| `history` | Lets the back button close it. Adds one history entry, however many are open, and never cancels a navigation your app starts while closing. |
+| `history` | Lets the back button close it. Adds one history entry, however many are open, and never cancels a navigation your app starts while closing. In browsers without the Navigation API, `router.back()` right after closing only leaves that entry, so navigate to a URL instead. |
 | `dismissOnScrim` | Overrides whether a press outside closes it. |
 | `returnFocus` | Chooses what gets focus afterwards. |
 | `scrollLock` | Set it to `false` if your app locks page scrolling itself. |

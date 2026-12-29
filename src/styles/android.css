@@ -186,6 +186,8 @@
   .nui-list .nui-list-item:where(:has(.nui-list-item__action[data-pressed], .nui-list-item__action[aria-current="true"], .nui-list-item__mark :checked)) { border-radius: 16px; }
   .nui-dialog__icon { color: var(--_secondary); }
   .nui-sheet__panel { background: var(--_low); box-shadow: var(--_level1); }
+  /* 머리의 끝 여백은 아이콘 단추에 맞춘 16이라, 한 줄을 다 쓰는 것은 본문의 24에 맞춘다 */
+  .nui-sheet:where(:not([data-size="full"])) .nui-sheet__extra { min-inline-size: calc(100% - 8px); margin-inline-end: 8px; }
   /* 넓은 화면에서는 전체 화면 대화 상자가 일반 대화 상자가 된다 */
   @media (min-width: 600px) {
     .nui-sheet:where([data-size="full"]) { --nui-sheet-width-full: 560px; --nui-sheet-height-full: auto; --nui-sheet-max-height-full: calc(100dvh - 48px); --nui-sheet-inset-full: 0; --nui-sheet-radius-full: 28px; --nui-sheet-from: translateY(100dvh); }

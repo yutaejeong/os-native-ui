@@ -193,7 +193,7 @@ export const Example = () => (
 | Prop | 하는 일 |
 |---|---|
 | `beforeClose` | 사용자가 닫으려 할 때 먼저 부릅니다. `false`나 `false`가 되는 Promise를 돌려주면 열어 둡니다. 닫으려는 까닭(`escape` `scrim` `drag` `back` `button`)을 받습니다. |
-| `history` | 뒤로 가기로 닫습니다. 몇 겹이 열려 있든 방문 기록에는 하나만 더합니다. 닫으면서 시작한 화면 이동은 취소하지 않습니다. |
+| `history` | 뒤로 가기로 닫습니다. 몇 겹이 열려 있든 방문 기록에는 하나만 더합니다. 닫으면서 시작한 화면 이동은 취소하지 않습니다. Navigation API가 없는 브라우저에서는 닫자마자 `router.back()`을 불러도 그 하나만 지나가므로, 주소를 정해 이동하세요. |
 | `dismissOnScrim` | 바깥을 눌러 닫을지 직접 정합니다. |
 | `returnFocus` | 닫힌 뒤 초점을 받을 요소를 정합니다. |
 | `scrollLock` | 앱이 직접 페이지 스크롤을 막는다면 `false`로 끕니다. |
