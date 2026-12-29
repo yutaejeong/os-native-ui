@@ -76,6 +76,13 @@ export function useDesign(): Design {
   return resolve(design, fallback, useDetected());
 }
 
+/** 공급자가 없으면 null */
+export function useOptionalDesign(): Design | null {
+  const ctx = useContext(NativeUIContext);
+  const detected = useDetected();
+  return ctx && resolve(ctx.design, ctx.fallback, detected);
+}
+
 /**
  * 디자인을 정하는 공급자. 중첩하면 그 하위 트리만 바뀐다.
  *

@@ -5,6 +5,27 @@ export interface SheetDrag {
   velocity: number;
 }
 
+/** reveal은 단추를 드러내기만, execute는 끝까지 밀어 첫 동작 실행만, both는 둘 다 한다 */
+export type SwipeMode = "reveal" | "execute" | "both";
+
+export interface SwipeBehavior {
+  /** 방식을 정하지 않았을 때 */
+  mode: SwipeMode;
+  /** 할 수 있는 방식. 없는 것을 고르면 reveal로 한다 */
+  modes: readonly SwipeMode[];
+  /** 실행되는 거리(px). 행의 폭을 받는다 */
+  distance: (width: number) => number;
+  /** execute에서 이보다 빠르게 밀면 거리가 모자라도 실행한다(px/ms) */
+  velocity: number | null;
+}
+
+export interface RefreshBehavior {
+  /** 이만큼 내려오면 새로 고친다(px) */
+  threshold: number;
+  /** 손가락이 움직인 거리 가운데 따라오는 비율 */
+  ratio: number;
+}
+
 export type ActionRole = "confirm" | "cancel" | "other";
 
 /**
@@ -37,4 +58,8 @@ export interface DesignBehavior {
   toast: { max: number; duration: number | null; durationWithAction: number | null };
   /** 메뉴와 여는 단추 사이(px) */
   menuOffset: number;
+  /** 목록의 행을 옆으로 밀기 */
+  swipe: SwipeBehavior;
+  /** 당겨서 새로 고침 */
+  refresh: RefreshBehavior;
 }

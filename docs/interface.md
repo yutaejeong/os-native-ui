@@ -171,13 +171,16 @@ React에서는 `<NativeUI accent="#d0021b">` 하나로 끝난다. `accentDark`�
 
 | 이름 | 쓰는 곳 |
 |---|---|
-| `value` (0~1) | Slider, Progress |
+| `value` (0~1) | Slider, Progress, PullToRefresh(문턱까지의 정도) |
 | `index` `count` | SegmentedControl, Navigation의 표시. 끄는 동안 `index`는 소수가 된다 |
 | `lens` `lens-x` `lens-y` `hole` | 떠 있는 렌즈의 모양(path)과 가운데(px), 그 자리가 뚫린 모양(path) |
 | `lift` (0~1) | 표시가 손가락을 따라 떠오른 정도 |
 | `stretch` (0~0.22) | 표시가 움직이는 방향으로 늘어난 정도 |
 | `press-x` `press-y` | 눌린 자리(물결과 빛의 중심) |
 | `drag` | 시트를 끌어내린 거리(px) |
+| `swipe` | 목록의 행을 옆으로 민 거리(px, 오른쪽이 +) |
+| `shift` | 순서를 바꾸는 동안 행이 비켜난 거리(px) |
+| `pull` | 당겨서 새로 고칠 때 따라 내려온 거리(px) |
 | `anchor-x` `anchor-y` | Menu의 펼침 기준점 |
 
 `value` `index` `count`는 SSR 때도 인라인 스타일로 써서 첫 화면부터 맞게 나온다.
@@ -215,7 +218,11 @@ React에서는 `<NativeUI accent="#d0021b">` 하나로 끝난다. `accentDark`�
 | `data-state` | `open`(기본) `closing` | `nui-dialog` `nui-sheet` `nui-menu` `nui-toast__item` |
 | | `expanded` `collapsed` | `nui-navigation`. 사용자가 직접 바꿨을 때만 쓴다. 없으면 너비에 따라 자동 |
 | `data-pressed` | 있음/없음 | `.nui-press`를 첫 자식으로 가진 요소 |
-| `data-dragging` | 있음/없음 | `nui-segmented-control` `nui-navigation__list` `nui-sheet__panel`. 끄는 중뿐 아니라 놓은 뒤 자리 잡을 때까지, **JS가 움직이는 동안** 붙는다. CSS는 그동안 transition을 끈다 |
+| `data-dragging` | 있음/없음 | `nui-segmented-control` `nui-navigation__list` `nui-sheet__panel` `nui-list-item` `nui-pull-to-refresh`. 끄는 중뿐 아니라 놓은 뒤 자리 잡을 때까지, **JS가 움직이는 동안** 붙는다. CSS는 그동안 transition을 끈다 |
+| `data-armed` | 있음/없음 | `nui-list-item` `nui-pull-to-refresh`. 지금 놓으면 실행된다 |
+| `data-swipe` | `start` `end` | `nui-list-item`. 그쪽 단추가 나와 있다 |
+| `data-moving` | 있음/없음 | `nui-list__body`와 그 안에서 옮기는 `nui-list-item` |
+| `data-refreshing` | 있음/없음 | `nui-pull-to-refresh` |
 | `data-scrolled` | 있음/없음 | `nui-app-bar` |
 | `data-stacked` | 있음/없음 | `nui-dialog__actions` |
 | `data-multiline` | 있음/없음 | `nui-text-field` |
@@ -225,7 +232,7 @@ React에서는 `<NativeUI accent="#d0021b">` 하나로 끝난다. `accentDark`�
 ### 4.4 공용 요소
 
 - `.nui-press`: 누를 수 있는 요소의 첫 자식 `<span aria-hidden>`. JS는 디자인과 상관없이 `press-x` `press-y` `data-pressed`만 쓴다. Android는 번지는 원, iOS는 누른 자리의 빛, Windows는 아무것도 그리지 않는다. 짧게 톡 눌러도 보이도록 `data-pressed`는 **최소 225ms** 붙어 있는다(Compose 물결의 최소 표시 시간과 같은 목적. 값은 추정).
-- `.nui-icon`: 내장 아이콘과 소비자 아이콘을 감싸는 `<span aria-hidden>`. 크기는 부모가 정하고 색은 `currentColor`다. 내장 아이콘은 `check` `minus` `close` `search` `chevron` `menu`뿐이고 직접 그린다. `<svg>`의 `stroke-width`는 CSS가 `--nui-icon-weight`로 정한다.
+- `.nui-icon`: 내장 아이콘과 소비자 아이콘을 감싸는 `<span aria-hidden>`. 크기는 부모가 정하고 색은 `currentColor`다. 내장 아이콘은 `check` `minus` `close` `search` `chevron` `up` `down` `menu`뿐이고 직접 그린다. `<svg>`의 `stroke-width`는 CSS가 `--nui-icon-weight`로 정한다.
 
 이름 규칙: 클래스는 `nui-<kebab>`, 부분은 `__<kebab>`이다. 같은 뜻의 부분은 어디서나 이름이 같다.
 
@@ -264,6 +271,10 @@ interface DesignBehavior {
   toast: { max: number; duration: number | null; durationWithAction: number | null };
   /** 메뉴와 기준 요소 사이 간격(px) */
   menuOffset: number;
+  /** 목록의 행 밀기: 기본 방식, 할 수 있는 방식, 실행 거리(행의 폭을 받는 함수), 실행 속도(px/ms) */
+  swipe: SwipeBehavior;
+  /** 당겨서 새로 고침: 문턱(px)과 손가락을 따라오는 비율 */
+  refresh: RefreshBehavior;
 }
 ```
 
@@ -277,6 +288,9 @@ interface DesignBehavior {
 | `dismissOnScrim` 대화 상자 / 시트 | 아니오 / 예 | 예 / 예 | 아니오 / 예 |
 | `toast` 개수·시간·동작 있을 때 | 1, 4000, null (추정) | 1, 4000, null | 4, 7000, null |
 | `menuOffset` | 8 (추정) | 4 (추정) | 4 (추정) |
+| `swipe.mode` / 할 수 있는 방식 | both / 모두 | reveal / 모두 | reveal / reveal·execute |
+| `swipe.distance`, `velocity` | 폭의 절반 (추정), 없음 | 56, .125 | 100(행이 좁으면 그 폭), 없음 |
+| `refresh.threshold`, `ratio` | 64, .5 (추정) | 80, .5 | 80, 1 |
 
 이 객체에는 클래스 이름, 색, 크기를 넣지 않는다. 디자인 이름으로 갈라지는 `if (design === "ios")`는 컴포넌트 코드에서 금지한다.
 
@@ -427,12 +441,14 @@ iOS는 미끄러지는 선택면, Android는 연결된 단추 그룹(표시 숨�
 
 ```
 section.nui-list [data-variant]
-  __title? · ul.__body > ListItem* · __description?
+  __title? · ul.__body [data-moving?] > ListItem* · __description? · __status?(순서 바꾸기)
 
-li.nui-list-item [data-tone]
+li.nui-list-item [data-tone data-swipeable? data-swipe? data-armed? data-dragging? data-moving?]
+  __actions?(미는 동안만) > button.__swipe [data-tone data-first?]*
   (button | a | label | div).__action [data-pressed? aria-current?]
-    .nui-press?(누를 수 있을 때) · __leading? · __content > (__label · __description?) · __value? · .nui-icon.__check? · .nui-icon.__chevron?
+    .nui-press?(누를 수 있을 때) · __mark?(확인란) · __leading? · __content > (__label · __description?) · __value? · .nui-icon.__check? · .nui-icon.__chevron?
   __trailing?
+  __reorder? > (위로 · 아래로)?(집은 동안) · .nui-icon-button.__handle [aria-pressed]
 ```
 
 | `variant` | iOS | Android | Windows |
@@ -445,7 +461,34 @@ li.nui-list-item [data-tone]
 - 구분선은 `__content::after`의 **테두리**로 긋는다. 1px보다 얇은 면은 다음 화소로 밀려 행 밖에서 잘린다.
 - `__chevron`은 이동하는 항목(`href` 또는 `navigates`)에만 만든다. iOS만 보인다.
 - `selected`를 주면 `aria-current="true"`를 `__action`에 쓰고 `__check`를 만든다. `__check`는 iOS만 보인다.
-- `tone`은 `neutral`(기본)과 `danger`만 받는다.
+- `tone`은 `neutral`(기본)과 `danger`만 받는다. 밀기 단추는 다섯 가지를 모두 받는다.
+- `actionProps`는 `__action`에 이벤트와 속성, ref를 더한다. `onClick`은 행의 prop으로만 준다.
+
+**여러 개 고르기** (`checked` `defaultChecked` `onCheckedChange`)
+
+- `checked`를 주는 동안 행은 `<label>`이 되고 네이티브 확인란이 앞에 선다. 행 안에 다른 조작 요소가 있을 수 있어 `listbox`가 아니라 확인란의 목록으로 둔다(guidelines 3.23). 고르는 상태를 언제 켤지는 소비자가 정한다. 켜진 동안 `href`와 `onClick`은 쓰지 않는다.
+- 화살표·Home·End는 초점만 옮긴다. Shift와 함께면 범위를 늘리고 줄인다. Shift+누르기는 마지막에 바꾼 행까지, Ctrl/⌘+A는 모두 고른다. 바뀌는 행마다 `onCheckedChange`가 차례로 불리고, 모두 부른 다음 한 번만 그려진다. 그래서 다음 값은 그려진 값이 아니라 바로 앞의 값에서 만든다(`setPicked((prev) => …)`).
+- 고른 개수를 읽어 주는 것과 Escape·뒤로 가기로 나가는 것은 소비자의 화면이 할 일이다.
+- 길게 누르기를 고르기와 컨텍스트 메뉴에 함께 걸지 않는다. 목록마다 하나만 쓴다.
+
+**밀기** (`swipe={{ start, end }}`)
+
+| `mode` | 뜻 | iOS | Android | Windows |
+|---|---|---|---|---|
+| `reveal` | 단추를 드러내기만 | 끝까지 밀어 실행하기를 끈 것 | 기본 | 기본. Reveal |
+| `execute` | 끝까지 밀어 첫 동작 실행만 | 대체(단추 하나) | SwipeToDismissBox | Execute |
+| `both` | 둘 다 | 기본 | direct | 없음. `reveal`로 대체 |
+
+- 터치에서만 움직인다. 지름길일 뿐이므로 같은 동작을 단추나 메뉴로도 둔다. 화면 가장자리 24px에서 시작한 손짓은 시스템에 맡긴다.
+- 단추는 미는 동안에만 만들어진다. 첫 동작이 가장자리에 놓이며 DOM 순서도 보이는 순서와 같다.
+- 바깥 누르기, 스크롤, Escape, 다른 행 밀기로 닫히고 한 번에 한 행만 열린다. 실행한 뒤에는 제자리로 돌아온다.
+
+**순서 바꾸기** (List의 `reorder`)
+
+- 모든 행의 끝에 손잡이가 생긴다. 끄는 것 말고도, 손잡이를 눌러(Enter, Space, 톡 누르기) 집은 뒤 옆에 나타나는 위로·아래로 단추나 화살표·Home·End로 옮긴다. 다시 누르거나 바깥을 누르면 놓고, Escape는 되돌린다. 공식 단축키가 없어 추정이다(guidelines 3.28).
+- 놓을 때까지 DOM 순서는 그대로이고 `onMove(from, to)`는 놓을 때 한 번만 부른다. 옮기는 동안 행이 늘거나 줄면 번호가 맞지 않으므로 부르지 않고, 옮기던 행이 사라지면 그 자리에서 끝낸다. 자리는 `labels.position`의 문구로 `__status`가 읽어 준다.
+- 위로·아래로 단추는 끝에서 `aria-disabled`가 된다(`disabled`면 초점을 잃는다). 놓으려고 바깥을 누른 click은 누른 것을 실행하지 않는다.
+- 손잡이는 Windows에는 없는 요소지만 터치와 키보드를 위해 세 디자인 모두에 둔다(D7의 대체).
 
 ### 7.11 Card — `nui-card`
 
@@ -570,6 +613,23 @@ div.nui-progress [role=progressbar aria-label data-shape data-size data-tone ari
 ```
 
 `linear`는 값이 0보다 크면 채워진 부분이 적어도 막대 굵기만큼 보인다. `aria-valuenow`는 실제 값 그대로다. `value`를 주지 않으면 `aria-valuenow`가 없고 CSS는 `:not([aria-valuenow])`를 "값을 모름"으로 그린다. `size`는 `circular`의 지름에만 쓰인다. 동작 줄이기에서는 도는 대신 투명도만 천천히 바뀐다.
+
+### 7.19 PullToRefresh — `nui-pull-to-refresh`
+
+```
+div.nui-pull-to-refresh [data-dragging? data-armed? data-refreshing?]
+  __indicator[aria-hidden] > .nui-progress · __content [aria-busy?] · __status[role=status]
+```
+
+| | iOS | Android | Windows |
+|---|---|---|---|
+| 내용 | 밀려 내려감 | 제자리. 표시가 위에 겹침 | 밀려 내려감 |
+| 표시 | 살이 하나씩 나타남 (추정) | 원 40 안의 호 | 도는 고리(새로 고침 화살표 대체), 문턱에서 150% |
+
+- 가장 가까운 스크롤 영역을 스스로 찾고, 없으면 창을 본다. 맨 위에 있을 때만 시작한다. 위에 붙는 AppBar는 바깥에 둔다.
+- 터치에서만 움직인다. **마우스와 키보드로는 당길 수 없으므로 새로 고침 단추를 반드시 함께 둔다.** 단추로 시작했을 때도 `refreshing`을 주면 같은 표시가 나온다. `onRefresh`의 Promise가 거절되면 `doneLabel`을 읽지 않고 오류는 그대로 흘려보낸다. `refreshing`만으로 알릴 때는 성공인지 모르므로, 실패했으면 `doneLabel`을 비운다.
+- Windows의 공식 표시는 화살표지만 여기서는 고리로 대신한다. 크기와 움직임은 공식 값이다(guidelines의 당겨서 새로 고침).
+- `onRefresh`가 Promise를 돌려주면 끝날 때까지 표시한다. 실패도 끝난 것으로 치며, 알리는 것은 소비자가 한다.
 
 ---
 
@@ -819,7 +879,7 @@ div.nui-progress [role=progressbar aria-label data-shape data-size data-tone ari
 | `title-padding` | 제목 안쪽 여백 |
 | `title-text` | 제목 글자 크기/줄 높이 |
 
-**ListItem** `--nui-list-item-*` (14)
+**ListItem** `--nui-list-item-*` (26)
 
 | 이름 | 뜻 |
 |---|---|
@@ -828,6 +888,11 @@ div.nui-progress [role=progressbar aria-label data-shape data-size data-tone ari
 | `fg-selected` | 글자·아이콘 색 선택됨 |
 | `gap` | 간격 |
 | `height` | 높이 |
+| `moving-bg` | 옮기는 행의 배경 |
+| `moving-fg` | 옮기는 행의 글자색 |
+| `moving-opacity` | 옮기는 행의 투명도 |
+| `moving-radius` | 옮기는 행의 모서리 |
+| `moving-shadow` | 옮기는 행의 그림자 |
 | `padding` | 안쪽 여백 |
 | `plain-radius` | plain 모서리 |
 | `secondary-bg` | secondary 배경 |
@@ -835,8 +900,28 @@ div.nui-progress [role=progressbar aria-label data-shape data-size data-tone ari
 | `secondary-radius` | secondary 모서리 |
 | `separator-width` | 구분선 너비 |
 | `stroke` | 선 굵기 |
+| `swipe-gap` | 밀기 단추 사이 |
+| `swipe-icon-size` | 밀기 단추의 아이콘 크기 |
+| `swipe-radius` | 밀기 단추의 모서리 |
+| `swipe-radius-press` | 누르거나 실행 직전인 밀기 단추의 모서리 |
+| `swipe-strength` | 밀기 단추의 면. 0%면 톤의 옅은 색, 100%면 꽉 찬 색 |
+| `swipe-text` | 밀기 단추의 글자 |
+| `swipe-width` | 밀기 단추의 최소 폭 |
 | `trailing-inset` | 뒤쪽 들여쓰기 |
 | `value-text` | 값 글자 크기/줄 높이 |
+
+**PullToRefresh** `--nui-pull-to-refresh-*` (8)
+
+| 이름 | 뜻 |
+|---|---|
+| `bg` | 표시의 바탕 |
+| `follow` | 내용이 따라 내려오는 정도. 0이면 제자리 |
+| `icon-size` | 도는 그림의 크기 |
+| `opacity-from` | 당기기 시작할 때의 투명도 |
+| `place` | 내려온 자리에서 표시가 놓이는 비율. .5면 가운데, 1이면 아래 |
+| `rest` | 새로 고치는 동안 머무는 거리 |
+| `shadow` | 표시의 그림자 |
+| `size` | 표시의 크기 |
 
 **Card** `--nui-card-*` (6)
 

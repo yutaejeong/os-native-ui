@@ -41,7 +41,7 @@
 }
 
 /* 단추로 쓰는 요소의 브라우저 기본 모양을 지운다 */
-.nui-button, .nui-icon-button, .nui-list-item__action, .nui-menu__item, .nui-navigation__item, .nui-navigation__toggle, .nui-search-field__clear, .nui-search-field__cancel, .nui-toast__action, .nui-toast__close {
+.nui-button, .nui-icon-button, .nui-list-item__action, .nui-list-item__swipe, .nui-menu__item, .nui-navigation__item, .nui-navigation__toggle, .nui-search-field__clear, .nui-search-field__cancel, .nui-toast__action, .nui-toast__close {
   appearance: none; box-sizing: border-box; position: relative; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit;
   text-decoration: none; text-align: start; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; touch-action: manipulation;
 }
@@ -52,7 +52,7 @@
   outline: var(--nui-focus-width) solid var(--nui-focus-color); outline-offset: var(--nui-focus-offset); box-shadow: var(--nui-focus-shadow);
 }
 /* 잘리는 자리에 있는 것은 안쪽에 그린다 */
-:is(.nui-list-item__action, .nui-menu__item, .nui-navigation__item):focus-visible, .nui-segmented-control__item:where(:has(:focus-visible)) {
+:is(.nui-list-item__action, .nui-list-item__swipe, .nui-menu__item, .nui-navigation__item):focus-visible, .nui-segmented-control__item:where(:has(:focus-visible)) {
   outline: var(--nui-focus-width) solid var(--nui-focus-color); outline-offset: calc(-1 * var(--nui-focus-width));
 }
 
@@ -329,7 +329,7 @@
 .nui-list-item__action { display: flex; flex: 1; align-items: center; gap: var(--nui-list-item-gap); min-inline-size: 0; min-block-size: var(--nui-list-item-height); padding: var(--nui-list-item-padding); border-radius: inherit; font: inherit; letter-spacing: inherit; transition: background-color var(--nui-motion-duration-fast) linear; }
 @media (hover: hover) { .nui-list-item__action:where(button, a, label):where(:hover) { background: var(--nui-color-subtle-hover); } }
 .nui-list-item__action:where([data-pressed]) { background: var(--nui-color-subtle-press); }
-.nui-list-item__action:where([aria-current="true"]) { background: var(--nui-list-item-bg-selected); color: var(--nui-list-item-fg-selected); }
+.nui-list-item__action:where([aria-current="true"], :has(> .nui-list-item__mark :checked)) { background: var(--nui-list-item-bg-selected); color: var(--nui-list-item-fg-selected); }
 .nui-list-item__action:where(:disabled, [aria-disabled="true"]) { background: none; color: var(--nui-color-on-disabled); opacity: var(--nui-opacity-disabled); }
 .nui-list-item__leading { display: inline-flex; align-items: center; flex: none; color: var(--_lead, currentColor); }
 .nui-list-item__leading > svg { display: block; inline-size: var(--nui-size-icon-medium); block-size: var(--nui-size-icon-medium); }
@@ -341,6 +341,51 @@
 .nui-list-item__value { flex: none; max-inline-size: 50%; color: var(--nui-color-text-secondary); font: var(--nui-list-item-value-text) var(--nui-font-family); text-align: end; }
 .nui-list-item__trailing { position: relative; display: flex; align-items: center; flex: none; padding-inline-end: var(--nui-list-item-trailing-inset); }
 .nui-list-item__check, .nui-list-item__chevron { display: none; }
+.nui-list__status, .nui-pull-to-refresh__status { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 여러 개 고르기. 확인란의 그림을 그대로 쓴다 */
+.nui-list-item__mark { display: flex; flex: none; }
+.nui-list-item__mark > .nui-checkbox { padding-block: 0; }
+
+/* 옆으로 밀기. 단추들은 내용이 비켜난 만큼만 보인다 */
+.nui-list-item:where([data-swipeable]) { touch-action: pan-y; }
+:where(.nui-list-item[data-swipe]) > :is(.nui-list-item__action, .nui-list-item__trailing, .nui-list-item__reorder) { translate: var(--nui-run-swipe, 0px); transition: translate var(--nui-motion-duration-medium) var(--nui-motion-ease-standard); }
+.nui-list-item__actions { position: absolute; inset-block: 0; display: flex; gap: var(--nui-list-item-swipe-gap); overflow: hidden; inline-size: max(var(--nui-run-swipe, 0px), -1 * var(--nui-run-swipe, 0px)); transition: inline-size var(--nui-motion-duration-medium) var(--nui-motion-ease-standard); }
+.nui-list-item:where([data-swipe="start"]) > .nui-list-item__actions { inset-inline-start: 0; }
+.nui-list-item:where([data-swipe="end"]) > .nui-list-item__actions { inset-inline-end: 0; }
+.nui-list-item__swipe { display: flex; flex: 1 0 auto; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-inline-size: var(--nui-list-item-swipe-width); padding-inline: var(--nui-space-small); border-radius: var(--nui-list-item-swipe-radius); overflow: hidden; background: color-mix(in srgb, var(--_solid) var(--nui-list-item-swipe-strength), var(--_soft)); color: color-mix(in srgb, var(--_on-solid) var(--nui-list-item-swipe-strength), var(--_on-soft)); font: var(--nui-list-item-swipe-text) var(--nui-font-family); text-align: center; white-space: nowrap; --_icon: var(--nui-list-item-swipe-icon-size); transition: border-radius var(--nui-motion-duration-fast) linear, background-color var(--nui-motion-duration-fast) linear, color var(--nui-motion-duration-fast) linear; }
+.nui-list-item__swipe:where([data-tone="neutral"]) { --_solid: var(--nui-color-neutral); --_on-solid: var(--nui-color-on-neutral); --_soft: var(--nui-color-neutral-soft); --_on-soft: var(--nui-color-on-neutral-soft); }
+.nui-list-item__swipe:where([data-tone="accent"]) { --_solid: var(--nui-color-accent); --_on-solid: var(--nui-color-on-accent); --_soft: var(--nui-color-accent-soft); --_on-soft: var(--nui-color-on-accent-soft); }
+.nui-list-item__swipe:where([data-tone="danger"]) { --_solid: var(--nui-color-danger); --_on-solid: var(--nui-color-on-danger); --_soft: var(--nui-color-danger-soft); --_on-soft: var(--nui-color-on-danger-soft); }
+.nui-list-item__swipe:where([data-tone="success"]) { --_solid: var(--nui-color-success); --_on-solid: var(--nui-color-on-success); --_soft: var(--nui-color-success-soft); --_on-soft: var(--nui-color-on-success-soft); }
+.nui-list-item__swipe:where([data-tone="warning"]) { --_solid: var(--nui-color-warning); --_on-solid: var(--nui-color-on-warning); --_soft: var(--nui-color-warning-soft); --_on-soft: var(--nui-color-on-warning-soft); }
+.nui-list-item__swipe:where(:active) { border-radius: var(--nui-list-item-swipe-radius-press); }
+/* 놓으면 실행된다는 표시. 첫 단추가 나머지를 밀어내고 꽉 찬 색이 된다 */
+.nui-list-item:where([data-armed]) > .nui-list-item__actions > .nui-list-item__swipe:where([data-first]) { flex-grow: 1000; border-radius: var(--nui-list-item-swipe-radius-press); background: var(--_solid); color: var(--_on-solid); }
+.nui-list-item:where([data-armed]) > .nui-list-item__actions > .nui-list-item__swipe:where([data-first][data-tone="neutral"]) { --_solid: var(--nui-color-accent); --_on-solid: var(--nui-color-on-accent); }
+.nui-list-item:where([data-dragging]) > .nui-list-item__actions, :where(.nui-list-item[data-swipe][data-dragging]) > :is(.nui-list-item__action, .nui-list-item__trailing, .nui-list-item__reorder) { transition: none; }
+
+/* 순서 바꾸기. DOM 순서는 놓을 때 소비자가 바꾸고, 그때까지는 보이는 자리만 옮긴다 */
+.nui-list-item__reorder { position: relative; display: flex; align-items: center; flex: none; gap: var(--nui-space-small); padding-inline-end: calc(var(--nui-list-item-trailing-inset) / 2); }
+.nui-list-item__handle { cursor: grab; touch-action: none; }
+.nui-list-item__handle:where([aria-pressed="false"]) { color: var(--nui-color-text-secondary); }
+.nui-list__body:where([data-moving]) > .nui-list-item { translate: 0 var(--nui-run-shift, 0px); transition: translate var(--nui-motion-duration-medium) var(--nui-motion-ease-standard); }
+.nui-list__body > .nui-list-item:where([data-moving]) { z-index: 1; border-radius: var(--nui-list-item-moving-radius); background: var(--nui-list-item-moving-bg); color: var(--nui-list-item-moving-fg); box-shadow: var(--nui-list-item-moving-shadow); opacity: var(--nui-list-item-moving-opacity); }
+.nui-list__body > .nui-list-item:where([data-moving][data-dragging]) { transition: none; }
+
+/* ── PullToRefresh ── */
+.nui-pull-to-refresh { position: relative; min-block-size: 100%; --_y: var(--nui-run-pull, 0px); }
+.nui-pull-to-refresh:where([data-refreshing]) { --_y: var(--nui-pull-to-refresh-rest); }
+.nui-pull-to-refresh__indicator {
+  position: absolute; z-index: 1; inset-block-start: 0; left: 50%; display: grid; place-items: center; inline-size: var(--nui-pull-to-refresh-size); block-size: var(--nui-pull-to-refresh-size); border-radius: 50%; background: var(--nui-pull-to-refresh-bg); box-shadow: var(--nui-pull-to-refresh-shadow); pointer-events: none;
+  opacity: 0; translate: -50% calc((var(--_y) - var(--nui-pull-to-refresh-size)) * var(--nui-pull-to-refresh-place)); transition: translate var(--nui-motion-duration-medium) var(--nui-motion-ease-standard), opacity var(--nui-motion-duration-fast) linear;
+}
+.nui-pull-to-refresh__indicator > .nui-progress { --_d: var(--nui-pull-to-refresh-icon-size); }
+.nui-pull-to-refresh:where([data-dragging]) > .nui-pull-to-refresh__indicator { opacity: calc(var(--nui-pull-to-refresh-opacity-from) + (1 - var(--nui-pull-to-refresh-opacity-from)) * var(--nui-run-value, 0)); transition: none; }
+.nui-pull-to-refresh:where([data-refreshing], [data-armed]) > .nui-pull-to-refresh__indicator { opacity: 1; }
+.nui-pull-to-refresh__content { transition: translate var(--nui-motion-duration-medium) var(--nui-motion-ease-standard); }
+.nui-pull-to-refresh:where([data-dragging], [data-refreshing]) > .nui-pull-to-refresh__content { translate: 0 calc(var(--_y) * var(--nui-pull-to-refresh-follow)); }
+.nui-pull-to-refresh:where([data-dragging]) > .nui-pull-to-refresh__content { transition: none; }
 
 /* ── Card ── */
 .nui-card { box-sizing: border-box; position: relative; display: flex; flex-direction: column; min-inline-size: 0; inline-size: 100%; margin: 0; padding: 0; overflow: hidden; border: var(--nui-stroke-thin) solid var(--_border); border-radius: var(--nui-radius-card); background: var(--_bg); box-shadow: var(--_shadow, none); -webkit-backdrop-filter: var(--_filter, none); backdrop-filter: var(--_filter, none); color: var(--nui-color-text); font: var(--nui-font-body-weight) var(--nui-font-body-size) / var(--nui-font-body-line) var(--nui-font-family); letter-spacing: var(--nui-font-body-tracking); text-align: start; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform var(--nui-motion-duration-medium) var(--nui-motion-ease-spring); }
@@ -500,6 +545,7 @@
 @keyframes nui-slide-out { to { transform: var(--_from); } }
 @keyframes nui-spin { to { transform: rotate(1turn); } }
 @keyframes nui-progress { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes nui-refresh { 50% { scale: 1.5; } }
 @keyframes nui-pulse { 50% { opacity: .35; } }
 
 /* 이동·확대·튕김은 없애고 투명도와 색만 남긴다 */
@@ -508,6 +554,7 @@
   .nui-radio-group__mark::before, .nui-radio-group__mark::after, .nui-progress__fill, .nui-progress__track { transition-property: opacity, background-color, color; }
   :is(.nui-button, .nui-icon-button, .nui-card):where([data-pressed], :active) { transform: none; }
   .nui-press::before { transform: translate(-50%, -50%); }
+  .nui-list__body:where([data-moving]) > .nui-list-item, .nui-list-item:where([data-swipe]) > :is(.nui-list-item__action, .nui-list-item__trailing, .nui-list-item__reorder, .nui-list-item__actions), .nui-pull-to-refresh__indicator, .nui-pull-to-refresh__content { transition-property: opacity; }
   .nui-dialog__panel, .nui-sheet__panel, .nui-menu:where(:popover-open), .nui-toast__item { animation-name: nui-fade; animation-duration: var(--nui-motion-duration-fast); }
   .nui-sheet:where([data-state="closing"]) > .nui-sheet__panel { animation: nui-fade var(--nui-motion-duration-fast) linear reverse forwards; }
   .nui-button__spinner, .nui-progress:where(:not([aria-valuenow])) > .nui-progress__fill { animation: nui-pulse 2s linear infinite; }
@@ -539,10 +586,13 @@
   .nui-segmented-control { border: 1px solid ButtonBorder; }
   .nui-segmented-control__indicator::before { background: none; }
   .nui-segmented-control__item:where(:has(:disabled)), .nui-text-field__input:where(:disabled) { color: GrayText; }
-  .nui-segmented-control__item:where(:has(:checked)), .nui-navigation__item:where([aria-current="page"]), .nui-list-item__action:where([aria-current="true"]) { outline: 2px solid Highlight; outline-offset: -2px; }
+  .nui-segmented-control__item:where(:has(:checked)), .nui-navigation__item:where([aria-current="page"]), .nui-list-item__action:where([aria-current="true"], :has(> .nui-list-item__mark :checked)), .nui-list-item:where([data-moving]) { outline: 2px solid Highlight; outline-offset: -2px; }
   .nui-navigation__indicator::before { background: none; }
   .nui-navigation__bar { border: 1px solid ButtonBorder; }
   .nui-navigation__badge { background: Highlight; color: HighlightText; }
+  .nui-list-item__swipe { border: 1px solid ButtonBorder; }
+  .nui-list-item:where([data-armed]) > .nui-list-item__actions > .nui-list-item__swipe:where([data-first]) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .nui-pull-to-refresh__indicator { border: 1px solid ButtonBorder; }
   .nui-menu__separator { forced-color-adjust: none; background: ButtonBorder; block-size: 1px; }
   .nui-list-item:where(:not(:last-child)) .nui-list-item__content::after { border-block-end: 1px solid ButtonBorder; }
   .nui-menu__item:where(:hover, :focus) { forced-color-adjust: none; background: Highlight; color: HighlightText; --_lead: currentColor; }

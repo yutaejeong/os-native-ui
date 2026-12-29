@@ -94,6 +94,9 @@
   --nui-list-title-text: 600 .9375rem / 1.25rem; --nui-list-title-fg: var(--nui-color-text-secondary); --nui-list-title-padding: 8px 16px; --nui-list-description-padding: 8px 16px; --nui-list-plain-gap: 0px; --nui-list-secondary-gap: 0px; --nui-list-secondary-radius: 26px;
   --nui-list-item-height: 52px; --nui-list-item-padding: 8px 16px; --nui-list-item-gap: 12px; --nui-list-item-stroke: 0px; --nui-list-item-plain-radius: 0px; --nui-list-item-secondary-bg: var(--nui-color-surface); --nui-list-item-secondary-border: transparent; --nui-list-item-secondary-radius: 0px; --nui-list-item-separator-width: .5px;
   --nui-list-item-bg-selected: transparent; --nui-list-item-fg-selected: var(--_label); --nui-list-item-description-text: 400 .9375rem / 1.25rem; --nui-list-item-value-text: 400 1.0625rem / 1.375rem; --nui-list-item-trailing-inset: 16px;
+  --nui-list-item-swipe-width: 74px; --nui-list-item-swipe-text: 500 .9375rem / 1.25rem; --nui-list-item-swipe-icon-size: 22px; --nui-list-item-swipe-radius: 26px; --nui-list-item-swipe-radius-press: 26px; --nui-list-item-swipe-gap: 6px; --nui-list-item-swipe-strength: 100%;
+  --nui-list-item-moving-bg: var(--nui-layer-raised-bg); --nui-list-item-moving-fg: var(--_label); --nui-list-item-moving-radius: 0px; --nui-list-item-moving-shadow: var(--nui-layer-raised-shadow); --nui-list-item-moving-opacity: 1;
+  --nui-pull-to-refresh-size: 20px; --nui-pull-to-refresh-icon-size: 20px; --nui-pull-to-refresh-rest: 60px; --nui-pull-to-refresh-follow: 1; --nui-pull-to-refresh-place: .5; --nui-pull-to-refresh-bg: none; --nui-pull-to-refresh-shadow: none; --nui-pull-to-refresh-opacity-from: 0;
 
   --nui-card-padding: 16px; --nui-card-scale-press: .97; --nui-card-secondary-bg: var(--nui-color-surface); --nui-card-secondary-border: transparent; --nui-card-outline-bg: var(--nui-color-surface); --nui-card-outline-border: transparent;
 
@@ -139,6 +142,11 @@
   .nui-radio-group__input:where(:checked) ~ .nui-radio-group__mark > .nui-radio-group__check { display: inline-grid; }
   .nui-radio-group__option:where(:not(:last-child))::after { content: ""; position: absolute; inset: auto 16px 0; border-block-end: .5px solid var(--nui-color-separator); }
   .nui-list-item__action:where([aria-current="true"]) > .nui-list-item__check { display: inline-grid; color: var(--nui-color-accent-text); }
+  /* 톤이 없는 밀기 단추는 회색이고, 끝까지 밀어도 색이 바뀌지 않는다(추정) */
+  .nui-list-item > .nui-list-item__actions > .nui-list-item__swipe:where([data-tone="neutral"]) { --_solid: light-dark(#6c6c70, #636366); --_on-solid: #fff; }
+  /* 당기는 동안 살이 하나씩 나타난다(추정) */
+  .nui-pull-to-refresh__indicator > .nui-progress:where([aria-valuenow]) > .nui-progress__track { display: none; }
+  .nui-pull-to-refresh__indicator > .nui-progress:where([aria-valuenow]) > .nui-progress__fill { border-radius: 0; background: #8e8e93; mask: var(--nui-progress-spinner) center / contain no-repeat, conic-gradient(#000 calc(var(--nui-run-value, 0) * 1turn), #0000 0); mask-composite: intersect; }
   .nui-list-item__chevron { display: inline-grid; --_icon: 16px; color: var(--nui-color-text-tertiary); }
   .nui-list-item__chevron:where([dir="rtl"], [dir="rtl"] *):where(:not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) { transform: scaleX(-1); }
 

@@ -21,10 +21,46 @@ export function setInputValue(input: HTMLInputElement, value: string) {
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-/** 자신을 담은 스크롤 영역. 없으면 null(뷰포트) */
+/**
+ * sticky 막대가 붙을 기준이 되는 스크롤 영역. 지금 넘치는지는 보지 않으므로 마운트할 때 쓴다.
+ * overflow-x만 준 요소도 여기에 든다(overflow-y가 auto로 계산되고 sticky도 그것에 붙는다). 없으면 null(뷰포트)
+ */
 export function scrollerOf(el: HTMLElement): HTMLElement | null {
   for (let n = el.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
     if (/auto|scroll|overlay/.test(getComputedStyle(n).overflowY)) return n;
   }
   return null;
+}
+
+/** 지금 위아래로 움직일 수 있는 가장 가까운 조상. 넘치는지까지 보므로 손짓을 시작할 때 쓴다. 없으면 뷰포트 */
+export function scrollableOf(el: HTMLElement): Element {
+  for (let n = scrollerOf(el); n; n = scrollerOf(n)) if (n.scrollHeight > n.clientHeight) return n;
+  return document.scrollingElement ?? document.documentElement;
+}
+
+let release = () => {};
+
+/** 지금 누르고 있는 것이 만들 click을 삼키고 초점도 옮기지 않게 한다. 다음에 누르기 시작하면 풀린다 */
+export function swallowClick() {
+  // 한 번 누르는 동안 여럿이 불러도 하나만 기다린다
+  release();
+  const mouse = (e: Event) => e.preventDefault();
+  const click = (e: MouseEvent) => {
+    // 키보드와 스크립트가 만든 click은 횟수가 0이다
+    if (!e.detail) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    release();
+  };
+  addEventListener("mousedown", mouse, true);
+  addEventListener("click", click, true);
+  // 지금 처리 중인 pointerdown에 바로 풀리지 않게 한다
+  const timer = setTimeout(() => addEventListener("pointerdown", stop, true));
+  const stop = () => {
+    clearTimeout(timer);
+    removeEventListener("mousedown", mouse, true);
+    removeEventListener("click", click, true);
+    removeEventListener("pointerdown", stop, true);
+  };
+  release = stop;
 }
