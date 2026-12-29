@@ -1,6 +1,6 @@
-import { useRef, type ReactNode, type RefObject } from "react";
+import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { useIsoLayoutEffect } from "../behaviors/index.js";
-import { attachModal } from "../behaviors/modal.js";
+import { attachModal, createScrimPress } from "../behaviors/modal.js";
 
 interface ModalProps {
   /** `parts()`가 만든 클래스와 data 속성 */
@@ -29,14 +29,27 @@ export function Modal(props: ModalProps) {
       attachModal(dialogRef.current!, {
         isOpen: () => latest.current.state === "open",
         onRequestClose: () => latest.current.onRequestClose(),
-        dismissOnScrim: () => latest.current.dismissOnScrim,
         initialFocus: () => latest.current.initialFocus?.(),
       }),
     [dialogRef],
   );
+  const [scrim] = useState(() =>
+    createScrimPress(() => {
+      const { state, dismissOnScrim, onRequestClose } = latest.current;
+      if (state === "open" && dismissOnScrim) onRequestClose();
+    }),
+  );
 
   return (
-    <dialog {...frame} ref={dialogRef} role={alert ? "alertdialog" : undefined} aria-labelledby={labelledBy} aria-describedby={describedBy}>
+    <dialog
+      {...frame}
+      ref={dialogRef}
+      role={alert ? "alertdialog" : undefined}
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
+      onPointerDown={scrim.down}
+      onClick={scrim.click}
+    >
       {children}
     </dialog>
   );

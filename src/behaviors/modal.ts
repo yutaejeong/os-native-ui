@@ -30,19 +30,35 @@ function change(fn: () => void) {
 export interface ModalOptions {
   /** 닫는 애니메이션이 도는 동안에는 false */
   isOpen: () => boolean;
-  /** Escape나 바깥 누르기. 닫을지는 받는 쪽이 정한다 */
+  /** Escape. 닫을지는 받는 쪽이 정한다 */
   onRequestClose: () => void;
-  dismissOnScrim: () => boolean;
   /** 처음 초점을 줄 요소. 없으면 브라우저가 고른다(autofocus나 첫 요소) */
   initialFocus?: () => HTMLElement | null | undefined;
+}
+
+/**
+ * 바깥(가림막) 누르기. 돌려주는 두 함수를 <dialog>의 pointerdown과 click에 단다.
+ * React에서는 onPointerDown과 onClick으로 달아야 한다. 네이티브 리스너로 닫으면 이벤트가 React에 닿기 전에
+ * 다시 그려져서, 조상의 onClick이 이미 닫힌 상태를 보고 다시 열 수 있다.
+ */
+export function createScrimPress(onPress: () => void) {
+  let pressedOutside = false;
+  // 안에서 누른 채 밖으로 끌고 나온 것은 바깥 누르기가 아니다
+  return {
+    down: (e: { target: EventTarget | null; currentTarget: EventTarget | null }) => {
+      pressedOutside = e.target === e.currentTarget;
+    },
+    click: (e: { target: EventTarget | null; currentTarget: EventTarget | null }) => {
+      if (e.target === e.currentTarget && pressedOutside) onPress();
+    },
+  };
 }
 
 /**
  * 화면을 덮는 투명한 <dialog>를 모달로 띄운다. 초점 가두기와 되돌리기는 브라우저가 한다.
  * 돌려주는 함수는 닫고 붙인 것을 모두 거둔다. el이 문서에서 빠지기 전에 불러야 초점이 돌아간다.
  */
-export function attachModal(el: HTMLDialogElement, { isOpen, onRequestClose, dismissOnScrim, initialFocus }: ModalOptions) {
-  let pressedOutside = false;
+export function attachModal(el: HTMLDialogElement, { isOpen, onRequestClose, initialFocus }: ModalOptions) {
   const request = () => {
     if (isOpen()) onRequestClose();
   };
@@ -61,18 +77,9 @@ export function attachModal(el: HTMLDialogElement, { isOpen, onRequestClose, dis
       if (el.isConnected && !el.open && isOpen()) el.showModal();
     });
   };
-  // 안에서 누른 채 밖으로 끌고 나온 것은 바깥 누르기가 아니다
-  const down = (e: Event) => {
-    pressedOutside = e.target === el;
-  };
-  const click = (e: Event) => {
-    if (e.target === el && pressedOutside && dismissOnScrim()) request();
-  };
 
   el.addEventListener("cancel", cancel);
   el.addEventListener("close", close);
-  el.addEventListener("pointerdown", down);
-  el.addEventListener("click", click);
   el.showModal();
   initialFocus?.()?.focus();
   change(() => stack.push(el));
@@ -80,8 +87,6 @@ export function attachModal(el: HTMLDialogElement, { isOpen, onRequestClose, dis
     change(() => stack.splice(stack.indexOf(el), 1));
     el.removeEventListener("cancel", cancel);
     el.removeEventListener("close", close);
-    el.removeEventListener("pointerdown", down);
-    el.removeEventListener("click", click);
     // 화면에서 빠지기 전에 닫아야 브라우저가 초점을 원래 자리로 돌려준다
     if (el.open) el.close();
   };
