@@ -188,6 +188,41 @@ Toasts wait their turn, except errors: a toast with `tone: "danger"` appears rig
 
 The library contains no built-in text. Every label, including the ones for screen readers, comes from you, so it works in any language.
 
+### Lists you can edit
+
+Rows can be selected, reordered and swiped. None of these needs a design-specific prop.
+
+```tsx
+const [picked, setPicked] = useState<string[]>([]);
+
+<PullToRefresh label="Refreshing" doneLabel="Up to date" onRefresh={reload}>
+  <List
+    reorder={{
+      // Update your own state or server here
+      onMove: (from, to) => moveSong(from, to),
+      labels: { handle: "Reorder", up: "Move up", down: "Move down", position: (n, count) => `${n} of ${count}` },
+    }}
+  >
+    {songs.map((song) => (
+      <ListItem
+        key={song.id}
+        label={song.title}
+        checked={selecting ? picked.includes(song.id) : undefined}
+        onCheckedChange={(on) => setPicked((ids) => (on ? [...ids, song.id] : ids.filter((id) => id !== song.id)))}
+        swipe={{ end: { actions: [{ label: "Delete", tone: "danger", onSelect: () => remove(song) }] } }}
+      />
+    ))}
+  </List>
+</PullToRefresh>
+```
+
+- **Select:** while `checked` is set, pressing the row toggles its check box. Shift selects a range, Ctrl or ⌘ with A selects all, and the arrow keys only move focus.
+- **Swipe:** `start` and `end` each take a `mode`. `"reveal"` shows the buttons, `"execute"` runs the first action after a full swipe, and `"both"` does both. The default is `"both"` on iOS and `"reveal"` elsewhere, so pass `mode: "reveal"` if a full swipe should never delete anything. Windows has no `"both"` and reveals the buttons.
+- **Reorder:** drag the handle, or press it and use the arrow keys or the two buttons that appear. Escape puts the row back. `onMove` runs once, when the row is dropped.
+- **Pull to refresh:** works with the nearest scrolling element, or the window.
+
+Swiping and pulling work with touch only. Always offer the same action another way, such as a button or a menu item. For refresh, pass `refreshing` to show the same indicator when a button started it.
+
 ## Components
 
 | Component | iOS | Android | Windows |
@@ -202,6 +237,7 @@ The library contains no built-in text. Every label, including the ones for scree
 | `Slider` | Thin track, capsule thumb | Thick track, bar handle | Thin track, round thumb |
 | `SegmentedControl` | Sliding segment you can drag | Connected button group | Selector bar |
 | `List`, `ListItem` | Plain, inset grouped | Standard, segmented | List view, card group |
+| `PullToRefresh` | Spinner, content moves down | Floating indicator | Ring, content moves down |
 | `Card` | Grouped background | Filled, outlined, elevated | Card surface |
 | `Dialog` | Alert | Basic dialog | Content dialog |
 | `Sheet` | Sheet you can drag to close | Bottom sheet | Side drawer |

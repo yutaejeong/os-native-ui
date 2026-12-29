@@ -28,3 +28,9 @@ export function scrollerOf(el: HTMLElement): HTMLElement | null {
   }
   return null;
 }
+
+/** 실제로 위아래로 스크롤되는 가장 가까운 조상. overflow-x만 준 요소도 overflow-y가 auto로 계산되므로 넘치는지까지 본다. 없으면 뷰포트 */
+export function scrollableOf(el: HTMLElement): Element {
+  for (let n = scrollerOf(el); n; n = scrollerOf(n)) if (n.scrollHeight > n.clientHeight) return n;
+  return document.scrollingElement ?? document.documentElement;
+}

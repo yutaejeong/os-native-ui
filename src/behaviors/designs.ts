@@ -22,6 +22,9 @@ export const behaviors: Record<Design, DesignBehavior> = {
     // 표준 요소가 없다. 모두 추정
     toast: { max: 1, duration: 4000, durationWithAction: null },
     menuOffset: 8, // 추정
+    // 문턱과 속도는 공개된 수치가 없다. 모두 추정
+    swipe: { mode: "both", modes: ["reveal", "execute", "both"], distance: (width) => width / 2, velocity: null },
+    refresh: { threshold: 64, ratio: 0.5 },
   },
   android: {
     dragSelect: false,
@@ -35,6 +38,8 @@ export const behaviors: Record<Design, DesignBehavior> = {
     navigationPane: false,
     toast: { max: 1, duration: 4000, durationWithAction: null },
     menuOffset: 4, // 추정
+    swipe: { mode: "reveal", modes: ["reveal", "execute", "both"], distance: () => 56, velocity: 0.125 },
+    refresh: { threshold: 80, ratio: 0.5 },
   },
   windows: {
     dragSelect: false,
@@ -48,5 +53,8 @@ export const behaviors: Record<Design, DesignBehavior> = {
     navigationPane: true,
     toast: { max: 4, duration: 7000, durationWithAction: null },
     menuOffset: 4, // 추정
+    // SwipeControl은 방향마다 Reveal과 Execute 가운데 하나만 고른다
+    swipe: { mode: "reveal", modes: ["reveal", "execute"], distance: (width) => Math.min(100, width), velocity: null },
+    refresh: { threshold: 80, ratio: 1 },
   },
 };

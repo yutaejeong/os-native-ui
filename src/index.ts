@@ -19,8 +19,12 @@ export type {
   SliderProps,
   SwitchProps,
 } from "./components/choices.js";
-export { AppBar, Card, List, ListItem, Progress } from "./components/surfaces.js";
-export type { AppBarProps, CardProps, ListItemProps, ListProps, ProgressProps } from "./components/surfaces.js";
+export { AppBar, Card, Progress } from "./components/surfaces.js";
+export type { AppBarProps, CardProps, ProgressProps } from "./components/surfaces.js";
+export { List, ListItem } from "./components/list.js";
+export type { ListItemProps, ListProps, ListReorder, SwipeAction, SwipeSide } from "./components/list.js";
+export { PullToRefresh } from "./components/PullToRefresh.js";
+export type { PullToRefreshProps } from "./components/PullToRefresh.js";
 export { Dialog, Sheet } from "./components/Dialog.js";
 export type { Action, DialogProps, SheetProps } from "./components/Dialog.js";
 export { Menu } from "./components/Menu.js";

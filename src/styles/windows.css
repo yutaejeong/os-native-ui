@@ -82,6 +82,9 @@
   --nui-list-title-text: 600 .875rem / 1.25rem; --nui-list-title-fg: var(--_text); --nui-list-title-padding: 8px 0; --nui-list-description-padding: 8px 0; --nui-list-plain-gap: 4px; --nui-list-secondary-gap: 4px; --nui-list-secondary-radius: 0px;
   --nui-list-item-height: 40px; --nui-list-item-padding: 8px 12px; --nui-list-item-gap: 12px; --nui-list-item-stroke: 1px; --nui-list-item-plain-radius: 4px; --nui-list-item-secondary-bg: var(--nui-color-surface); --nui-list-item-secondary-border: light-dark(#0000000f, #00000019); --nui-list-item-secondary-radius: 4px; --nui-list-item-separator-width: 0px;
   --nui-list-item-bg-selected: var(--nui-color-subtle-hover); --nui-list-item-fg-selected: var(--_text); --nui-list-item-description-text: 400 .75rem / 1rem; --nui-list-item-value-text: 400 .875rem / 1.25rem; --nui-list-item-trailing-inset: 12px;
+  --nui-list-item-swipe-width: 68px; --nui-list-item-swipe-text: 400 .75rem / 1rem; --nui-list-item-swipe-icon-size: 16px; --nui-list-item-swipe-radius: 0px; --nui-list-item-swipe-radius-press: 0px; --nui-list-item-swipe-gap: 0px; --nui-list-item-swipe-strength: 0%;
+  --nui-list-item-moving-bg: var(--nui-layer-raised-bg); --nui-list-item-moving-fg: var(--_text); --nui-list-item-moving-radius: 4px; --nui-list-item-moving-shadow: var(--nui-layer-raised-shadow); --nui-list-item-moving-opacity: .8;
+  --nui-pull-to-refresh-size: 30px; --nui-pull-to-refresh-icon-size: 30px; --nui-pull-to-refresh-rest: 80px; --nui-pull-to-refresh-follow: 1; --nui-pull-to-refresh-place: .5; --nui-pull-to-refresh-bg: none; --nui-pull-to-refresh-shadow: none; --nui-pull-to-refresh-opacity-from: .4;
 
   --nui-card-padding: 12px; --nui-card-scale-press: 1; --nui-card-secondary-bg: var(--nui-color-surface); --nui-card-secondary-border: light-dark(#0000000f, #00000019); --nui-card-outline-bg: var(--nui-color-surface); --nui-card-outline-border: light-dark(#0000000f, #00000019);
 
@@ -125,6 +128,9 @@
   .nui-segmented-control__indicator::before { border-radius: 2px; }
   .nui-segmented-control:where(:has(:checked:disabled)) > .nui-segmented-control__indicator::before { background: var(--nui-color-disabled-strong); }
   /* 고른 행은 앞쪽의 강조색 막대로 보인다 */
+  /* 끈 만큼 돌고, 문턱을 넘으면 한 번 커진다 */
+  .nui-pull-to-refresh:where([data-dragging]) > .nui-pull-to-refresh__indicator { rotate: calc(var(--nui-run-value, 0) * 1turn); }
+  @media (prefers-reduced-motion: no-preference) { .nui-pull-to-refresh:where([data-armed]) > .nui-pull-to-refresh__indicator { animation: nui-refresh 300ms var(--nui-motion-ease-standard); } }
   .nui-list-item__action:where([aria-current="true"])::before { content: ""; position: absolute; inset-inline-start: 0; inset-block: calc(50% - 8px); inline-size: 3px; border-radius: 1.5px; background: var(--nui-color-accent-text); }
   .nui-sheet__panel:where([dir="rtl"], [dir="rtl"] *):where(:not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) { --nui-sheet-from: translateX(-100%); }
   .nui-toast__item:where([dir="rtl"], [dir="rtl"] *):where(:not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) { --nui-toast-from: translateX(-40px); }

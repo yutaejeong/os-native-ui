@@ -1,7 +1,7 @@
 import { useId, useState, type ComponentType, type ReactNode } from "react";
 import {
   AppBar, Button, Card, Checkbox, Dialog, IconButton, List, ListItem, Menu, Navigation, Progress, RadioGroup,
-  SearchField, SegmentedControl, Sheet, Slider, Switch, TextField, Toaster, useToast,
+  PullToRefresh, SearchField, SegmentedControl, Sheet, Slider, Switch, TextField, Toaster, useToast,
 } from "../src/index.js";
 
 /** 데모용 아이콘. 24 격자에 직접 그린 것 */
@@ -143,6 +143,103 @@ const Lists = () => {
   );
 };
 
+const songs = ["새벽 산책", "여름 끝", "느린 기차", "빈 방", "파도 소리"];
+const move = <T,>(list: T[], from: number, to: number) => {
+  const next = [...list];
+  next.splice(to, 0, ...next.splice(from, 1));
+  return next;
+};
+
+/** 터치로 밀어 본다. 같은 일을 하는 단추도 함께 둔다 */
+function Swipes() {
+  const [list, setList] = useState(songs);
+  const [liked, setLiked] = useState<string[]>([]);
+  const like = (s: string) => setLiked((l) => (l.includes(s) ? l.filter((x) => x !== s) : [...l, s]));
+  const remove = (s: string) => setList((l) => l.filter((x) => x !== s));
+  return (
+    <List title="밀기" description="마지막 두 줄은 끝까지 밀어야 실행되거나, 단추만 드러납니다">
+      {list.map((s, i) => (
+        <ListItem
+          key={s}
+          label={s}
+          value={liked.includes(s) ? "좋아함" : undefined}
+          onClick={() => {}}
+          trailing={<IconButton label={`${s} 삭제`} size="small" onClick={() => remove(s)}><Glyph d="M6 6l12 12M18 6L6 18" /></IconButton>}
+          swipe={{
+            start: { mode: "execute", actions: [{ label: "좋아요", icon: <Glyph d={HEART} />, tone: "accent", onSelect: () => like(s) }] },
+            end: {
+              mode: i === songs.length - 2 ? "execute" : i === songs.length - 1 ? "reveal" : undefined,
+              actions: [
+                { label: "삭제", icon: <Glyph d="M6 6l12 12M18 6L6 18" />, tone: "danger", onSelect: () => remove(s) },
+                { label: "좋아요", icon: <Glyph d={HEART} />, onSelect: () => like(s) },
+              ],
+            },
+          }}
+        />
+      ))}
+    </List>
+  );
+}
+
+function Selecting() {
+  const [on, setOn] = useState(true);
+  const [picked, setPicked] = useState<string[]>([songs[1]!]);
+  return (
+    <Stack>
+      <Row>
+        <Button size="small" onClick={() => setOn(!on)}>{on ? "완료" : "선택"}</Button>
+        <span aria-live="polite">{on ? `${picked.length}개 선택` : ""}</span>
+      </Row>
+      <List>
+        {songs.map((s) => (
+          <ListItem
+            key={s}
+            label={s}
+            description="음악가"
+            onClick={() => {}}
+            checked={on ? picked.includes(s) : undefined}
+            onCheckedChange={(v) => setPicked((p) => (v ? [...p, s] : p.filter((x) => x !== s)))}
+          />
+        ))}
+      </List>
+    </Stack>
+  );
+}
+
+function Reordering() {
+  const [list, setList] = useState(songs);
+  return (
+    <List
+      variant="secondary"
+      title="순서 바꾸기"
+      reorder={{
+        onMove: (from, to) => setList((l) => move(l, from, to)),
+        labels: { handle: "순서 바꾸기", up: "위로", down: "아래로", position: (n, count) => `${count}개 중 ${n}번째` },
+      }}
+    >
+      {list.map((s) => <ListItem key={s} label={s} description={s === "여름 끝" ? "두 줄인 항목" : undefined} onClick={() => {}} />)}
+    </List>
+  );
+}
+
+function Refreshing() {
+  const [n, setN] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const refresh = () => new Promise<void>((done) => setTimeout(() => { setN((v) => v + 1); done(); }, 1500));
+  return (
+    <Stack>
+      <Row>
+        <Button size="small" loading={busy} onClick={() => { setBusy(true); void refresh().finally(() => setBusy(false)); }}>새로 고침</Button>
+      </Row>
+      <div className="demo-frame">
+        <PullToRefresh label="새로 고치는 중" doneLabel="새로 고쳤습니다" onRefresh={refresh} refreshing={busy}>
+          <List>{Array.from({ length: 14 }, (_, i) => <ListItem key={i} label={`노래 ${i + 1}`} value={`${n}번째`} onClick={() => {}} />)}</List>
+        </PullToRefresh>
+      </div>
+    </Stack>
+  );
+}
+
 const Cards = () => (
   <Stack>
     <Card actions={<Button size="small">열기</Button>}>기본 카드</Card>
@@ -258,6 +355,10 @@ export const stories: { name: string; Story: ComponentType }[] = [
   { name: "Slider", Story: Sliders },
   { name: "SegmentedControl", Story: Segments },
   { name: "List", Story: Lists },
+  { name: "SwipeActions", Story: Swipes },
+  { name: "Selection", Story: Selecting },
+  { name: "Reorder", Story: Reordering },
+  { name: "PullToRefresh", Story: Refreshing },
   { name: "Card", Story: Cards },
   { name: "Progress", Story: Progresses },
   { name: "Dialog · Sheet · Menu", Story: Overlays },

@@ -188,6 +188,41 @@ export const Example = () => (
 
 라이브러리에는 정해진 문구가 없습니다. 스크린 리더용 이름까지 모두 직접 주므로 어떤 언어에서도 쓸 수 있습니다.
 
+### 고칠 수 있는 목록
+
+목록의 행을 고르고, 순서를 바꾸고, 옆으로 밀 수 있습니다. 디자인마다 따로 줄 prop은 없습니다.
+
+```tsx
+const [picked, setPicked] = useState<string[]>([]);
+
+<PullToRefresh label="새로 고치는 중" doneLabel="새로 고쳤습니다" onRefresh={reload}>
+  <List
+    reorder={{
+      // 여기서 앱의 상태나 서버를 고칩니다
+      onMove: (from, to) => moveSong(from, to),
+      labels: { handle: "순서 바꾸기", up: "위로", down: "아래로", position: (n, count) => `${count}개 중 ${n}번째` },
+    }}
+  >
+    {songs.map((song) => (
+      <ListItem
+        key={song.id}
+        label={song.title}
+        checked={selecting ? picked.includes(song.id) : undefined}
+        onCheckedChange={(on) => setPicked((ids) => (on ? [...ids, song.id] : ids.filter((id) => id !== song.id)))}
+        swipe={{ end: { actions: [{ label: "삭제", tone: "danger", onSelect: () => remove(song) }] } }}
+      />
+    ))}
+  </List>
+</PullToRefresh>
+```
+
+- **고르기:** `checked`를 주는 동안 행을 누르면 확인란이 바뀝니다. Shift로 범위를, Ctrl(⌘)+A로 모두 고르고, 화살표 키는 초점만 옮깁니다.
+- **밀기:** `start`와 `end`에 각각 `mode`를 줄 수 있습니다. `"reveal"`은 단추를 드러내고, `"execute"`는 끝까지 밀면 첫 동작을 실행하고, `"both"`는 둘 다 합니다. 기본값은 iOS가 `"both"`, 나머지는 `"reveal"`입니다. 끝까지 밀어도 지워지지 않게 하려면 `mode: "reveal"`을 주세요. Windows에는 `"both"`가 없어 단추만 드러냅니다.
+- **순서 바꾸기:** 손잡이를 끌거나, 손잡이를 누른 뒤 화살표 키나 옆에 나타나는 두 단추로 옮깁니다. Escape를 누르면 제자리로 돌아갑니다. `onMove`는 놓을 때 한 번만 불립니다.
+- **당겨서 새로 고침:** 가장 가까운 스크롤 영역을 찾고, 없으면 창을 씁니다.
+
+밀기와 당기기는 터치에서만 움직입니다. 같은 일을 단추나 메뉴로도 할 수 있게 해 주세요. 새로 고침 단추로 시작했을 때 같은 표시를 보이려면 `refreshing`을 주면 됩니다.
+
 ## 컴포넌트
 
 | 컴포넌트 | iOS | Android | Windows |
@@ -202,6 +237,7 @@ export const Example = () => (
 | `Slider` | 가는 트랙, 캡슐 손잡이 | 굵은 트랙, 막대 손잡이 | 가는 트랙, 둥근 손잡이 |
 | `SegmentedControl` | 끌 수 있는 선택면 | 연결된 버튼 그룹 | 선택 막대(SelectorBar) |
 | `List`, `ListItem` | plain, inset grouped | 표준, 나뉜 묶음 | 목록, 카드 묶음 |
+| `PullToRefresh` | 스피너, 내용이 내려감 | 떠 있는 표시 | 고리, 내용이 내려감 |
 | `Card` | 묶음 배경 | filled, outlined, elevated | 카드 |
 | `Dialog` | 알림 창 | 기본 대화 상자 | 콘텐츠 대화 상자 |
 | `Sheet` | 끌어서 닫는 시트 | 하단 시트 | 옆 서랍 |

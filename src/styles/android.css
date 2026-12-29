@@ -85,6 +85,9 @@
   --nui-list-title-text: 500 .875rem / 1.25rem; --nui-list-title-fg: var(--nui-color-accent-text); --nui-list-title-padding: 16px 16px 8px; --nui-list-description-padding: 8px 16px; --nui-list-plain-gap: 0px; --nui-list-secondary-gap: 2px; --nui-list-secondary-radius: 16px;
   --nui-list-item-height: 56px; --nui-list-item-padding: 10px 16px; --nui-list-item-gap: 12px; --nui-list-item-stroke: 0px; --nui-list-item-plain-radius: 0px; --nui-list-item-secondary-bg: var(--_low); --nui-list-item-secondary-border: transparent; --nui-list-item-secondary-radius: 4px; --nui-list-item-separator-width: 0px;
   --nui-list-item-bg-selected: var(--_secondary-c); --nui-list-item-fg-selected: var(--_on-secondary-c); --nui-list-item-description-text: 400 .875rem / 1.25rem; --nui-list-item-value-text: 500 .75rem / 1rem; --nui-list-item-trailing-inset: 16px;
+  --nui-list-item-swipe-width: 72px; --nui-list-item-swipe-text: 500 .75rem / 1rem; --nui-list-item-swipe-icon-size: 24px; --nui-list-item-swipe-radius: 28px; --nui-list-item-swipe-radius-press: 16px; --nui-list-item-swipe-gap: 4px; --nui-list-item-swipe-strength: 0%;
+  --nui-list-item-moving-bg: var(--_tertiary-c); --nui-list-item-moving-fg: var(--_on-tertiary-c); --nui-list-item-moving-radius: 16px; --nui-list-item-moving-shadow: none; --nui-list-item-moving-opacity: 1;
+  --nui-pull-to-refresh-size: 40px; --nui-pull-to-refresh-icon-size: 16px; --nui-pull-to-refresh-rest: 80px; --nui-pull-to-refresh-follow: 0; --nui-pull-to-refresh-place: 1; --nui-pull-to-refresh-bg: var(--_high); --nui-pull-to-refresh-shadow: var(--_level2); --nui-pull-to-refresh-opacity-from: 1;
 
   --nui-card-padding: 16px; --nui-card-scale-press: 1; --nui-card-secondary-bg: var(--_highest); --nui-card-secondary-border: transparent; --nui-card-outline-bg: var(--_surface); --nui-card-outline-border: var(--_outline-v);
 
@@ -171,10 +174,16 @@
   .nui-slider__control:where(:has(:focus-visible)) { --_w: 2px; }
   .nui-progress:where([data-shape="linear"][aria-valuenow]) > .nui-progress__track::after { content: ""; position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: 4px; border-radius: 50%; background: var(--_on-bg); }
 
+  /* 놓을 자리 */
+  .nui-list__body:where([data-moving]) { background: var(--_low); }
+  /* 문턱을 넘기 전에는 호가 흐리다 */
+  .nui-pull-to-refresh__indicator > .nui-progress { --nui-progress-circle-stroke: 2.5px; }
+  .nui-pull-to-refresh__indicator > .nui-progress > .nui-progress__track { display: none; }
+  .nui-pull-to-refresh:where([data-dragging]:not([data-armed])) > .nui-pull-to-refresh__indicator > .nui-progress > .nui-progress__fill { opacity: .3; }
   /* 묶음 안의 누르거나 고른 항목은 모서리가 커진다 */
   .nui-list-item { transition: border-radius var(--nui-motion-duration-medium) var(--nui-motion-ease-standard); }
   @media (hover: hover) { .nui-list:where([data-variant="secondary"]) .nui-list-item:where(:has(> .nui-list-item__action:is(button, a):hover:not(:disabled, [aria-disabled="true"]))) { border-radius: 12px; } }
-  .nui-list .nui-list-item:where(:has(.nui-list-item__action[data-pressed], .nui-list-item__action[aria-current="true"])) { border-radius: 16px; }
+  .nui-list .nui-list-item:where(:has(.nui-list-item__action[data-pressed], .nui-list-item__action[aria-current="true"], .nui-list-item__mark :checked)) { border-radius: 16px; }
   .nui-dialog__icon { color: var(--_secondary); }
   .nui-sheet__panel { background: var(--_low); box-shadow: var(--_level1); }
   .nui-navigation__item { overflow: hidden; }

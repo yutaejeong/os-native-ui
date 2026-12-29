@@ -1,7 +1,6 @@
 import {
   forwardRef,
   useEffect,
-  useId,
   useRef,
   useState,
   type ComponentPropsWithoutRef,
@@ -14,115 +13,7 @@ import {
 import { scrollerOf } from "../behaviors/dom.js";
 import { usePress } from "../behaviors/index.js";
 import { parts } from "../parts.js";
-import { Icon, Press, useMergedRef, type Named, type Size, type Tone } from "./util.js";
-
-export interface ListProps extends Omit<ComponentPropsWithoutRef<"section">, "title"> {
-  variant?: "plain" | "secondary";
-  title?: ReactNode;
-  /** 목록 아래의 설명 */
-  description?: ReactNode;
-  /** ListItem */
-  children?: ReactNode;
-}
-
-const list = parts("list");
-
-export const List = forwardRef<HTMLElement, ListProps>(function List(
-  { variant = "plain", title, description, className, children, ...rest },
-  ref,
-) {
-  const id = useId();
-  return (
-    <section {...rest} {...list("root", { variant }, className)} ref={ref}>
-      {title && <div {...list("title")} id={`${id}-t`}>{title}</div>}
-      {/* Safari는 점을 없앤 ul을 목록으로 읽지 않는다 */}
-      <ul
-        {...list("body")}
-        role="list"
-        aria-labelledby={title ? `${id}-t` : undefined}
-        aria-describedby={description ? `${id}-d` : undefined}
-      >
-        {children}
-      </ul>
-      {description && <div {...list("description")} id={`${id}-d`}>{description}</div>}
-    </section>
-  );
-});
-
-export interface ListItemProps extends Omit<ComponentPropsWithoutRef<"li">, "onClick" | "children" | "value"> {
-  label: ReactNode;
-  description?: ReactNode;
-  leading?: ReactNode;
-  /** 끝쪽의 현재 값 */
-  value?: ReactNode;
-  /** 스위치처럼 따로 조작하는 요소. 누르는 영역 밖에 놓인다 */
-  trailing?: ReactNode;
-  tone?: "neutral" | "danger";
-  /** 지금 보고 있거나 골라진 항목 */
-  selected?: boolean;
-  disabled?: boolean;
-  href?: string;
-  /** 누르면 다른 화면으로 간다는 표시. href가 있으면 저절로 켜진다 */
-  navigates?: boolean;
-  onClick?: MouseEventHandler<HTMLElement>;
-  /** trailing에 둔 Switch나 Checkbox의 id. 행 어디를 눌러도 그것이 바뀐다. href나 onClick이 있으면 쓰지 않는다 */
-  htmlFor?: string;
-}
-
-const item = parts("list-item");
-
-export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(function ListItem(
-  { label, description, leading, value, trailing, tone = "neutral", selected, disabled, href, navigates = !!href, onClick, htmlFor, className, ...rest },
-  ref,
-) {
-  const [inner, action] = useMergedRef<HTMLElement>();
-  usePress(inner);
-  const pressable = !!href || !!onClick || !!htmlFor;
-  const body = (
-    <>
-      {pressable && <Press />}
-      {leading && <span {...item("leading")}>{leading}</span>}
-      <span {...item("content")}>
-        <span {...item("label")}>{label}</span>
-        {description && <span {...item("description")}>{description}</span>}
-      </span>
-      {value && <span {...item("value")}>{value}</span>}
-      {selected && <Icon name="check" as={item("check")} />}
-      {navigates && <Icon name="chevron" as={item("chevron")} />}
-    </>
-  );
-  const shared = { ...item("action"), "aria-current": selected || undefined };
-  return (
-    <li {...rest} {...item("root", { tone }, className)} ref={ref}>
-      {href ? (
-        <a
-          {...shared}
-          ref={action}
-          href={disabled ? undefined : href}
-          role={disabled ? "link" : undefined}
-          aria-disabled={disabled || undefined}
-          onClick={disabled ? undefined : onClick}
-        >
-          {body}
-        </a>
-      ) : onClick ? (
-        <button {...shared} ref={action} type="button" disabled={disabled} onClick={onClick}>
-          {body}
-        </button>
-      ) : htmlFor ? (
-        // 초점과 역할은 컨트롤에만 있고, 누르기는 브라우저가 한 번만 넘겨 준다
-        <label {...shared} ref={action} htmlFor={disabled ? undefined : htmlFor} aria-disabled={disabled || undefined}>
-          {body}
-        </label>
-      ) : (
-        <div {...shared} aria-disabled={disabled || undefined}>
-          {body}
-        </div>
-      )}
-      {trailing && <span {...item("trailing")}>{trailing}</span>}
-    </li>
-  );
-});
+import { Press, useMergedRef, type Named, type Size, type Tone } from "./util.js";
 
 interface CardBase {
   variant?: "secondary" | "outline" | "raised";

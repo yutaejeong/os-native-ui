@@ -1,13 +1,18 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { useDesign } from "../NativeUI.js";
+import { flushSync } from "react-dom";
+import { useDesign, useOptionalDesign } from "../NativeUI.js";
+import { attachCheckList } from "./checkList.js";
 import { behaviors } from "./designs.js";
 import { attachDragSelect, type DragSelectHandle } from "./dragSelect.js";
 import { createLens } from "./lens.js";
 import { attachPress } from "./press.js";
+import { attachRefresh } from "./refresh.js";
+import { attachReorder, type ReorderOptions, type ReorderState } from "./reorder.js";
 import { attachSheetDrag, type SheetOptions } from "./sheetDrag.js";
-import type { DesignBehavior } from "./types.js";
+import { attachSwipe, swipeMode, type SwipeEdge } from "./swipe.js";
+import type { DesignBehavior, SwipeMode } from "./types.js";
 
 export const useBehavior = (): DesignBehavior => behaviors[useDesign()];
 
@@ -75,4 +80,100 @@ export function useSheetDrag(ref: RefObject<HTMLElement | null>, open: boolean, 
       canDrag: () => latest.current.canDrag?.() ?? true,
     });
   }, [ref, sheetDrag, open]);
+}
+
+/** 목록의 몸통에 단다. selector는 행을 고르는 확인란이다 */
+export function useCheckList(ref: RefObject<HTMLElement | null>, selector: string) {
+  useEffect(
+    // 소비자가 지난 상태에서 다음 상태를 만들 수 있게 하나씩 그리고 넘어간다
+    () => (ref.current ? attachCheckList(ref.current, selector, (input) => flushSync(() => input.click())) : undefined),
+    [ref, selector],
+  );
+}
+
+/** 목록의 몸통에 단다. onMove가 없으면 아무 일도 하지 않는다 */
+export function useReorder(ref: RefObject<HTMLElement | null>, handle: string, onMove: ReorderOptions["onMove"] | undefined) {
+  const [state, setState] = useState<ReorderState | null>(null);
+  /** 마지막으로 정해진 자리. 읽어 줄 문구에 쓴다 */
+  const [last, setLast] = useState<{ position: number; count: number } | null>(null);
+  const engine = useRef<ReturnType<typeof attachReorder> | null>(null);
+  const latest = useRef(onMove);
+  useIsoLayoutEffect(() => {
+    latest.current = onMove;
+  });
+  const enabled = !!onMove;
+  useEffect(() => {
+    if (!enabled || !ref.current) return;
+    const list = ref.current;
+    const e = attachReorder(list, {
+      handle,
+      onChange: (next) => {
+        setState(next);
+        if (next) setLast({ position: next.to + 1, count: next.count });
+      },
+      onMove: (from, to) => latest.current?.(from, to),
+    });
+    engine.current = e;
+    return () => {
+      engine.current = null;
+      e.destroy();
+      setState(null);
+    };
+  }, [ref, handle, enabled]);
+  return { state, last, step: (by: number) => engine.current?.step(by) };
+}
+
+export interface SwipeHook {
+  /** 그쪽에 동작이 있으면 소비자가 고른 방식(고르지 않았으면 undefined), 없으면 null */
+  mode: (edge: SwipeEdge) => SwipeMode | undefined | null;
+  run: (edge: SwipeEdge) => void;
+}
+/** 행에 단다. 돌려주는 edge 쪽의 단추들을 panel에 그린다 */
+export function useSwipe(ref: RefObject<HTMLElement | null>, panel: RefObject<HTMLElement | null>, options: SwipeHook | null) {
+  // 밀기를 쓰지 않는 행은 0.1처럼 NativeUI 밖에서도 그려진다
+  const design = useOptionalDesign();
+  const swipe = design && behaviors[design].swipe;
+  const [edge, setEdge] = useState<SwipeEdge | null>(null);
+  const engine = useRef<ReturnType<typeof attachSwipe> | null>(null);
+  const latest = useRef(options);
+  useIsoLayoutEffect(() => {
+    latest.current = options;
+  });
+  const enabled = !!options;
+  useEffect(() => {
+    if (!enabled || !swipe || !ref.current) return;
+    const e = attachSwipe(ref.current, swipe, {
+      mode: (side) => {
+        const own = latest.current?.mode(side);
+        return own === null ? null : swipeMode(own, swipe);
+      },
+      // 폭을 재야 하므로 바로 그린다
+      show: (side) => flushSync(() => setEdge(side)),
+      panel: () => panel.current,
+      run: (side) => latest.current?.run(side),
+    });
+    engine.current = e;
+    return () => {
+      engine.current = null;
+      e.destroy();
+      setEdge(null);
+    };
+  }, [ref, panel, swipe, enabled]);
+  return { edge, close: () => engine.current?.close() };
+}
+
+/** 당겨서 새로 고칠 영역에 단다 */
+export function useRefresh(ref: RefObject<HTMLElement | null>, enabled: boolean, onRefresh: () => void) {
+  const { refresh } = useBehavior();
+  const latest = useRef({ enabled, onRefresh });
+  useIsoLayoutEffect(() => {
+    latest.current = { enabled, onRefresh };
+  });
+  useEffect(
+    () =>
+      ref.current
+        ? attachRefresh(ref.current, refresh, { canPull: () => latest.current.enabled, onRefresh: () => latest.current.onRefresh() })
+        : undefined,
+    [ref, refresh],
+  );
 }

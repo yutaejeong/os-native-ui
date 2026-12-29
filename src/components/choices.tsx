@@ -64,6 +64,23 @@ export type CheckboxProps = CheckProps &
 
 const checkbox = parts("checkbox");
 
+const CheckBox = () => (
+  <span {...checkbox("box")} aria-hidden>
+    <Icon name="check" as={checkbox("check")} />
+    <Icon name="minus" as={checkbox("minus")} />
+  </span>
+);
+
+/** 라벨이 바깥에 있는 확인란(목록의 행) */
+export function BareCheckbox({ onCheckedChange, ...rest }: NativeInput & { onCheckedChange?: (checked: boolean) => void }) {
+  return (
+    <span {...checkbox("root", { tone: "accent" })}>
+      <input {...rest} {...checkbox("input")} type="checkbox" onChange={(e) => onCheckedChange?.(e.target.checked)} />
+      <CheckBox />
+    </span>
+  );
+}
+
 /** className과 style은 바깥 요소에, ref와 나머지는 입력 요소에 간다 */
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
   { tone = "accent", label, description, indeterminate = false, className, style, onChange, onCheckedChange, ...rest },
@@ -90,10 +107,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
           onCheckedChange?.(e.target.checked);
         }}
       />
-      <span {...checkbox("box")} aria-hidden>
-        <Icon name="check" as={checkbox("check")} />
-        <Icon name="minus" as={checkbox("minus")} />
-      </span>
+      <CheckBox />
       {(label || description) && (
         <span {...checkbox("content")}>
           {label && <span {...checkbox("label")} id={`${id}-l`}>{label}</span>}

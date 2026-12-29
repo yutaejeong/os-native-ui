@@ -135,8 +135,10 @@ export const contract = {
     "list-item": [
       "height", "padding", "gap", "stroke", "plain-radius", "secondary-bg", "secondary-border",
       "secondary-radius", "separator-width", "bg-selected", "fg-selected", "description-text", "value-text",
-      "trailing-inset",
+      "trailing-inset", "swipe-width", "swipe-text", "swipe-icon-size", "swipe-radius", "swipe-radius-press", "swipe-gap",
+      "swipe-strength", "moving-bg", "moving-fg", "moving-radius", "moving-shadow", "moving-opacity",
     ],
+    "pull-to-refresh": ["size", "icon-size", "rest", "follow", "place", "bg", "shadow", "opacity-from"],
     card: ["padding", "scale-press", "secondary-bg", "secondary-border", "outline-bg", "outline-border"],
     dialog: [
       "width-small", "width-medium", "width-large", "padding", "title-text", "title-weight", "title-align",
@@ -192,7 +194,10 @@ export const contract = {
     "--nui-run-press-x": "눌린 자리(px, 요소의 왼쪽 위 기준)",
     "--nui-run-press-y": "눌린 자리(px)",
     "--nui-run-drag": "시트를 끌어내린 거리(px)",
-    "--nui-run-value": "Slider와 Progress의 채워진 정도 0~1",
+    "--nui-run-swipe": "목록의 행을 옆으로 민 거리(px, 오른쪽이 +)",
+    "--nui-run-shift": "순서를 바꾸는 동안 행이 제자리에서 비켜난 거리(px)",
+    "--nui-run-pull": "당겨서 새로 고칠 때 따라 내려온 거리(px)",
+    "--nui-run-value": "Slider와 Progress의 채워진 정도, 당겨서 새로 고칠 때 문턱까지의 정도 0~1",
     "--nui-run-count": "SegmentedControl과 Navigation의 칸 수",
     "--nui-run-anchor-x": "메뉴가 펼쳐지는 기준점(px, 메뉴의 왼쪽 위 기준)",
     "--nui-run-anchor-y": "메뉴가 펼쳐지는 기준점(px)",
@@ -234,12 +239,19 @@ export const contract = {
       attrs: { dragging: true, pressed: true },
       focusable: ["item", "input"],
     },
-    list: { parts: ["title", "body", "description"], attrs: { variant: { values: ["plain", "secondary"], default: "plain" } } },
+    list: { parts: ["title", "body", "description", "status"], attrs: { variant: { values: ["plain", "secondary"], default: "plain" }, moving: true } },
     "list-item": {
-      parts: ["action", "leading", "content", "label", "description", "value", "check", "chevron", "trailing"],
-      attrs: { tone: ITEM_TONE, pressed: true },
-      focusable: ["root", "action", "trailing"],
+      parts: [
+        "action", "mark", "leading", "content", "label", "description", "value", "check", "chevron", "trailing", "actions", "swipe",
+        "reorder", "handle",
+      ],
+      attrs: {
+        tone: { ...TONE, default: "neutral" }, pressed: true, swipe: { values: ["start", "end"] }, swipeable: true, first: true,
+        armed: true, dragging: true, moving: true,
+      },
+      focusable: ["root", "action", "mark", "trailing", "actions", "swipe", "reorder", "handle"],
     },
+    "pull-to-refresh": { parts: ["indicator", "content", "status"], attrs: { refreshing: true, dragging: true, armed: true }, focusable: ["content"] },
     card: {
       parts: ["media", "body", "actions"],
       attrs: { variant: { values: ["secondary", "outline", "raised"], default: "secondary" }, pressed: true },
