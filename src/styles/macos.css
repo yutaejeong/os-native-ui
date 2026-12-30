@@ -182,10 +182,10 @@
   .nui-menu:where(:popover-open) { animation: none; }
   :is(.nui-menu__item, .nui-menu__action):where(:hover, :focus:not(:focus-visible)) { background: none; }
   .nui-menu__item:where([aria-expanded="true"]) { background: var(--_fill-press); }
-  :is(.nui-menu__item, .nui-menu__action):where(:focus-visible, :hover:focus, :hover:where(.nui-menu:not(:has(:is(:focus-visible, [aria-expanded="true"]):not(:hover))) *)):where(:not([aria-disabled="true"], :disabled)) { background: var(--_select); color: var(--nui-color-on-accent); }
+  :is(.nui-menu__item, .nui-menu__action):where(:focus-visible, :hover:focus, :hover:not([aria-expanded="true"]):where(.nui-menu:not(:has(:is(:focus-visible, [aria-expanded="true"]):not(:hover))) *)):where(:not([aria-disabled="true"], :disabled)) { background: var(--_select); color: var(--nui-color-on-accent); }
   :is(.nui-menu__item, .nui-menu__action):where([data-pressed]) { background: var(--_select); color: var(--nui-color-on-accent); }
   .nui-menu__hint { font: inherit; margin-inline-start: 24px; color: color-mix(in srgb, currentColor 68%, transparent); }
-  .nui-menu__item:where(:focus-visible, :hover:focus, :hover:where(.nui-menu:not(:has(:is(:focus-visible, [aria-expanded="true"]):not(:hover))) *)):where(:not([aria-disabled="true"])) > .nui-menu__hint { color: currentColor; }
+  .nui-menu__item:where(:focus-visible, :hover:focus, :hover:not([aria-expanded="true"]):where(.nui-menu:not(:has(:is(:focus-visible, [aria-expanded="true"]):not(:hover))) *)):where(:not([aria-disabled="true"])) > .nui-menu__hint { color: currentColor; }
   @media (forced-colors: none) { :is(.nui-menu__item, .nui-menu__action):focus-visible { outline: none; } }
 
   /* 도구 막대의 단추는 유리 묶음 위에 놓인다 */
@@ -262,7 +262,7 @@
     .nui-navigation__bar { border: 0; }
     :is(.nui-menu__item, .nui-menu__action):where(:hover, [aria-expanded="true"]) { background: none; color: CanvasText; --_lead: currentColor; }
     .nui-menu__item:where([aria-expanded="true"]) { outline: 1px solid Highlight; outline-offset: -1px; }
-    :is(.nui-menu__item, .nui-menu__action):where(:focus-visible, :hover:focus, :hover:where(.nui-menu:not(:has(:is(:focus-visible, [aria-expanded="true"]):not(:hover))) *)) { background: Highlight; color: HighlightText; }
+    :is(.nui-menu__item, .nui-menu__action):where(:focus-visible, :hover:focus, :hover:not([aria-expanded="true"]):where(.nui-menu:not(:has(:is(:focus-visible, [aria-expanded="true"]):not(:hover))) *)) { background: Highlight; color: HighlightText; }
     :is(.nui-menu__item, .nui-menu__action):where(:disabled, [aria-disabled="true"]) { background: none; color: GrayText; }
     .nui-navigation__toggle > .nui-icon { background: ButtonText; }
   }
