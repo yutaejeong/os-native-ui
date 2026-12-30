@@ -309,6 +309,7 @@ const [picked, setPicked] = useState<string[]>([]);
 | `Button` | 캡슐 버튼 | filled, tonal, outlined, text | accent, 기본, outline, subtle |
 | `IconButton` | 둥근 버튼 | 아이콘 버튼 | subtle 버튼 |
 | `TextField` | 둥근 입력란, 라벨은 위 | outlined·filled, 떠오르는 라벨 | 아래 선이 있는 입력 상자 |
+| `Select` | 팝업 버튼 | 펼침 목록 | 콤보 상자 |
 | `SearchField` | 캡슐, 입력 중 취소 버튼 | 검색 바 | 검색 상자 |
 | `Switch` | 초록 토글 | Material 스위치 | 토글 스위치 |
 | `Checkbox` | 둥근 체크 표시 ¹ | 체크박스 | 체크박스 |
@@ -429,6 +430,8 @@ import "os-native-ui/ios.css";
 공개된 세 가이드라인을 독자적으로 해석한 것이며, 시스템 UI를 옮긴 것이 아닙니다.
 
 - **iOS 치수는 대부분 추정입니다.** Apple의 Human Interface Guidelines는 원칙을 설명하지만 수치는 거의 밝히지 않습니다. 크기, 모서리, 움직임, 유리 값은 저희의 해석입니다.
+- **Android에서 켜진 `plain` 버튼은 옅게 보입니다.** 배경과 거의 구별되지 않으니, 켜졌을 때 체크나 채운 아이콘을 함께 보여 주세요. Material에는 텍스트 버튼의 토글이 없습니다.
+- **`Select`는 닫힌 모습만 디자인을 따릅니다.** 열린 목록은 기기의 것이라 키보드, 휴대폰, 보조 기술이 평소처럼 동작합니다.
 - **iOS에는 표준 체크박스, 라디오 버튼, 토스트가 없습니다.** 같은 코드가 그대로 돌아가도록 넣은 것이고 모양은 직접 정했습니다.
 - **Android의 브랜드 색은 근삿값입니다.** `accent`를 주면 관련 색을 CSS로 섞어 만듭니다. Material의 색 알고리즘으로 만든 색이 아닙니다.
 - **실제 기기, Safari, Firefox에서는 아직 확인하지 못했습니다.** 지금까지의 화면 확인은 Windows의 데스크톱 Chrome에서 했습니다. 제보를 환영합니다.

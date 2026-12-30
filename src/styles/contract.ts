@@ -87,7 +87,9 @@ export const contract = {
       "text-large", "radius-small", "radius-medium", "radius-large", "radius-press-small",
       "radius-press-medium", "radius-press-large", "scale-press", "content-opacity-press",
       "secondary-border", "plain-fg", "outline-bg", "outline-bg-hover", "outline-bg-press", "outline-border",
-      "outline-fg", "danger-bg", "danger-bg-hover", "danger-bg-press", "danger-fg",
+      "outline-fg", "danger-bg", "danger-bg-hover", "danger-bg-press", "danger-fg", "plain-bg-selected",
+      "plain-fg-selected", "secondary-bg-selected", "secondary-fg-selected", "outline-bg-selected",
+      "outline-fg-selected", "radius-selected-small", "radius-selected-medium", "radius-selected-large",
     ],
     "icon-button": [
       "fg", "plain-bg-selected", "plain-fg-selected", "secondary-bg-selected", "secondary-fg-selected",
@@ -98,7 +100,7 @@ export const contract = {
       "label-weight", "label-fg", "placeholder", "bg-disabled", "outline-bg", "outline-bg-focus",
       "outline-border", "outline-border-focus", "outline-shadow-focus", "outline-radius", "secondary-bg",
       "secondary-bg-focus", "secondary-border", "secondary-border-focus", "secondary-shadow-focus",
-      "secondary-radius",
+      "secondary-radius", "arrow", "arrow-size",
     ],
     "search-field": [
       "height", "radius", "padding", "gap", "bg", "bg-focus", "border", "border-focus", "shadow-focus",
@@ -221,7 +223,7 @@ export const contract = {
     },
     "icon-button": { parts: ["icon"], attrs: { variant: VARIANT, size: SIZE, tone: TONE, pressed: true }, focusable: ["root"] },
     "text-field": {
-      parts: ["label", "control", "leading", "input", "trailing", "outline", "notch", "error", "description"],
+      parts: ["label", "control", "leading", "input", "arrow", "trailing", "outline", "notch", "error", "description"],
       attrs: { variant: { values: ["outline", "secondary"], default: "outline" }, size: SIZE, multiline: true },
       focusable: ["input", "leading", "trailing"],
     },

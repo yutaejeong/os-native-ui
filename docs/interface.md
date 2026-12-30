@@ -339,7 +339,7 @@ interface DesignBehavior {
 ### 7.1 Button — `nui-button`
 
 ```
-button | a .nui-button [data-variant data-size data-tone data-pressed? aria-busy?]
+button | a .nui-button [data-variant data-size data-tone data-pressed? aria-busy? aria-pressed?]
   .nui-press · __spinner?(loading) · __icon? · __label
 ```
 
@@ -357,6 +357,8 @@ button | a .nui-button [data-variant data-size data-tone data-pressed? aria-busy
 - `loading`이면 `__spinner`가 가운데에 겹치고 `__icon`과 `__label`은 자리를 지킨 채 투명해진다. 너비가 변하지 않는다. `aria-busy="true"`와 `aria-disabled="true"`를 쓰고 `disabled`는 쓰지 않아 초점을 잃지 않는다.
 - **iOS의 `primary` + `danger`는 채운 빨강이 아니라 회색 면에 빨간 글자다.** HIG가 파괴적 동작에 primary를 금지한다. `--nui-button-danger-*`로 푼다.
 
+- `pressed`를 주면 켜고 끄는 단추다. 라벨은 상태에 따라 바꾸지 않는다. 링크에는 쓰지 않는다. 켜진 모습은 `--nui-button-*-selected`로 푼다. iOS와 Windows는 강조색 면, Android는 secondary(tonal)와 inverse(outlined) 면에 모서리가 12로 바뀐다. 꺼진 `primary`는 `--nui-color-neutral-soft` 면이다(iOS는 옅은 회색, Android는 secondary container, Windows는 기본 단추의 면). Material의 꺼진 filled 토글은 surface-container라 그것과 다르다. Android의 `plain`은 공식 형태가 없어 옅은 강조색 면으로 대체한다. `tone="danger"`인 토글은 권하지 않는다. `primary`가 아니면 켜졌을 때 보통의 켜진 색이 된다.
+
 ### 7.2 IconButton — `nui-icon-button`
 
 ```
@@ -364,7 +366,7 @@ button.nui-icon-button [data-variant data-size data-tone data-pressed? aria-labe
   .nui-press · __icon
 ```
 
-값의 뜻은 Button과 같고 기본 `variant`는 `plain`이다. `label`은 필수 prop이다. `pressed`를 주면 켜고 끄는 단추가 된다. `loading`은 없다.
+값의 뜻은 Button과 같고 기본 `variant`는 `plain`이다. `label`은 필수 prop이다. `pressed`를 주면 켜고 끄는 단추가 되고, 꺼진 `primary`는 Button처럼 옅은 면이다. `loading`은 없다.
 
 ### 7.3 TextField — `nui-text-field`
 
@@ -386,6 +388,26 @@ div.nui-text-field [data-variant data-size data-multiline?]
 - 떠오르는 라벨은 `:placeholder-shown`으로 풀므로 `placeholder`가 없으면 **공백 한 칸**을 넣는다.
 - 오류는 `aria-invalid="true"`와 `aria-describedby`로 연결하고 문구를 함께 보인다. `__error`가 있으면 `__description`은 그리지 않는다.
 - 라벨은 필수다. `hideLabel`을 주면 `__label`을 빼고 `aria-label`로 옮긴다.
+
+**Select**는 같은 클래스를 쓰고 입력 자리에 네이티브 `<select>`를 둔다.
+
+```
+div.nui-text-field [data-variant data-size]
+  label.__label
+  div.__control
+    __leading? · select.__input · __arrow[aria-hidden] · fieldset.__outline > legend.__notch
+  __error? | __description?
+```
+
+| | iOS | Android | Windows |
+|---|---|---|---|
+| 대응 | pop-up button | ExposedDropdownMenu | ComboBox |
+| `__arrow` | 위아래 꺾쇠 (추정) | 아래 세모 24 | 아래 꺾쇠 12 |
+
+- **디자인을 따르는 것은 닫힌 모습뿐이다.** 열린 목록은 기기의 것이다. 휴대폰에서는 시스템 목록이 나오고 키보드와 보조 기술도 그대로 따라온다.
+- `placeholder`는 값이 빈 문자열이고 다시 고를 수 없는 항목이다. `required`와 함께 쓰면 고를 때까지 폼을 보내지 않는다.
+- `options`가 첫 렌더보다 늦게 오면 `defaultValue`가 듣지 않고 첫 항목이 골라진다. 그때는 `value`로 제어한다.
+- 여러 개 고르기는 받지 않는다. 다섯 개보다 적으면 RadioGroup을 먼저 생각한다.
 
 ### 7.4 SearchField — `nui-search-field`
 
@@ -779,7 +801,7 @@ div.nui-toolbar [role=toolbar aria-label data-overflowing?]
 ## 10. 컴포넌트 토큰
 앞에 `--nui-<컴포넌트>-`가 붙는다. 뜻은 `contract.ts`에도 있다. `*-text`는 `font` 단축 속성의 일부(`굵기 크기 / 줄 높이` 또는 `크기 / 줄 높이`)다.
 
-**Button** `--nui-button-*` (27)
+**Button** `--nui-button-*` (36)
 
 | 이름 | 뜻 |
 |---|---|
@@ -795,6 +817,8 @@ div.nui-toolbar [role=toolbar aria-label data-overflowing?]
 | `outline-bg-press` | outline 배경 눌림 |
 | `outline-border` | outline 테두리 색 |
 | `outline-fg` | outline 글자·아이콘 색 |
+| `plain-bg-selected` `plain-fg-selected` | 켜진 plain의 배경과 글자색. `secondary-` `outline-`도 같다 |
+| `radius-selected-small` `-medium` `-large` | 켜졌을 때의 모서리 |
 | `padding-large` | 안쪽 여백 large |
 | `padding-medium` | 안쪽 여백 medium |
 | `padding-small` | 안쪽 여백 small |
@@ -823,7 +847,7 @@ div.nui-toolbar [role=toolbar aria-label data-overflowing?]
 | `secondary-bg-selected` | secondary 배경 선택됨 |
 | `secondary-fg-selected` | secondary 글자·아이콘 색 선택됨 |
 
-**TextField** `--nui-text-field-*` (23)
+**TextField** `--nui-text-field-*` (25)
 
 | 이름 | 뜻 |
 |---|---|
@@ -850,6 +874,7 @@ div.nui-toolbar [role=toolbar aria-label data-overflowing?]
 | `secondary-border-focus` | secondary 테두리 색 초점 |
 | `secondary-radius` | secondary 모서리 |
 | `secondary-shadow-focus` | secondary 그림자 초점 |
+| `arrow` `arrow-size` | Select의 꺾쇠 그림과 크기 |
 
 **SearchField** `--nui-search-field-*` (14)
 

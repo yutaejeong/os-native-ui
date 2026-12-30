@@ -122,6 +122,17 @@
 :is(.nui-button, .nui-icon-button):where([data-size="medium"]) { --_size: var(--nui-size-control-medium); --_radius: var(--nui-button-radius-medium); --_radius-press: var(--nui-button-radius-press-medium); --_pad: var(--nui-button-padding-medium); --_font: var(--nui-button-text-medium); --_icon: var(--nui-size-icon-medium); }
 :is(.nui-button, .nui-icon-button):where([data-size="large"]) { --_size: var(--nui-size-control-large); --_radius: var(--nui-button-radius-large); --_radius-press: var(--nui-button-radius-press-large); --_pad: var(--nui-button-padding-large); --_font: var(--nui-button-text-large); --_icon: var(--nui-size-icon-large); }
 .nui-button { --_icon: var(--nui-button-icon-size); }
+/* 켜고 끄는 단추. 꺼진 primary는 켜진 것과 구별되게 옅은 면으로 둔다 */
+:is(.nui-button, .nui-icon-button):where([aria-pressed="false"][data-variant="primary"]) { --_bg: var(--nui-color-neutral-soft); --_bg-hover: var(--nui-color-neutral-soft-hover); --_bg-press: var(--nui-color-neutral-soft-press); --_fg: var(--nui-color-on-neutral-soft); }
+.nui-button:where([aria-pressed="true"]) { --_bg-hover: var(--_bg); --_bg-press: var(--_bg); }
+/* 채운 빨강을 쓰지 않는 디자인에서도 켜진 것은 보여야 한다 */
+.nui-button:where([aria-pressed="true"][data-variant="primary"][data-tone="danger"]) { --_bg: var(--nui-color-danger); --_fg: var(--nui-color-on-danger); }
+.nui-button:where([aria-pressed="true"][data-variant="plain"]) { --_bg: var(--nui-button-plain-bg-selected); --_fg: var(--nui-button-plain-fg-selected); }
+.nui-button:where([aria-pressed="true"][data-variant="secondary"]) { --_bg: var(--nui-button-secondary-bg-selected); --_fg: var(--nui-button-secondary-fg-selected); --_border: transparent; }
+.nui-button:where([aria-pressed="true"][data-variant="outline"]) { --_bg: var(--nui-button-outline-bg-selected); --_fg: var(--nui-button-outline-fg-selected); --_border: transparent; }
+.nui-button:where([aria-pressed="true"][data-size="small"]) { --_radius: var(--nui-button-radius-selected-small); }
+.nui-button:where([aria-pressed="true"][data-size="medium"]) { --_radius: var(--nui-button-radius-selected-medium); }
+.nui-button:where([aria-pressed="true"][data-size="large"]) { --_radius: var(--nui-button-radius-selected-large); }
 .nui-icon-button:where([aria-pressed="true"]) { --_bg-hover: var(--_bg); --_bg-press: var(--_bg); }
 .nui-icon-button:where([aria-pressed="true"][data-variant="plain"]) { --_bg: var(--nui-icon-button-plain-bg-selected); --_fg: var(--nui-icon-button-plain-fg-selected); }
 .nui-icon-button:where([aria-pressed="true"][data-variant="secondary"]) { --_bg: var(--nui-icon-button-secondary-bg-selected); --_fg: var(--nui-icon-button-secondary-fg-selected); }
@@ -167,6 +178,15 @@
 .nui-text-field:where([data-multiline]) .nui-text-field__input { resize: vertical; min-block-size: calc(var(--nui-font-body-line) * 3); }
 .nui-text-field__leading, .nui-text-field__trailing { display: inline-flex; align-items: center; flex: none; color: var(--nui-color-text-secondary); }
 :is(.nui-text-field__leading, .nui-text-field__trailing) > svg { display: block; inline-size: var(--nui-size-icon-medium); block-size: var(--nui-size-icon-medium); }
+/* Select. 입력 칸 전체가 눌리도록 select가 여백까지 덮고, 꺾쇠는 그 위에 그림으로만 놓는다 */
+.nui-text-field__input:where(:has(~ .nui-text-field__arrow)) {
+  align-self: stretch; margin-inline: calc(var(--nui-stroke-thin) - var(--nui-text-field-padding)); padding-inline: calc(var(--nui-text-field-padding) - var(--nui-stroke-thin)) calc(var(--nui-text-field-padding) + var(--nui-text-field-arrow-size));
+  inline-size: auto; cursor: pointer; text-overflow: ellipsis;
+}
+.nui-text-field__leading ~ .nui-text-field__input:where(:has(~ .nui-text-field__arrow)) { margin-inline-start: 0; padding-inline-start: 0; }
+.nui-text-field__input:where(:has(~ .nui-text-field__arrow)):where(:has(> [hidden]:checked)) { color: var(--nui-text-field-placeholder); }
+.nui-text-field__arrow { position: absolute; inset-inline-end: calc(var(--nui-text-field-padding) - var(--nui-stroke-thin)); inline-size: var(--nui-text-field-arrow-size); aspect-ratio: 1; background: var(--nui-color-text-secondary); mask: var(--nui-text-field-arrow) center / contain no-repeat; pointer-events: none; }
+.nui-text-field:where(:has(.nui-text-field__input:disabled)) .nui-text-field__arrow { background: var(--nui-color-on-disabled); }
 /* 라벨이 테두리를 끊는 자리. 쓰는 디자인만 보인다 */
 .nui-text-field__outline { display: none; }
 .nui-text-field__notch { display: block; }
@@ -624,7 +644,7 @@
 @media (forced-colors: active) {
   .nui-button, .nui-icon-button, .nui-card, .nui-text-field__control, .nui-search-field__control, .nui-list-item, .nui-toast__item, .nui-menu, .nui-dialog__panel, .nui-sheet__panel { border-color: ButtonBorder; }
   .nui-list-item { border-color: Canvas; }
-  :is(.nui-button, .nui-icon-button):where([data-variant="primary"], [aria-pressed="true"]) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  :is(.nui-button, .nui-icon-button):where([data-variant="primary"]:not([aria-pressed="false"]), [aria-pressed="true"]) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   :is(.nui-button, .nui-icon-button):where(:disabled, [aria-disabled="true"]:not([aria-busy="true"])) { forced-color-adjust: none; background: ButtonFace; color: GrayText; border-color: GrayText; }
   .nui-text-field__control:where(:has(:focus)), .nui-search-field__control:where(:focus-within) { outline: 2px solid Highlight; }
   .nui-switch__track, .nui-checkbox__box, .nui-radio-group__mark, .nui-slider__track, .nui-slider__thumb, .nui-progress, .nui-button__spinner, .nui-segmented-control__indicator, .nui-navigation__indicator, .nui-navigation__badge { forced-color-adjust: none; }
@@ -642,6 +662,7 @@
   .nui-slider__track::after, .nui-progress:where([data-shape]) > .nui-progress__track { background: GrayText; }
   .nui-slider__thumb { background: ButtonText; }
   :is(.nui-switch, .nui-checkbox, .nui-slider):where(:has(:disabled)), .nui-radio-group__option:where(:has(:disabled)) { --_on-bg: GrayText; --_on-fg: Canvas; color: GrayText; }
+  .nui-text-field__arrow { forced-color-adjust: none; background: ButtonText; }
   .nui-toast__progress { color: Highlight; }
   :is(.nui-menu__item, .nui-menu__action):where(:disabled, [aria-disabled="true"]) { color: GrayText; }
   .nui-segmented-control { border: 1px solid ButtonBorder; }

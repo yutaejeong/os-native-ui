@@ -51,6 +51,9 @@ const pairs: [string, string[]][] = [
   ),
 ];
 
+/** 켜진 단추. 이름에 color-가 없다 */
+const selected = ["plain", "secondary", "outline"].map((v): [string, string] => [`button-${v}-fg-selected`, `button-${v}-bg-selected`]);
+
 for (const design of DESIGNS) {
   it.each([false, true])(`${design}: 글자와 면의 대비 (대비 증가 %s)`, (more) => {
     const tokens = readTokens(readFileSync(join(import.meta.dirname, `../src/styles/${design}.css`), "utf8"), more);
@@ -59,6 +62,12 @@ for (const design of DESIGNS) {
         .map(([fg, on]) => ({ name: `${scheme} ${fg} ${on[0]}`, value: contrast(`color-${fg}`, on.map((n) => `color-${n}`), tokens, scheme) }))
         .filter(({ value }) => value < 4.5),
     );
+    for (const scheme of ["light", "dark"] as const)
+      for (const [fg, bg] of selected) {
+        const value = contrast(fg, [bg, "color-bg"], tokens, scheme);
+        // iOS는 강조색 위의 흰 글자라 공식 색의 예외와 같다
+        expect(value, `${scheme} ${fg}`).toBeGreaterThanOrEqual(more || design !== "ios" ? 4.5 : floor.ios!);
+      }
     const bad = low.filter(({ name, value }) => more || !allowed[design]!.test(name) || value < floor[design]! - 0.005);
     expect(bad.map(({ name, value }) => `${name} ${value.toFixed(2)}`)).toEqual([]);
   });

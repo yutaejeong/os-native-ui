@@ -138,7 +138,7 @@ function Face({ item, trigger }: { item: ToolbarItem; trigger?: MenuTriggerProps
     return <IconButton {...common} label={label} title={label} pressed={pressed}>{icon}</IconButton>;
   }
   return (
-    <Button {...common} icon={icon} {...{ "aria-pressed": pressed }}>
+    <Button {...common} icon={icon} pressed={pressed}>
       {label}
     </Button>
   );

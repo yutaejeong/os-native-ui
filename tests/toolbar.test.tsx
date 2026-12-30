@@ -302,6 +302,19 @@ describe("Toolbar", () => {
     to(100);
     expect(visible()).toEqual(["가", "나"]);
   });
+  it("켜고 끄는 단추는 라벨이 보이든 아이콘만 있든 aria-pressed를 갖고, 다른 단추에는 없다", () => {
+    const ui = (pressed: boolean) => (
+      <NativeUI design="android">
+        <Toolbar label="도구" moreLabel="더 보기" items={[{ label: "글자", pressed }, { label: "함께", icon: "R", showLabel: true, pressed }, { label: "아이콘", icon: "R", pressed }, { label: "보통" }, { label: "보통 아이콘", icon: "R" }]} />
+      </NativeUI>
+    );
+    const state = () => ["글자", "함께", "아이콘", "보통", "보통 아이콘"].map((name) => screen.getByRole("button", { name }).getAttribute("aria-pressed"));
+    const { rerender } = render(ui(true));
+    expect(state()).toEqual(["true", "true", "true", null, null]);
+    rerender(ui(false));
+    expect(state()).toEqual(["false", "false", "false", null, null]);
+  });
+
   it("켜고 끄는 단추는 aria-pressed, 라벨이 보이는 것도 같다", async () => {
     show(<Toolbar label="도구" moreLabel="더 보기" items={[{ label: "반복", icon: "R", showLabel: true, pressed: true, onSelect: () => spy(1) }]} />);
     const b = screen.getByRole("button", { name: "반복" });

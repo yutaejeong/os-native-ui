@@ -53,14 +53,24 @@ export function useFormReset(ref: RefObject<HTMLElement | null>, onReset: () => 
   useEffect(() => {
     const listener = (e: Event) => {
       if (!ref.current || !(e.target as Node).contains(ref.current)) return;
-      // 브라우저가 값을 되돌린 다음에 맞춘다
+      // 브라우저가 값을 되돌린 다음에 맞춘다. 그사이 앱이 폼을 없앴을 수 있다
       setTimeout(() => {
-        if (!e.defaultPrevented) latest.current();
+        if (!e.defaultPrevented && ref.current) latest.current();
       });
     };
     document.addEventListener("reset", listener);
     return () => document.removeEventListener("reset", listener);
   }, [ref]);
+}
+
+/**
+ * 제어하는 확인란과 라디오는 폼을 초기화하면 브라우저가 첫 렌더의 상태로 되돌리고 React는 모른다. 지금 상태를 다시 넣는다.
+ * React 19는 폼 action이 끝난 뒤에도 초기화한다
+ */
+export function useKeepChecked(ref: RefObject<HTMLInputElement | null>, checked: boolean | undefined) {
+  useFormReset(ref, () => {
+    if (checked !== undefined) ref.current!.checked = checked;
+  });
 }
 
 /** 닫힌 뒤에도 나가는 애니메이션이 끝날 때까지 그려 둔다 */
