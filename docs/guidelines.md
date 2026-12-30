@@ -1,6 +1,6 @@
 # 공식 가이드라인 정리 (GL, 1라운드)
 
-`src/styles/*.css`의 값을 정할 때 쓰는 기준 문서다. 조사일 2026-12-29, 0.2 추가분(3.19~3.30)은 2026-12-30.
+`src/styles/*.css`의 값을 정할 때 쓰는 기준 문서다. 조사일 2026-12-29, 0.2 추가분(3.19~3.30, 7장 macOS)은 2026-12-30.
 
 ## 0. 읽는 법
 
@@ -16,6 +16,7 @@
 | 디자인 | 쓴 출처 | 한계 |
 |---|---|---|
 | iOS | HIG 본문 | 색, 글자, 터치 영역 외에는 치수를 거의 밝히지 않는다. 컴포넌트 크기와 모션 수치는 대부분 추정이다. |
+| macOS | HIG 본문, AppKit·SwiftUI 문서, WebKit 소스 | 치수와 의미 색의 값은 공식 문서에 거의 없다. 기준은 모두 [7장](#7-macos)에 있다. |
 | Android | Jetpack Compose Material 3 토큰과 기본값, 0.2부터 MDC-Android 문서와 developer.android.com | m3.material.io는 JS로 그려져 본문을 읽지 못했다. 그래서 Material 수치의 등급은 "공식 문서"가 아니라 "공식 소스 코드"다. |
 | Windows | WinUI 3 리소스, Microsoft Learn, fluent2.microsoft.design, Fluent UI React v9 | WinUI와 v9는 값이 다르다. 아래 규칙으로 고른다. |
 
@@ -32,34 +33,36 @@ Fluent 2 공식 사이트가 Windows 경험의 구성 요소로 WinUI를 쓰라�
 
 ## 1. 디자인마다 구조가 달라지는 규칙
 
-| 항목 | iOS | Android | Windows |
-|---|---|---|---|
-| 대화 상자 단추(가로) | 취소 → 기본(끝쪽) | 취소 → 확인(끝쪽) | 확인 → 기타 → 취소(가장 오른쪽) |
-| 대화 상자 단추(세로) | 기본이 맨 위, 취소가 맨 아래 | **확인이 위**, 취소가 아래 | 확인 → 기타 → 취소 |
-| 파괴적 확인 단추 | 채우지 않는다. 빨간 글자 | 규정을 찾지 못함 | 규정을 찾지 못함 |
-| 스위치 | 목록 행 안에서만 | 자유 | 자유 |
-| 체크 상자·라디오 | 표준 컴포넌트 없음 | 있음 | 있음 |
-| 토스트 | 표준 컴포넌트 없음 | 스낵바, 한 번에 하나 | v9 Toast(최대 4개), 지속 상태는 InfoBar |
-| 내비게이션 | 아래 탭 바 → iPad는 위 탭 바/사이드바 | 바 → 레일 → 펼친 레일 | 메뉴 단추 → 아이콘 창 → 펼친 창 |
-| 시트 | 아래 시트, detent, 머리에 취소·완료 | 아래 시트, 손잡이 | 끝쪽 Drawer |
-| 선택 표시 | 색/유리, 목록은 체크 표시 | 알약, 모서리 변화 | 강조색 막대 |
-| 눌림 | 밝기·크기 | 상태 레이어 + 모서리 변화 | 채움색 단계, 글자색 옅어짐 |
-| 입력 라벨 | 필드 위나 행 안 | 떠오르는 라벨 | 필드 위 |
-| 세그먼트 | 미끄러지는 선택면 | 연결된 단추 그룹 | SelectorBar(아래 막대) |
-| 컨텍스트 메뉴의 비활성 항목 | 숨긴다 | 흐리게 [추정] | 흐리게 [추정] |
-| 컨텍스트 메뉴의 단축키 | 보이지 않는다 | 규정을 찾지 못함 | 보일 수 있다 |
-| 전체 화면 시트의 닫기·확인 | 위 앞쪽·위 끝쪽 | 위 앞쪽 X·위 끝쪽 글자 단추 | 위 끝쪽·아래 동작 줄 |
-| 밀기의 기본 방식 | 드러내기 + 끝까지 밀어 실행 | 드러내기 또는 실행 | 방향마다 하나 |
-| 선택 모드에 들어가기 | "선택" 단추 | 길게 누르기 | 모드 없이도 됨 |
-| 선택 모드의 동작 막대 | 아래 [추정] | 위(앱 바 자리) | CommandBar |
-| 당겨서 새로 고침 | 내용이 밀림 | 지시자가 위에 겹침 | 내용이 밀림, 터치만 → 단추 필요 |
-| 도구 막대 넘침 | iPadOS·macOS는 시스템, iPhone은 More 메뉴 | 끝에 넘침 단추 | 저절로 넘침 |
+| 항목 | iOS | Android | Windows | macOS |
+|---|---|---|---|---|
+| 대화 상자 단추(가로) | 취소 → 기본(끝쪽) | 취소 → 확인(끝쪽) | 확인 → 기타 → 취소(가장 오른쪽) | 취소 → 기본(끝쪽) |
+| 대화 상자 단추(세로) | 기본이 맨 위, 취소가 맨 아래 | **확인이 위**, 취소가 아래 | 확인 → 기타 → 취소 | 기본이 맨 위, 취소가 맨 아래 |
+| 파괴적 확인 단추 | 채우지 않는다. 빨간 글자 | 규정을 찾지 못함 | 규정을 찾지 못함 | 파괴적 스타일, 기본 단추로 두지 않는다 |
+| 스위치 | 목록 행 안에서만 | 자유 | 자유 | 강조할 설정, 창 본문에서만 |
+| 체크 상자·라디오 | 표준 컴포넌트 없음 | 있음 | 있음 | 있음. 켜고 끄기의 기본 |
+| 토스트 | 표준 컴포넌트 없음 | 스낵바, 한 번에 하나 | v9 Toast(최대 4개), 지속 상태는 InfoBar | 표준 컴포넌트 없음 |
+| 내비게이션 | 아래 탭 바 → iPad는 위 탭 바/사이드바 | 바 → 레일 → 펼친 레일 | 메뉴 단추 → 아이콘 창 → 펼친 창 | 사이드바(떠 있는 유리 층) + 도구 막대 |
+| 시트 | 아래 시트, detent, 머리에 취소·완료 | 아래 시트, 손잡이 | 끝쪽 Drawer | 창 위에 뜨는 카드, 부모는 어두워짐 |
+| 선택 표시 | 색/유리, 목록은 체크 표시 | 알약, 모서리 변화 | 강조색 막대 | 목록은 강조색 배경 + 흰 글자, 초점 없으면 회색 |
+| 눌림 | 밝기·크기 | 상태 레이어 + 모서리 변화 | 채움색 단계, 글자색 옅어짐 | 밝기 [추정] |
+| 입력 라벨 | 필드 위나 행 안 | 떠오르는 라벨 | 필드 위 | 필드 앞이나 위 |
+| 세그먼트 | 미끄러지는 선택면 | 연결된 단추 그룹 | SelectorBar(아래 막대) | 같은 폭의 칸, 여러 개 고르기도 됨 |
+| 컨텍스트 메뉴의 비활성 항목 | 숨긴다 | 흐리게 [추정] | 흐리게 [추정] | 숨긴다(오려두기·복사·붙이기만 흐리게) |
+| 컨텍스트 메뉴의 단축키 | 보이지 않는다 | 규정을 찾지 못함 | 보일 수 있다 | 보이지 않는다 |
+| 전체 화면 시트의 닫기·확인 | 위 앞쪽·위 끝쪽 | 위 앞쪽 X·위 끝쪽 글자 단추 | 위 끝쪽·아래 동작 줄 | 대응 없음. 카드나 새 창 |
+| 밀기의 기본 방식 | 드러내기 + 끝까지 밀어 실행 | 드러내기 또는 실행 | 방향마다 하나 | 드러내기 + 끝까지 밀어 실행(트랙패드) |
+| 선택 모드에 들어가기 | "선택" 단추 | 길게 누르기 | 모드 없이도 됨 | 모드 없이도 됨 |
+| 선택 모드의 동작 막대 | 아래 [추정] | 위(앱 바 자리) | CommandBar | 도구 막대 |
+| 당겨서 새로 고침 | 내용이 밀림 | 지시자가 위에 겹침 | 내용이 밀림, 터치만 → 단추 필요 | macOS 27부터 있음, 포인터에는 단추 |
+| 도구 막대 넘침 | iPadOS·macOS는 시스템, iPhone은 More 메뉴 | 끝에 넘침 단추 | 저절로 넘침 | 시스템이 만든다 |
 
 근거는 각 컴포넌트 절에 있다.
 
 ---
 
 ## 2. 공통 기준
+
+2장과 3장은 iOS, Android, Windows의 기준이다. macOS는 [7장](#7-macos)에 따로 있다.
 
 ### 2.1 색 — iOS
 
@@ -970,3 +973,307 @@ README에서 "Apple·Google·Microsoft 공식"으로 읽힐 표현을 쓰지 않
 10. 목록 순서를 키보드로 바꾸는 공식 단축키(세 디자인 모두).
 11. Android 메뉴를 좁은 화면에서 아래 시트로 바꾸라는 규정, 스낵바에 진행 막대를 넣는 규정.
 12. 같은 일을 알리는 토스트를 제자리에서 바꿔도 된다는 명시적 규정(세 디자인 모두).
+13. macOS의 어두운 모드 의미 색, 창 배경색, macOS 26 이후의 조작 높이·모서리, 메뉴 줄·도구 막대·알림 창의 치수, 초점 고리의 두께.
+14. 터치 화면이 있는 Mac에서 Chrome이 주는 `maxTouchPoints`. macOS 구현 전체를 실제 Mac과 Safari에서 확인하지 않았다.
+
+---
+
+## 7. macOS
+
+0.2에서 더한 네 번째 디자인 `macos`의 기준이다. 조사일 2026-12-30. 앞 장의 번호를 바꾸지 않으려고 한 장으로 묶었다. 공통 기준은 7.1~7.9, 컴포넌트는 3장과 같은 순서로 7.10에 있다.
+
+> **실제 Mac과 Safari에서 확인하지 않았다.** 아래는 문서와 소스 코드를 읽은 결과다.
+
+### 7.1 출처와 한계
+| 출처 | 쓴 곳 | 한계 |
+|---|---|---|
+| HIG 본문 | 글자, 조작 영역, 규칙 | 색의 역할은 이름만 있고 값이 없다. 컴포넌트 치수도 거의 없다. |
+| AppKit·SwiftUI 문서 | 동작, 단추 배치, 지원 여부 | 모양의 치수가 없다. |
+| WebKit 소스 | 의미 색, 조작 크기 | **웹 폼 컨트롤의 값**이다. AppKit 앱의 값과 같다는 보장이 없다. |
+
+WebKit 링크는 모두 커밋 `8c024a5`에 고정했다. 색은 WebKit 시험의 기준 결과([control-colors][wk-colors])에서 읽었고 **밝은 모드뿐**이다. 어두운 모드는 소스에 상수로 적힌 것만 있다.
+
+### 7.2 어떤 기기를 macOS로 볼 것인가
+| 경우 | `maxTouchPoints` | 근거 |
+|---|---|---|
+| Mac의 Safari | 항상 0 | [WebKit Navigator.cpp][wk-nav] [공식 소스 코드] |
+| iPad의 Safari(데스크톱 사이트) | 5 | 위와 같음. UA는 `Macintosh`로 온다. |
+| 터치 화면이 있는 Mac의 Firefox 164 이상(macOS 27) | **5** | [Mozilla 버그 2101798](https://bugzilla.mozilla.org/show_bug.cgi?id=2101798). Mozilla의 공개 기록이다. |
+| 터치 화면이 있는 Mac의 Chrome | [확인 못 함] | |
+
+- `Macintosh`이고 터치 지점이 2 이상이면 iPad라는 규칙만으로는 터치 화면이 있는 Mac의 Firefox가 `ios`로 잘못 간다.
+- 권장: UA에 `Firefox/`나 `Chrome/`가 있는 `Macintosh`는 터치 지점 수와 상관없이 `macos`로 본다. iPad용 Firefox와 Chrome이 그 이름을 쓰지 않는다는 전제이며 실기기에서는 [확인 못 함].
+- 터치 화면이 있는 Mac에서도 크기와 밀도는 그대로 두고 누르는 영역만 넓힌다. 길게 누르기는 컨텍스트 메뉴다. 가리켜야만 나오는 필수 조작은 그 자리를 누르면 나오게 한다. [HIG designing-for-macos](https://developer.apple.com/design/human-interface-guidelines/designing-for-macos) [HIG gestures](https://developer.apple.com/design/human-interface-guidelines/gestures) [공식 문서]
+
+### 7.3 글자
+[HIG typography](https://developer.apple.com/design/human-interface-guidelines/typography) [공식 문서]
+
+| 스타일 | 크기/줄 | 굵기 → 강조 | 스타일 | 크기/줄 | 굵기 → 강조 |
+|---|---|---|---|---|---|
+| Large Title | 26/32 | 400 → 700 | Body | **13/16** | 400 → 600 |
+| Title 1 | 22/26 | 400 → 700 | Callout | 12/15 | 400 → 600 |
+| Title 2 | 17/22 | 400 → 700 | Subheadline | 11/14 | 400 → 600 |
+| Title 3 | 15/20 | 400 → 600 | Footnote | 10/13 | 400 → 600 |
+| Headline | 13/16 | 700 → 800 이상(Heavy) | Caption 1 / 2 | 10/13 | 400 → 500 / 500 → 600 |
+
+- 기본 13pt, **최소 10pt**. macOS는 Dynamic Type을 지원하지 않는다. 웹에서는 브라우저의 글자 크기 설정을 따르도록 `rem`을 유지한다.
+- SF Pro 자간(pt): 10 `+.12`, 11 `+.06`, 12 `0`, 13 `−.08`, 15 `−.23`, 17 `−.43`, 22 `−.26`, 26 `+.22`. 2.4의 iOS와 같은 까닭으로 `letter-spacing: normal`을 권장한다.
+- 이 패키지의 역할 대응(이름은 패키지의 것이고 크기만 공식 값이다): `caption` 10/13, `label` 11/14, `body` 13/16, `title` 15/20 굵기 600, `display` 26/32 굵기 700. [추정: 공식 수치 없음]
+
+### 7.4 색
+시스템 색(파랑, 빨강 등)의 값은 iOS와 같은 표를 쓴다(2.1). [HIG color](https://developer.apple.com/design/human-interface-guidelines/color) [공식 문서]
+
+의미 색의 이름과 쓰임은 HIG에 있고 값은 없다. 값은 WebKit에서 가져왔다. [control-colors][wk-colors] [RenderThemeMac][wk-mac] [공식 소스 코드]
+
+| 역할(AppKit 이름) | 밝음 | 어두움 |
+|---|---|---|
+| labelColor | `rgba(0,0,0,.847)` | [확인 못 함] |
+| secondaryLabelColor | `rgba(0,0,0,.498)` | [확인 못 함] |
+| tertiaryLabelColor | `rgba(0,0,0,.26)` | [확인 못 함] |
+| quaternaryLabelColor | `rgba(0,0,0,.098)` | [확인 못 함] |
+| placeholderTextColor | `rgba(0,0,0,.247)` | [확인 못 함] |
+| separatorColor | `rgba(0,0,0,.098)` | [확인 못 함] |
+| gridColor | `rgb(230,230,230)` | [확인 못 함] |
+| textBackgroundColor, controlBackgroundColor | `#ffffff` | [확인 못 함] |
+| alternatingContentBackgroundColors | `#ffffff`, `rgb(244,245,245)` | [확인 못 함] |
+| selectedContentBackgroundColor(초점 있음) | `rgb(0,99,225)` | `rgb(0,88,208)` |
+| alternateSelectedControlTextColor(그 위 글자) | `#ffffff` | [확인 못 함] |
+| unemphasizedSelectedContentBackgroundColor(초점 없음) | `rgb(220,220,220)` | [확인 못 함] |
+| selectedTextBackgroundColor | `rgba(128,188,254,.6)` | `rgba(63,99,139,.8)` |
+| controlAccentColor | `rgb(0,122,255)` | `rgb(0,122,255)` |
+| 초점 고리 | `rgb(0,103,244)` | `rgb(26,169,255)` |
+| windowBackgroundColor | [확인 못 함] | [확인 못 함] |
+
+- 강조색, 선택 배경, 글자 선택 배경, 초점 고리는 WebKit이 사용자 설정을 웹에 드러내지 않으려고 박아 둔 값이다. 사용자가 고른 강조색은 웹에서 읽을 수 없다.
+- WebKit의 강조색 `rgb(0,122,255)`과 지금 HIG의 시스템 파랑 `#0088ff`는 다르다. 한 화면에서 섞지 않는다.
+- placeholder(.247)와 tertiary(.26)는 흰 바탕에서 4.5:1에 못 미친다. 꼭 읽어야 하는 글에는 쓰지 않는다. `prefers-contrast: more`에서는 더 진하게 한다.
+- 앱의 강조색은 사용자가 시스템 설정에서 "여러 색상"을 고른 때에만 쓰이고, 다른 색을 고르면 사용자의 색이 앞선다. [HIG color](https://developer.apple.com/design/human-interface-guidelines/color) [공식 문서]
+
+### 7.5 재질과 창
+[HIG materials](https://developer.apple.com/design/human-interface-guidelines/materials) [HIG windows](https://developer.apple.com/design/human-interface-guidelines/windows) [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass) [공식 문서]
+
+- Liquid Glass는 조작과 내비게이션 층에만 쓴다: 도구 막대, 사이드바, 메뉴, 팝오버, 시트, 알림 창. **내용 층(목록, 카드, 표)에는 쓰지 않는다.** 유리 위에 유리를 겹치지 않는다.
+- 사이드바처럼 큰 면은 더 불투명하다.
+- 강조는 글자가 아니라 배경 색으로 하고, 한 줄에서 한 조작에만 색을 준다.
+- 앞에 있지 않은 창은 재질을 쓰지 않아 가라앉아 보인다. 웹에서는 `window`의 focus·blur로 흉내 낼 수 있으나 필수는 아니다.
+- 모서리는 담는 요소와 중심이 같게(concentric) 맞춘다. 안쪽 반지름 = 바깥 반지름 − 여백.
+- 투명도를 줄이는 설정이면 불투명하게 바꾼다. 흐림 정도, 채움 투명도, 그림자는 [추정: 공식 수치 없음].
+
+### 7.6 조작 크기와 모서리
+| 항목 | 값 | 등급 |
+|---|---|---|
+| 기본 조작 영역 | **28×28pt** | [HIG accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) [공식 문서] |
+| 최소 조작 영역 | **20×20pt** | 위와 같음 |
+| 크기 단계 | mini, small, regular(기본), large, extraLarge | [NSControl.ControlSize](https://developer.apple.com/documentation/appkit/nscontrol/controlsize-swift.enum) [공식 문서]. 단계별 높이는 적혀 있지 않다. |
+| 단추 높이(예전 크기) mini / small / regular / large | 13 / 16 / 20 / 28 | [RenderThemeMac][wk-mac] [공식 소스 코드] |
+| pop-up button 높이(예전 크기), 같은 순서 | 15 / 18 / 21 / 24 | 위와 같음 |
+| 단추 모서리 | 6 | [RenderThemeCocoa][wk-cocoa] [공식 소스 코드] |
+| 글자 칸 모서리 | 5 | 위와 같음 |
+| macOS 26 이후의 단추 높이 | [확인 못 함] | 구현 후보: 기본 28, 큰 것 36 [추정: 공식 수치 없음] |
+
+- macOS 26에서 조작의 치수가 바뀌었다. 예전 치수는 [`prefersCompactControlSizeMetrics`](https://developer.apple.com/documentation/appkit/nsview/preferscompactcontrolsizemetrics)를 켜야 나온다 [공식 문서]. 그러므로 위의 예전 높이를 "지금의 macOS 값"이라고 부르지 않는다.
+- 단추 모양은 시스템이 정하며 캡슐, 원, 둥근 사각형을 고를 수 있다. 크기마다 어느 모양인지는 문서에 없다. [ButtonBorderShape](https://developer.apple.com/documentation/swiftui/buttonbordershape) [공식 문서]
+- 작은 조작은 보이는 크기를 유지하고 누르는 영역을 넓힌다. WCAG 2.2의 24×24(2.5.8)도 함께 맞추기를 권장한다.
+
+### 7.7 초점과 키보드
+[HIG focus-and-selection](https://developer.apple.com/design/human-interface-guidelines/focus-and-selection) [HIG keyboards](https://developer.apple.com/design/human-interface-guidelines/keyboards) [공식 문서]
+
+- 글자 칸과 검색 칸은 **초점 고리**, 목록과 컬렉션은 **강조 배경**으로 초점을 나타낸다.
+- 단추, 스위치, 슬라이더는 사용자가 전체 키보드 접근(Control-F1)을 켰을 때 초점을 받는다. 웹 패키지는 이 설정을 읽을 수 없으므로 **항상 Tab으로 닿고 초점 고리를 보인다.**
+- 고리의 색은 7.4의 값, 두께는 [추정: 공식 수치 없음]이며 후보는 3px이다. WebKit은 시스템에 두께를 맡긴다. 컨트롤 바깥에 그려 배경과 3:1 이상 차이 나게 한다.
+- 표준 단축키: Return 기본 단추, Esc와 ⌘. 취소, ⌘, 설정, ⌥⌘F 검색 칸, ⌘A 모두 고르기. 표준 단축키를 다른 뜻으로 쓰지 않는다. 브라우저가 쓰는 단축키(⌘W, ⌘R, ⌘T 등)는 가로채지 않는다.
+
+### 7.8 포인터와 누르는 방법
+[HIG pointing-devices](https://developer.apple.com/design/human-interface-guidelines/pointing-devices) [공식 문서]
+
+- 포인터는 기본이 화살표다. **단추에 손가락 모양을 쓰지 않는다.** 손가락은 링크, I-beam은 글자, 편 손·쥔 손은 끌기에 쓴다.
+- 트랙패드의 표준 동작(두 손가락으로 페이지 넘기기 등)을 다른 뜻으로 바꾸지 않는다.
+- 단추 위로 가리켰을 때의 배경 변화는 HIG에 규정이 없다. 도구 막대 항목과 메뉴 항목 외에는 넣지 않기를 권장한다. [추정: 공식 수치 없음]
+
+### 7.9 모션과 비활성
+- 모션의 시간과 곡선은 공개되지 않았다. [추정: 공식 수치 없음] 동작 줄이기 설정이면 이동과 크기 변화를 없애고 흐려짐만 남긴다. [HIG motion](https://developer.apple.com/design/human-interface-guidelines/motion) [공식 문서]
+- 비활성: 스위치, 체크박스와 라디오의 테두리는 불투명도 `.5`. [RenderThemeCocoa][wk-cocoa] [공식 소스 코드] 나머지는 [추정: 공식 수치 없음].
+
+### 7.10 컴포넌트
+
+#### Button (3.1)
+| 역할 | AppKit | 규칙 |
+|---|---|---|
+| 주 동작 | push button, 기본 단추 | 강조색 배경. 한 보기에 1~2개. Return에 반응한다. |
+| 보통 | push button | 회색 채움 |
+| 파괴적 | destructive | **기본 단추로 두지 않는다.** |
+| 도구 막대 | toolbar | 테두리 없음 |
+
+- 중요한 단추를 크기로 구별하지 않고 스타일로 구별한다. 다른 창이나 추가 입력으로 이어지면 라벨 끝에 `…`. [HIG buttons](https://developer.apple.com/design/human-interface-guidelines/buttons) [공식 문서]
+- 하지 말 것: 두 줄이 아닌데 높이를 늘린 단추, 여러 단추에 강조색.
+- 접근성: 이름은 라벨, 기호만 있으면 `aria-label`과 툴팁. 눌림을 색만으로 나타내지 않는다.
+
+#### IconButton (3.2)
+- 도구 막대에서는 테두리 없는 기호, 목록 아래 추가·삭제에는 square(gradient) button을 쓴다. square button은 창 틀에 두지 않고 글자를 넣지 않는다. [HIG buttons](https://developer.apple.com/design/human-interface-guidelines/buttons) [공식 문서]
+- 가리키면 뜻을 알리는 툴팁을 보인다. 도움말 단추(물음표)는 창마다 하나.
+- 크기 28×28, 최소 20×20(7.6).
+
+#### TextField (3.3)
+- 자리표시 글은 입력하면 사라지므로 라벨을 따로 둔다. 라벨은 칸 앞이나 위. 칸의 너비는 예상 입력 길이에 맞춘다. 잘린 글은 가리키면 전체를 보인다. 비밀번호는 가린다. [HIG text-fields](https://developer.apple.com/design/human-interface-guidelines/text-fields) [공식 문서]
+- 목록과 직접 입력을 함께 쓰면 combo box다. 끝쪽의 지우기 단추는 iOS·iPadOS 규정이므로 macOS에서 필수가 아니다.
+- 모서리 5(7.6). 높이는 [추정: 공식 수치 없음].
+- 접근성: 오류는 글로 적고 `aria-describedby`로 잇는다. 검사는 다른 칸으로 옮길 때(계정·비밀번호는 옮기기 전에).
+
+#### SearchField (3.4)
+- 돋보기, 지우기 단추, 자리표시 글. 자리는 도구 막대의 **끝쪽**, 사이드바를 거를 때는 사이드바의 **맨 위**. 입력하는 동안 바로 찾는다. 범위를 좁히는 막대(scope bar)는 넓은 범위가 기본값. [HIG search-fields](https://developer.apple.com/design/human-interface-guidelines/search-fields) [공식 문서]
+- Esc로 지우고 ⌥⌘F로 초점을 옮긴다(7.7).
+
+#### Switch (3.5)와 Checkbox (3.6)
+[HIG toggles](https://developer.apple.com/design/human-interface-guidelines/toggles) [공식 문서]
+
+| | 스위치 | 체크박스 |
+|---|---|---|
+| 쓰임 | 강조할 설정, 다른 설정 묶음을 켜고 끔 | 보통의 켜고 끄기, 계층이 있는 설정, 여러 개 고르기 |
+| 묶음 폼의 한 행 | mini 스위치 | 가능 |
+| 자리 | 창 본문만. 도구 막대·상태 막대 금지 | 같음 |
+| 섞인 상태 | 언급 없음 | 가로줄 |
+
+- 이미 있는 체크박스를 스위치로 바꾸지 않는다. 체크박스의 라벨은 끝쪽, 하위 항목은 들여 쓴다.
+
+| 치수 | 값 | 등급 |
+|---|---|---|
+| 스위치 트랙 비율 | 64:28(높이 18이면 폭 약 41) | [RenderThemeCocoa][wk-cocoa] [공식 소스 코드] |
+| 스위치 thumb 폭 | 트랙 폭의 38/64, 둥근 알약 | 위와 같음. 모서리 비율은 공개 소스에 없다. |
+| 체크박스 | 16×16, 모서리 5.5, 테두리 1.5 | 위와 같음 |
+
+- 접근성: `role="switch"` 또는 체크박스 의미를 유지하고, 섞인 상태는 `aria-checked="mixed"`. 켜짐을 색만으로 나타내지 않는다.
+
+#### RadioGroup (3.7)
+- 서로 배타적인 2~5개. 더 많으면 pop-up button. 켜고 끄기 하나에는 체크박스를 쓴다. [HIG toggles](https://developer.apple.com/design/human-interface-guidelines/toggles) [공식 문서]
+- 지름 16, 테두리 1.5. [RenderThemeCocoa][wk-cocoa] [공식 소스 코드]
+
+#### Slider (3.8)
+- 선형 thumb는 좁은 알약 모양(narrow lozenge)이고, 최솟값에서 thumb까지 색을 채운다. 눈금(tick)을 둘 수 있고 양 끝에는 그림이나 글자를 둔다. 앞에 소개 라벨. 바뀌는 동안 바로 반영한다. [HIG sliders](https://developer.apple.com/design/human-interface-guidelines/sliders) [공식 문서]
+- thumb 24×16, 트랙 두께 8. [RenderThemeCocoa][wk-cocoa] [공식 소스 코드]
+- 접근성: 화살표 키로 움직이고 `aria-valuetext`로 단위를 읽힌다. 정확한 값이 필요하면 글자 칸과 stepper를 함께 둔다.
+
+#### SegmentedControl (3.9)
+- 하나 고르기뿐 아니라 **여러 개 고르기**와 바로 실행하는 단추 묶음도 된다. 칸의 폭을 같게 하고, 넓은 화면에서 5~7개까지. 글자와 그림을 섞지 않는다. [HIG segmented-controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls) [공식 문서]
+- 창 본문에서 화면을 바꾸는 데에는 tab view(6개까지), 도구 막대와 inspector에서는 세그먼트를 쓴다. [HIG tab-views](https://developer.apple.com/design/human-interface-guidelines/tab-views) [공식 문서]
+- 높이와 모서리는 [추정: 공식 수치 없음].
+
+#### List / ListItem (3.10)
+[HIG lists-and-tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables) [공식 문서]
+
+| 상태 | 배경 | 글자 |
+|---|---|---|
+| 선택, 목록에 초점 있음 | selectedContentBackground | 흰색 |
+| 선택, 초점 없음 또는 창이 뒤에 있음 | unemphasizedSelectedContentBackground | 보통 글자색 |
+
+- 근거: [HIG focus-and-selection](https://developer.apple.com/design/human-interface-guidelines/focus-and-selection), [unemphasizedSelectedContentBackgroundColor](https://developer.apple.com/documentation/appkit/nscolor/unemphasizedselectedcontentbackgroundcolor) [공식 문서]. 값은 7.4.
+- 편집 모드 없이 고른다. 여러 열이면 교차 색을 쓸 수 있고, 열 제목을 누르면 정렬, 다시 누르면 반대로. 계층은 펼침 삼각형.
+- 행 높이: `NSTableView.rowHeight`의 기본값은 `16`이지만 크기 방식이 custom일 때만 쓰인다. [rowHeight](https://developer.apple.com/documentation/appkit/nstableview/rowheight) [공식 문서] macOS 26부터 목록·표·폼의 행 높이와 여백이 커졌고 수치는 없다. [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass) [공식 문서] 구현 후보 한 줄 28, 두 줄 44. [추정: 공식 수치 없음]
+- 묶음 머리글은 전부 대문자로 쓰지 않는다.
+
+#### Card (3.11)
+- 표준 카드가 없다. 비슷한 것은 묶음 상자(box)다. 내용 층이므로 유리를 쓰지 않는다. 상자 안에 상자를 겹치지 않는다. [HIG boxes](https://developer.apple.com/design/human-interface-guidelines/boxes) [공식 문서] 치수는 [추정: 공식 수치 없음].
+
+#### Dialog (3.12)
+[HIG alerts](https://developer.apple.com/design/human-interface-guidelines/alerts) [NSAlert.addButton](https://developer.apple.com/documentation/appkit/nsalert/addbutton(withtitle:)) [공식 문서]
+
+- 단추는 셋까지. **첫 단추가 오른쪽 끝**이고 왼쪽으로 이어진다. 취소는 왼쪽. 세로로 쌓으면 기본이 맨 위, 취소가 맨 아래.
+- 첫 단추는 Return, `Cancel`은 Esc. 취소를 기본 단추로 만들지 않는다.
+- 파괴적 동작이 있으면 취소를 반드시 둔다. 사용자가 뜻하지 않았을 파괴에만 파괴적 스타일을 쓰고 기본 단추로 두지 않는다. "휴지통 비우기"처럼 사용자가 고른 일은 보통 단추로 두고 Return으로 확인하게 한다.
+- 앱 아이콘이 붙는다. 웹에서는 앱이 자기 아이콘을 넣을 때만 보인다. 주의 기호는 드물게.
+- 바깥을 눌러 닫히는지는 규정이 없다. 모달이므로 닫지 않기를 권장한다. 너비와 글 정렬은 [추정: 공식 수치 없음], 너비 후보 260.
+- 접근성: `role="alertdialog"`, 초점 가두기, 닫으면 연 요소로 되돌리기.
+
+#### Sheet (3.13, 3.20)
+[HIG sheets](https://developer.apple.com/design/human-interface-guidelines/sheets) [beginSheet](https://developer.apple.com/documentation/appkit/nswindow/beginsheet(_:completionhandler:)) [공식 문서]
+
+- **아래에서 올라오는 시트가 아니다.** 부모 창 위에 뜨는 둥근 카드이고 부모는 어두워진다. 언제나 모달이다. 손잡이와 detent는 없다.
+- 한 번에 하나. 다음 시트는 앞의 것이 닫힌 뒤에 뜬다. 창 제목 줄을 보이지 않는다.
+- 완료를 두면 취소(또는 뒤로)도 둔다. 셋을 함께 두지 않는다. 단추의 자리는 HIG 본문에서 macOS만의 규정을 찾지 못했다. 알림 창처럼 아래 끝쪽을 권장한다. [추정: 공식 수치 없음]
+- 전체 화면 시트(3.20)는 macOS에 맞는 대응이 없다. 복잡한 일은 새 창, 웹에서는 큰 카드로 둔다.
+- 보면서 되풀이해 입력하는 일은 시트가 아니라 panel(모달 아님).
+
+#### Menu (3.14, 3.25)
+[HIG menus](https://developer.apple.com/design/human-interface-guidelines/menus) [공식 문서]
+
+- 못 쓰는 항목은 **흐리게 보인다**(컨텍스트 메뉴와 다르다). 단축키는 항목에 함께 적는다. 켜짐은 체크 표시. 추가 입력이 필요하면 `…`.
+- 아이콘은 흔한 동작에 쓰고, 한 묶음 안에서는 모두 있거나 모두 없게 한다. 메뉴는 유리 재질. [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass) [공식 문서]
+- 하위 메뉴는 한 단계, 다섯 개쯤까지, 라벨 끝에 꺾쇠. 빠른 동작을 가로로 늘어놓는 [palette](https://developer.apple.com/documentation/appkit/nsmenu/presentationstyle-swift.enum) 방식과 [배지](https://developer.apple.com/documentation/appkit/nsmenuitembadge), 묶음 머리글이 있다. [공식 문서]
+- 팝오버는 여는 요소를 화살표로 가리키고 바깥을 누르면 닫힌다. 한 번에 하나, 경고에 쓰지 않는다. [HIG popovers](https://developer.apple.com/design/human-interface-guidelines/popovers) [공식 문서]
+- 줄 높이, 강조 모양, 모서리는 [추정: 공식 수치 없음]. 후보: 줄 24, 강조는 강조색 배경에 흰 글자.
+- 접근성: `menu`·`menuitemcheckbox`, 위아래 화살표, 오른쪽으로 하위 메뉴 열기, 글자로 찾기, Esc.
+
+#### Navigation: 사이드바 (3.15, 3.30)
+[HIG sidebars](https://developer.apple.com/design/human-interface-guidelines/sidebars) [공식 문서]
+
+- 내용 위에 떠 있는 유리 층이고 내용이 그 아래로 이어진다. 두 단계까지. 아이콘은 강조색. 아래 탭 바는 macOS에 없다.
+- 숨기고 다시 꺼낼 수 있게 하되 처음부터 숨기지 않는다. 창이 좁아지면 저절로 숨길 수 있다. 아래쪽에 중요한 것을 두지 않는다.
+- 행 높이, 글자, 아이콘 크기는 사용자가 고른 small·medium·large를 따르고 수치는 없다. 기본 폭의 비율은 창의 `0.15`. [NSSplitViewItem](https://developer.apple.com/documentation/appkit/nssplitviewitem/init(sidebarwithviewcontroller:)) [공식 문서] 구현 후보: 폭 220, 행 28. [추정: 공식 수치 없음]
+- 선택은 목록과 같이 초점 있음·없음 두 가지 색(7.4).
+- 레일 머리(3.30)에 맞는 요소는 없다. 주 동작은 도구 막대의 끝쪽에 둔다.
+
+#### AppBar와 Toolbar (3.16, 3.29)
+[HIG toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars) [공식 문서]
+
+| 자리 | 넣는 것 |
+|---|---|
+| 앞쪽 | 뒤로, 사이드바 단추, 제목 |
+| 가운데 | 자주 쓰는 조작. 좁아지면 넘침 메뉴로 접힌다 |
+| 끝쪽 | inspector, 검색, 더 보기, 주 동작 하나 |
+
+- 제목은 조작과 한 줄에 둘 수 있고 15자 미만. 앱 이름을 제목으로 쓰지 않는다. 항목에 테두리를 두지 않는다. 묶음은 셋까지.
+- 비슷한 일끼리 한 유리 배경에 묶고, 한 배경 안에 글자와 그림을 섞지 않는다. [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass) [공식 문서]
+- 넘침 메뉴는 시스템이 만든다. 웹에서는 패키지가 대신한다. 도구 막대에만 있는 명령을 두지 않는다.
+- iOS의 큰 제목이 줄어드는 동작을 옮기지 않는다. 높이는 [추정: 공식 수치 없음], 후보 52.
+
+#### Toast (3.17, 3.27)
+- **표준 요소가 없다.** 앱이 앞에 있을 때 시스템 알림은 뜨지 않으므로 HIG는 배지를 바꾸거나 화면 안의 내용을 조용히 갱신하라고 한다. [HIG notifications](https://developer.apple.com/design/human-interface-guidelines/notifications) [공식 문서]
+- 꼭 알아야 할 오류는 알림 창으로. 자리, 시간, 최대 개수는 [추정: 공식 수치 없음]. 권장: 위 끝쪽에 두어 창 아래쪽을 피한다.
+- 진행을 보이는 토스트도 규정이 없다. 접근성은 3.17과 3.27을 따른다.
+
+#### Progress (3.18)
+- 막대와 원형 모두 끝을 모르는 상태를 나타낼 수 있다. 배경 작업과 좁은 자리에는 spinner를 쓰고 라벨을 붙이지 않는다. 진행 중에 막대와 원형을 바꾸지 않는다. 멈출 수 있으면 취소를 둔다. [HIG progress-indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators) [공식 문서]
+- 막대 두께 8, 모서리 4. 동작 줄이기에서는 불투명도 .3~.6 사이로 깜박인다. [RenderThemeCocoa][wk-cocoa] [공식 소스 코드]
+- 눈에 보이는 라벨이 없어도 `aria-label`은 둔다.
+
+#### ContextMenu (3.19)
+- 여는 방법: 보조 클릭, **Control+클릭**, 터치 화면이 있는 Mac에서는 길게 누르기. 키보드로도 열 수 있어야 한다. [HIG context-menus](https://developer.apple.com/design/human-interface-guidelines/context-menus) [공식 문서]
+- 못 쓰는 항목은 **숨긴다**(오려두기·복사·붙이기만 흐리게). **단축키를 보이지 않는다.** 묶음은 셋쯤까지, 하위 메뉴 한 단계. 모든 항목을 본 화면에서도 쓸 수 있게 한다.
+- 대상의 미리 보기를 띄우지 않는다. [contextMenu](https://developer.apple.com/documentation/swiftui/view/contextmenu(menuitems:)) [공식 문서]
+- 맨 위 동작은 같은 항목의 밀기 동작과 맞춘다. [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass) [공식 문서]
+- 웹에서 Control+클릭은 `contextmenu` 이벤트로 온다. 별도로 처리해 두 번 열지 않는다.
+
+#### Select (3.21)
+- **pop-up button**. 서로 배타적인 평평한 목록이고 쓸모 있는 기본값을 둔다. 앞에 소개 라벨. 동작 목록, 여러 개 고르기, 하위 메뉴에는 pull-down button을 쓴다. [HIG pop-up-buttons](https://developer.apple.com/design/human-interface-guidelines/pop-up-buttons) [HIG pull-down-buttons](https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons) [공식 문서]
+- 지금 값에 체크 표시. 열린 목록이 지금 항목을 단추 위에 겹치는지는 HIG에 없다. [확인 못 함]
+
+#### SwipeActions (3.22)
+- **macOS에도 있다.** 트랙패드로 행을 가로로 밀면 양쪽 끝에 동작이 드러난다. [NSTableViewRowAction](https://developer.apple.com/documentation/appkit/nstableviewrowaction) SwiftUI에서는 끝까지 밀면 첫 동작이 실행되고 끌 수 있다(macOS 12 이상). [swipeActions](https://developer.apple.com/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content:)) [공식 문서]
+- 마우스로 끌어서 미는 동작은 문서에 없다. 마우스 사용자를 위해 같은 동작을 컨텍스트 메뉴와 단추에도 둔다.
+- 웹에서 가로 `wheel`은 브라우저의 뒤로 가기와 부딪힌다. 트랙패드 표준 동작을 빼앗지 않는다(7.8).
+
+#### 선택 모드 (3.23)
+- 편집 모드가 없다. 누르면 하나, ⌘ 누르면 더하고 빼기, ⇧ 누르면 범위. 고른 것에 쓰는 명령은 도구 막대와 컨텍스트 메뉴에 둔다. ⌘·⇧ 동작은 널리 쓰이는 관례이고 이번에 원문은 [확인 못 함].
+- 터치에서는 누르면 고르고 두 번 누르면 연다. [HIG gestures](https://developer.apple.com/design/human-interface-guidelines/gestures) [공식 문서]
+
+#### PullToRefresh (3.24)
+- macOS 27부터 당겨서 새로 고침이 있다. [NSRefreshController](https://developer.apple.com/documentation/appkit/nsrefreshcontroller) [공식 문서] macOS 26까지는 AppKit에 같은 요소가 없었다.
+- 포인터 환경에서는 새로 고침 **단추를 기본**으로 두고, 터치일 때만 당기기를 더하기를 권장한다. 표준 단축키 표에는 새로 고침이 없다.
+
+#### 켜고 끄는 Button (3.26)
+- 켜짐은 배경 채움으로 나타낸다. 그림이나 채움 모양도 함께 바꿔 색에만 기대지 않는다. 툴바에서는 스위치·체크박스 대신 이것을 쓴다. [HIG toggles](https://developer.apple.com/design/human-interface-guidelines/toggles) [공식 문서]
+
+#### 순서 바꾸기 (3.28)
+- 손잡이 없이 행을 바로 끈다. 옮길 자리에 삽입 표시를 보이고, 놓을 수 없는 자리에서는 포인터로 알린다. Option을 누르면 복사. [HIG drag-and-drop](https://developer.apple.com/design/human-interface-guidelines/drag-and-drop) [공식 문서] 손잡이가 없어도 된다는 것은 문장이 아니라 해석이다. [추정: 공식 수치 없음]
+- 키보드로 옮기는 방법은 공식 단축키가 없어 3.28의 방식을 따른다.
+
+### 7.11 다른 디자인에서 옮겨 오지 말 것
+1. iOS의 아래 시트, 손잡이, 아래 탭 바, 큰 제목 접힘, 44pt 조작 크기
+2. 단추 위의 손가락 포인터와 누를 때 크게 줄어드는 효과
+3. 컨텍스트 메뉴의 단축키와 비활성 항목
+4. 내용 층의 유리
+5. 창을 흉내 낸 신호등 단추, Apple 로고, SF Symbols와 비슷한 그림(5.3)
+
+[wk-mac]: https://github.com/WebKit/WebKit/blob/8c024a585bf4847b2dd039bd8e748788b8ebb1df/Source/WebCore/rendering/mac/RenderThemeMac.mm
+[wk-cocoa]: https://github.com/WebKit/WebKit/blob/8c024a585bf4847b2dd039bd8e748788b8ebb1df/Source/WebCore/rendering/cocoa/RenderThemeCocoa.mm
+[wk-nav]: https://github.com/WebKit/WebKit/blob/8c024a585bf4847b2dd039bd8e748788b8ebb1df/Source/WebCore/page/Navigator.cpp
+[wk-colors]: https://github.com/WebKit/WebKit/blob/8c024a585bf4847b2dd039bd8e748788b8ebb1df/LayoutTests/platform/mac/fast/css/apple-system-control-colors-expected.txt
