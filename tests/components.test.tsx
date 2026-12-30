@@ -471,6 +471,27 @@ describe("Navigation", () => {
     expect(root.dataset.state).toBeUndefined();
     expect(document.activeElement).toBe(toggle);
   });
+  it.each([
+    ["항목이 숨으면 여닫는 단추로 돌아온다", false, false, "메뉴"],
+    ["항목이 그대로 보이면 남는다", true, false, "홈"],
+    ["앱이 옮긴 초점은 건드리지 않는다", false, true, "내용"],
+  ])("창에서 고른 뒤의 초점: %s", async (_, visible, moves, expected) => {
+    // jsdom에는 배치가 없다
+    vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue((visible ? [new DOMRect(0, 0, 10, 10)] : []) as unknown as DOMRectList);
+    const { container } = show(
+      <Navigation label="주 메뉴" items={items} toggleLabel="메뉴" onValueChange={() => moves && role("button", "내용").focus()}>
+        <button>내용</button>
+      </Navigation>,
+    );
+    const root = container.querySelector<HTMLElement>(".nui-navigation")!;
+    root.querySelectorAll<HTMLElement>(".nui-navigation__label").forEach((n) => (n.style.display = "none"));
+    await userEvent.click(role("button", "메뉴"));
+    if (root.dataset.state !== "expanded") await userEvent.click(role("button", "메뉴"));
+    role("button", "홈").focus();
+    await userEvent.keyboard("{Enter}");
+    expect(root.dataset.state).toBeUndefined();
+    expect(document.activeElement).toBe(role("button", expected));
+  });
   it("iOS에서 끌어 놓으면 누른 것과 같다", () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 200, 50));
     const onValueChange = vi.fn((_, e) => e.preventDefault());

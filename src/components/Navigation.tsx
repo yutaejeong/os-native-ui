@@ -111,6 +111,17 @@ export const Navigation = forwardRef<HTMLDivElement, NavigationProps>(function N
     };
   }, [pane]);
 
+  /** 창에서 고른 항목. 창이 닫혀 함께 숨으면 초점이 갈 곳을 잃으므로 여닫는 단추로 돌려준다 */
+  const chosen = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const el = chosen.current;
+    chosen.current = null;
+    if (!el || pane) return;
+    const active = document.activeElement;
+    // 앱이 이미 다른 곳으로 옮겼거나, 넓은 화면이라 항목이 그대로 보이면 두어야 한다
+    if ((active === el || !active || active === document.body) && !el.getClientRects().length) toggle.current?.focus();
+  }, [pane]);
+
   const lifted = useIndicator(list, {
     name: "navigation",
     index: Math.max(0, index),
@@ -147,7 +158,9 @@ export const Navigation = forwardRef<HTMLDivElement, NavigationProps>(function N
                   onClick={(e) => {
                     onValueChange?.(item.value, e);
                     set(item.value);
-                    if (pane) setState(undefined);
+                    if (!pane) return;
+                    chosen.current = e.currentTarget;
+                    setState(undefined);
                   }}
                 />
               </li>
