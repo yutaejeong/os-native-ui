@@ -1,0 +1,276 @@
+/*
+ * macOS 26(Liquid Glass) 구현체. iOS와는 시스템 색과 재질만 같고, 크기·배치·동작은 포인터와 키보드에 맞춘 데스크톱의 것이다.
+ * 근거는 docs/guidelines.md. [문]은 Apple 문서, [소]는 WebKit 소스의 macOS 폼 컨트롤 값(AppKit과 같다는 보장은 없다)이다.
+ * 표시가 없는 수치는 추정이다. Apple은 컨트롤의 높이, 모서리, 재질의 값을 밝히지 않는다.
+ */
+:where([data-nui-design="macos"]) {
+  /* 시스템 색 [문]. macOS도 iOS와 같은 표를 쓴다 */
+  --_blue: light-dark(#0088ff, #0091ff); --_red: light-dark(#ff383c, #ff4245); --_green: light-dark(#34c759, #30d158); --_orange: light-dark(#ff8d28, #ff9230);
+  /* 글자색. 밝은 쪽의 label과 3단계는 [소], 2단계는 대비 4.5:1을 지키려고 [소]의 .498보다 진하게 했다. 어두운 쪽은 추정 */
+  --_label: light-dark(#000000d8, #ffffffd9); --_fill: light-dark(#0000000f, #ffffff1f); --_fill-press: light-dark(#0000001f, #ffffff33); --_away: light-dark(#000, #fff);
+  /* 글자로 쓰는 시스템 색. 대비를 높인 공식 값을 글자 쪽으로 조금 더 옮긴다(추정) */
+  --_blue-text: color-mix(in srgb, light-dark(#1e6ef4, #5cb8ff) 86%, var(--_away)); --_red-text: color-mix(in srgb, light-dark(#e9152d, #ff6165) 86%, var(--_away)); --_green-text: color-mix(in srgb, light-dark(#008932, #4ad968) 86%, var(--_away)); --_orange-text: color-mix(in srgb, light-dark(#c55300, #ffa056) 86%, var(--_away));
+  /* 고른 행과 메뉴 항목의 면. [소]의 #0063e1처럼 강조색보다 어둡다. 소비자의 강조색도 따르도록 섞어서 만든다(비율은 추정) */
+  --_select: color-mix(in srgb, var(--nui-color-accent) 82%, #000);
+
+  --nui-color-bg: light-dark(#fff, #1e1e1e); --nui-color-surface: light-dark(#0000000a, #ffffff0d); --nui-color-text: var(--_label); --nui-color-text-secondary: light-dark(#00000094, #ffffff8c); --nui-color-text-tertiary: light-dark(#00000042, #ffffff40);
+  --nui-color-separator: light-dark(#00000019, #ffffff1a); --nui-color-border: light-dark(#00000019, #ffffff1a); --nui-color-border-strong: light-dark(#00000040, #ffffff40);
+  --nui-color-disabled: light-dark(#0000000a, #ffffff0f); --nui-color-on-disabled: var(--nui-color-text-tertiary); --nui-color-disabled-strong: light-dark(#00000026, #ffffff33); --nui-color-on-disabled-strong: light-dark(#fff, #ffffff8c);
+  --nui-color-scrim: light-dark(#0000001f, #0006); --nui-color-subtle-hover: light-dark(#0000000d, #ffffff14); --nui-color-subtle-press: var(--_fill-press);
+
+  /* 면이 있는 단추는 가리켜도 바뀌지 않고 누를 때만 진해진다(추정) */
+  --nui-color-neutral: light-dark(#1d1d1f, #f5f5f7); --nui-color-neutral-hover: light-dark(#1d1d1f, #f5f5f7); --nui-color-neutral-press: light-dark(#3a3a3c, #d1d1d6); --nui-color-on-neutral: light-dark(#fff, #000); --nui-color-neutral-soft: var(--_fill); --nui-color-neutral-soft-hover: var(--_fill); --nui-color-neutral-soft-press: var(--_fill-press); --nui-color-on-neutral-soft: var(--_label); --nui-color-neutral-text: var(--_label);
+  --nui-color-accent: var(--_blue); --nui-color-accent-hover: var(--_blue); --nui-color-accent-press: color-mix(in srgb, var(--_blue) 85%, #000); --nui-color-on-accent: #fff; --nui-color-accent-soft: color-mix(in srgb, var(--_blue) 12%, transparent); --nui-color-accent-soft-hover: color-mix(in srgb, var(--_blue) 12%, transparent); --nui-color-accent-soft-press: color-mix(in srgb, var(--_blue) 20%, transparent); --nui-color-on-accent-soft: color-mix(in srgb, var(--_blue-text) 84%, var(--_away)); --nui-color-accent-text: var(--_blue-text);
+  --nui-color-danger: var(--_red); --nui-color-danger-hover: var(--_red); --nui-color-danger-press: color-mix(in srgb, var(--_red) 85%, #000); --nui-color-on-danger: #fff; --nui-color-danger-soft: color-mix(in srgb, var(--_red) 12%, transparent); --nui-color-danger-soft-hover: color-mix(in srgb, var(--_red) 12%, transparent); --nui-color-danger-soft-press: color-mix(in srgb, var(--_red) 20%, transparent); --nui-color-on-danger-soft: color-mix(in srgb, var(--_red-text) 84%, var(--_away)); --nui-color-danger-text: var(--_red-text);
+  --nui-color-success: var(--_green); --nui-color-success-hover: var(--_green); --nui-color-success-press: color-mix(in srgb, var(--_green) 85%, #fff); --nui-color-on-success: #000; --nui-color-success-soft: color-mix(in srgb, var(--_green) 12%, transparent); --nui-color-success-soft-hover: color-mix(in srgb, var(--_green) 12%, transparent); --nui-color-success-soft-press: color-mix(in srgb, var(--_green) 20%, transparent); --nui-color-on-success-soft: color-mix(in srgb, var(--_green-text) 84%, var(--_away)); --nui-color-success-text: var(--_green-text);
+  --nui-color-warning: var(--_orange); --nui-color-warning-hover: var(--_orange); --nui-color-warning-press: color-mix(in srgb, var(--_orange) 85%, #fff); --nui-color-on-warning: #000; --nui-color-warning-soft: color-mix(in srgb, var(--_orange) 12%, transparent); --nui-color-warning-soft-hover: color-mix(in srgb, var(--_orange) 12%, transparent); --nui-color-warning-soft-press: color-mix(in srgb, var(--_orange) 20%, transparent); --nui-color-on-warning-soft: color-mix(in srgb, var(--_orange-text) 84%, var(--_away)); --nui-color-warning-text: var(--_orange-text);
+
+  /* 글자 [문]. 본문 13, 가장 작은 글자 10. macOS에는 Dynamic Type이 없지만 웹에서는 글자 크기 설정을 따르게 rem으로 쓴다 */
+  --nui-font-family: var(--nui-font, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif);
+  --nui-font-caption-size: .6875rem; --nui-font-caption-line: .875rem; --nui-font-caption-weight: 400; --nui-font-caption-tracking: normal;
+  --nui-font-label-size: .8125rem; --nui-font-label-line: 1rem; --nui-font-label-weight: 400; --nui-font-label-tracking: normal;
+  --nui-font-body-size: .8125rem; --nui-font-body-line: 1rem; --nui-font-body-weight: 400; --nui-font-body-tracking: normal;
+  --nui-font-title-size: .9375rem; --nui-font-title-line: 1.25rem; --nui-font-title-weight: 600; --nui-font-title-tracking: normal;
+
+  /* 여기부터 [문]이나 [소] 표시가 없는 크기, 모서리, 모션, 재질은 모두 추정이다 */
+  --nui-radius-card: 10px; --nui-radius-overlay: 12px; --nui-radius-modal: 22px; --nui-radius-full: 9999px;
+  --nui-space-small: 8px; --nui-space-medium: 8px; --nui-space-large: 20px;
+  --nui-size-control-small: 20px; --nui-size-control-medium: 28px; --nui-size-control-large: 36px; --nui-size-icon-small: 12px; --nui-size-icon-medium: 16px; --nui-size-icon-large: 18px;
+  /* [문] 기본 28, 최소 20 */
+  --nui-size-target: 28px;
+  --nui-stroke-thin: 1px; --nui-icon-weight: 1.8; --nui-opacity-disabled: 1;
+
+  /* 유리. 도구 막대, 사이드바, 메뉴처럼 내용 위에 뜨는 층에만 쓴다 */
+  --_rim: inset 0 0 0 .5px light-dark(#ffffffcc, #ffffff29), inset 0 1px 0 light-dark(#fff, #ffffff33), 0 0 0 .5px light-dark(#00000024, #0009); --_glass: light-dark(#ffffffb3, #3a3a3c99); --_glass-filter: blur(16px) saturate(180%);
+  --nui-layer-raised-bg: light-dark(#fff, #2c2c2e); --nui-layer-raised-filter: none; --nui-layer-raised-border: light-dark(#00000019, #ffffff1a); --nui-layer-raised-shadow: 0 2px 8px light-dark(#0000001a, #0006);
+  --nui-layer-bar-bg: transparent; --nui-layer-bar-filter: none;
+  --nui-layer-overlay-bg: light-dark(#f8f8facc, #2a2a2ccc); --nui-layer-overlay-filter: blur(30px) saturate(180%); --nui-layer-overlay-border: transparent; --nui-layer-overlay-shadow: 0 8px 28px light-dark(#00000033, #0009), var(--_rim);
+  --nui-layer-modal-bg: light-dark(#f8f8fa, #2a2a2c); --nui-layer-modal-filter: none; --nui-layer-modal-border: transparent; --nui-layer-modal-shadow: 0 18px 60px light-dark(#0000004d, #000000b3), var(--_rim);
+
+  --nui-motion-duration-fast: 100ms; --nui-motion-duration-medium: 200ms; --nui-motion-duration-slow: 260ms;
+  --nui-motion-ease-standard: cubic-bezier(.25, .1, .25, 1); --nui-motion-ease-enter: cubic-bezier(.2, .8, .2, 1); --nui-motion-ease-exit: cubic-bezier(.4, 0, 1, 1); --nui-motion-ease-spring: cubic-bezier(.3, 1.2, .5, 1);
+  /* 초점 고리의 색은 [소], 두께와 투명도는 추정 */
+  --_ring: light-dark(#0067f4bf, #1aa9ffbf); --nui-focus-color: var(--_ring); --nui-focus-width: 3px; --nui-focus-offset: 0px; --nui-focus-shadow: none;
+  --nui-press-image: none; --nui-press-size: 0px; --nui-press-from: 1; --nui-press-opacity: 0; --nui-press-duration: 0s;
+
+  /* Button. 작은 것과 보통 것은 둥근 사각형, 큰 것은 캡슐. 파괴적 동작은 채우지 않고 글자만 빨갛게 한다 */
+  --nui-button-gap: 5px; --nui-button-icon-size: 14px; --nui-button-padding-small: 8px; --nui-button-padding-medium: 12px; --nui-button-padding-large: 18px;
+  --nui-button-text-small: .6875rem / .875rem; --nui-button-text-medium: .8125rem / 1rem; --nui-button-text-large: .8125rem / 1rem;
+  --nui-button-radius-small: 5px; --nui-button-radius-medium: 6px; --nui-button-radius-large: 18px;
+  --nui-button-radius-press-small: 5px; --nui-button-radius-press-medium: 6px; --nui-button-radius-press-large: 18px;
+  --nui-button-radius-selected-small: 5px; --nui-button-radius-selected-medium: 6px; --nui-button-radius-selected-large: 18px;
+  --nui-button-scale-press: 1; --nui-button-content-opacity-press: 1; --nui-button-secondary-border: transparent; --nui-button-plain-fg: var(--_label);
+  --nui-button-outline-bg: var(--_fill); --nui-button-outline-bg-hover: var(--_fill); --nui-button-outline-bg-press: var(--_fill-press); --nui-button-outline-border: transparent; --nui-button-outline-fg: var(--_label);
+  --nui-button-danger-bg: var(--_fill); --nui-button-danger-bg-hover: var(--_fill); --nui-button-danger-bg-press: var(--_fill-press); --nui-button-danger-fg: var(--nui-color-on-danger-soft);
+  --nui-button-plain-bg-selected: var(--_select); --nui-button-plain-fg-selected: var(--nui-color-on-accent); --nui-button-secondary-bg-selected: var(--_select); --nui-button-secondary-fg-selected: var(--nui-color-on-accent); --nui-button-outline-bg-selected: var(--_select); --nui-button-outline-fg-selected: var(--nui-color-on-accent);
+  --nui-icon-button-plain-bg-selected: var(--_select); --nui-icon-button-plain-fg-selected: var(--nui-color-on-accent); --nui-icon-button-secondary-bg-selected: var(--_select); --nui-icon-button-secondary-fg-selected: var(--nui-color-on-accent); --nui-icon-button-outline-bg-selected: var(--_select); --nui-icon-button-outline-fg-selected: var(--nui-color-on-accent);
+  --nui-icon-button-fg: var(--_label);
+
+  /* 입력란. 초점이 오면 강조색 고리가 둘러싼다 [문] */
+  --_field: light-dark(#fff, #ffffff0f); --_field-ring: 0 0 0 3px var(--_ring);
+  --nui-text-field-gap: 5px; --nui-text-field-padding: 8px; --nui-text-field-height-small: 20px; --nui-text-field-height-medium: 28px; --nui-text-field-height-large: 36px; --nui-text-field-note-inset: 0px;
+  --nui-text-field-label-text: .8125rem / 1rem; --nui-text-field-label-weight: 400; --nui-text-field-label-fg: var(--_label); --nui-text-field-placeholder: var(--nui-color-text-secondary); --nui-text-field-bg-disabled: var(--nui-color-disabled);
+  --nui-text-field-outline-bg: var(--_field); --nui-text-field-outline-bg-focus: var(--_field); --nui-text-field-outline-border: var(--nui-color-border-strong); --nui-text-field-outline-border-focus: transparent; --nui-text-field-outline-shadow-focus: var(--_field-ring); --nui-text-field-outline-radius: 6px;
+  --nui-text-field-secondary-bg: var(--_fill); --nui-text-field-secondary-bg-focus: var(--_fill); --nui-text-field-secondary-border: transparent; --nui-text-field-secondary-border-focus: transparent; --nui-text-field-secondary-shadow-focus: var(--_field-ring); --nui-text-field-secondary-radius: 6px;
+  --nui-text-field-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9.5l5-5l5 5M7 14.5l5 5l5-5'/%3E%3C/svg%3E"); --nui-text-field-arrow-size: 14px;
+  --nui-search-field-height: 28px; --nui-search-field-radius: 14px; --nui-search-field-padding: 9px; --nui-search-field-gap: 6px; --nui-search-field-bg: var(--_fill); --nui-search-field-bg-focus: var(--_fill); --nui-search-field-border: transparent; --nui-search-field-border-focus: transparent; --nui-search-field-shadow-focus: var(--_field-ring);
+  --nui-search-field-icon-size: 14px; --nui-search-field-icon-order: 0; --nui-search-field-icon-fg: var(--nui-color-text-secondary); --nui-search-field-clear-size: 18px; --nui-search-field-clear-icon-size: 12px;
+
+  /* Switch. 비율은 64:28, 손잡이는 그 38/64 [소]. 켜짐은 강조색이다(iOS는 초록) */
+  --nui-switch-width: 41px; --nui-switch-height: 18px; --nui-switch-stroke: 0px; --nui-switch-border: transparent; --nui-switch-bg: light-dark(#00000021, #ffffff2e); --nui-switch-bg-hover: light-dark(#00000021, #ffffff2e); --nui-switch-on-bg: var(--nui-color-accent); --nui-switch-label-order: -1;
+  --nui-switch-thumb-width: 24px; --nui-switch-thumb-height: 14px; --nui-switch-thumb-width-selected: 24px; --nui-switch-thumb-height-selected: 14px; --nui-switch-thumb-width-press: 24px; --nui-switch-thumb-height-press: 14px; --nui-switch-thumb-center: 14px; --nui-switch-thumb-center-press: 14px;
+  --nui-switch-thumb-bg: #fff; --nui-switch-thumb-bg-selected: #fff; --nui-switch-thumb-shadow: 0 1px 3px #0003;
+
+  /* 확인란과 라디오 16, 모서리 5.5, 테두리 1.5 [소] */
+  --nui-checkbox-size: 16px; --nui-checkbox-radius: 5.5px; --nui-checkbox-stroke: 1.5px; --nui-checkbox-border: light-dark(#00000040, #ffffff40); --nui-checkbox-bg: light-dark(#fff, #ffffff1a); --nui-checkbox-bg-hover: light-dark(#fff, #ffffff1a); --nui-checkbox-bg-press: light-dark(#e5e5e5, #ffffff33); --nui-checkbox-icon-size: 12px; --nui-checkbox-gap: 6px;
+  --nui-radio-group-title-inset: 0px; --nui-radio-group-gap: 0px; --nui-radio-group-bg: none; --nui-radio-group-radius: 0px; --nui-radio-group-option-height: 28px; --nui-radio-group-option-padding: 0px; --nui-radio-group-option-gap: 6px;
+  --nui-radio-group-mark-order: 0; --nui-radio-group-mark-size: 16px; --nui-radio-group-mark-stroke: 1.5px; --nui-radio-group-mark-stroke-selected: 5px; --nui-radio-group-mark-stroke-selected-hover: 5px; --nui-radio-group-mark-stroke-selected-press: 5px; --nui-radio-group-mark-bg-selected: #fff; --nui-radio-group-dot-size: 0px;
+
+  /* Slider. 손잡이 24×16의 가로 알약, 트랙 8 [소] */
+  --nui-slider-track-height: 8px; --nui-slider-track-radius: 4px; --nui-slider-track-radius-inner: 0px; --nui-slider-track-bg: light-dark(#0000001a, #ffffff2e); --nui-slider-gap: 0px;
+  --nui-slider-thumb-width: 24px; --nui-slider-thumb-width-press: 24px; --nui-slider-thumb-height: 16px; --nui-slider-thumb-bg: light-dark(#fff, #d8d8dc); --nui-slider-thumb-shadow: 0 0 0 .5px #0000001f, 0 1px 4px #00000040; --nui-slider-thumb-inset: 50%; --nui-slider-thumb-inset-hover: 50%; --nui-slider-thumb-inset-press: 50%;
+
+  --nui-segmented-control-width: max-content; --nui-segmented-control-height: 28px; --nui-segmented-control-padding: 2px; --nui-segmented-control-gap: 0px; --nui-segmented-control-radius: 8px; --nui-segmented-control-bg: var(--_fill); --nui-segmented-control-text: 400 .8125rem / 1rem;
+  --nui-segmented-control-item-padding: 0 12px; --nui-segmented-control-item-radius: 6px; --nui-segmented-control-item-radius-edge: 6px; --nui-segmented-control-item-radius-press: 6px; --nui-segmented-control-item-radius-selected: 6px; --nui-segmented-control-item-bg: transparent; --nui-segmented-control-item-bg-hover: transparent; --nui-segmented-control-item-bg-selected: transparent; --nui-segmented-control-item-fg: var(--_label); --nui-segmented-control-item-fg-selected: var(--_label); --nui-segmented-control-item-weight-selected: 500;
+  --nui-segmented-control-indicator-width: 100%; --nui-segmented-control-indicator-height: 100%; --nui-segmented-control-indicator-place: center; --nui-segmented-control-indicator-magnify: 0; --nui-segmented-control-indicator-bg: light-dark(#fff, #6c6c70); --nui-segmented-control-indicator-shadow: 0 0 0 .5px #0000000f, 0 1px 3px #00000026;
+
+  /* 목록. plain은 표의 행처럼 촘촘하고 secondary는 설정 창의 묶음이다. 고른 행은 회색이고, 목록에 초점이 있으면 강조색이다 [문]. 밝은 회색은 [소] */
+  --nui-list-title-text: 700 .8125rem / 1rem; --nui-list-title-fg: var(--_label); --nui-list-title-padding: 6px 10px; --nui-list-description-padding: 6px 10px; --nui-list-plain-gap: 0px; --nui-list-secondary-gap: 0px; --nui-list-secondary-radius: 10px;
+  --nui-list-item-height: 28px; --nui-list-item-padding: 4px 10px; --nui-list-item-gap: 8px; --nui-list-item-stroke: 0px; --nui-list-item-plain-radius: 6px; --nui-list-item-secondary-bg: var(--nui-color-surface); --nui-list-item-secondary-border: transparent; --nui-list-item-secondary-radius: 0px; --nui-list-item-separator-width: .5px;
+  --nui-list-item-bg-selected: light-dark(#dcdcdc, #464646); --nui-list-item-fg-selected: var(--_label); --nui-list-item-description-text: 400 .6875rem / .875rem; --nui-list-item-value-text: 400 .8125rem / 1rem; --nui-list-item-trailing-inset: 10px;
+  --nui-list-item-swipe-width: 64px; --nui-list-item-swipe-text: 400 .6875rem / .875rem; --nui-list-item-swipe-icon-size: 16px; --nui-list-item-swipe-radius: 0px; --nui-list-item-swipe-radius-press: 0px; --nui-list-item-swipe-gap: 0px; --nui-list-item-swipe-strength: 100%;
+  --nui-list-item-moving-bg: var(--nui-layer-raised-bg); --nui-list-item-moving-fg: var(--_label); --nui-list-item-moving-radius: 6px; --nui-list-item-moving-shadow: 0 4px 14px light-dark(#00000033, #0009); --nui-list-item-moving-opacity: .9;
+  --nui-pull-to-refresh-size: 16px; --nui-pull-to-refresh-icon-size: 16px; --nui-pull-to-refresh-rest: 44px; --nui-pull-to-refresh-follow: 1; --nui-pull-to-refresh-place: .5; --nui-pull-to-refresh-bg: none; --nui-pull-to-refresh-shadow: none; --nui-pull-to-refresh-opacity-from: 0;
+  --nui-card-padding: 12px; --nui-card-scale-press: 1; --nui-card-secondary-bg: var(--nui-color-surface); --nui-card-secondary-border: transparent; --nui-card-outline-bg: var(--nui-color-surface); --nui-card-outline-border: transparent;
+
+  /* 알림 창 */
+  --nui-dialog-width-small: 260px; --nui-dialog-width-medium: 300px; --nui-dialog-width-large: 420px; --nui-dialog-padding: 18px; --nui-dialog-title-text: .8125rem / 1rem; --nui-dialog-title-weight: 700; --nui-dialog-title-align: start; --nui-dialog-title-gap: 6px; --nui-dialog-body-text: 400 .8125rem / 1rem; --nui-dialog-body-fg: var(--_label);
+  --nui-dialog-actions-padding: 0 16px 16px; --nui-dialog-actions-bg: none; --nui-dialog-actions-border: transparent; --nui-dialog-actions-stacked-align: stretch; --nui-dialog-action-flex: 1 1 0; --nui-dialog-action-only-width: 100%; --nui-dialog-from: scale(.96);
+  /* 시트는 아래에서 올라오지 않고 부모 창 위에 뜨는 카드다 [문]. 전체 화면 시트가 없어 full도 큰 카드로 둔다(대체) */
+  --nui-sheet-place: center; --nui-sheet-width-small: 360px; --nui-sheet-width-medium: 480px; --nui-sheet-width-large: 720px; --nui-sheet-height-small: auto; --nui-sheet-height-medium: auto; --nui-sheet-height-large: 80dvh; --nui-sheet-max-height: calc(100dvh - 48px); --nui-sheet-stroke: 0px; --nui-sheet-radius: 22px; --nui-sheet-padding: 20px; --nui-sheet-from: scale(.96);
+  --nui-sheet-handle-display: none; --nui-sheet-handle-width: 0px; --nui-sheet-handle-height: 0px; --nui-sheet-handle-margin: 0; --nui-sheet-handle-bg: transparent; --nui-sheet-header-columns: minmax(0, 1fr) auto auto; --nui-sheet-width-full: calc(100% - 48px); --nui-sheet-height-full: calc(100% - 48px); --nui-sheet-max-height-full: calc(100% - 48px); --nui-sheet-inset-full: auto; --nui-sheet-radius-full: 22px; --nui-sheet-header-padding: 16px 16px 12px 20px; --nui-sheet-header-columns-full: minmax(0, 1fr) auto auto; --nui-sheet-header-padding-full: 12px 16px 12px 20px; --nui-sheet-footer-padding: 12px 20px max(16px, env(safe-area-inset-bottom)); --nui-sheet-footer-justify: flex-end; --nui-sheet-footer-flex: none; --nui-sheet-footer-border: var(--nui-color-separator);
+  --nui-menu-padding: 5px; --nui-menu-min-width: 160px; --nui-menu-max-width: 360px; --nui-menu-from: none; --nui-menu-title-padding: 4px 9px; --nui-menu-item-height: 24px; --nui-menu-item-padding: 3px 9px; --nui-menu-item-gap: 6px; --nui-menu-item-radius: 7px; --nui-menu-item-bg-selected: transparent; --nui-menu-item-fg-selected: inherit; --nui-menu-icon-size: 14px; --nui-menu-icon-fg: currentColor; --nui-menu-separator-margin: 5px 9px;
+  --nui-menu-chevron-size: 12px; --nui-menu-chevron-fg: currentColor; --nui-menu-chevron-gap: 16px; --nui-menu-media-size: 32px; --nui-menu-actions-padding: 0 0 5px; --nui-menu-actions-gap: 4px; --nui-menu-action-padding: 4px; --nui-menu-action-radius: 7px; --nui-menu-action-text: .6875rem / .875rem;
+
+  /* Navigation: 떠 있는 유리 사이드바 */
+  --nui-navigation-padding: 0; --nui-navigation-padding-end: 0px; --nui-navigation-height: 0px; --nui-navigation-list-width: none; --nui-navigation-list-padding: 0px;
+  --nui-navigation-item-gap: 7px; --nui-navigation-item-radius: 8px; --nui-navigation-item-fg: var(--_label); --nui-navigation-item-fg-selected: var(--nui-color-on-accent-soft); --nui-navigation-label-text: .8125rem / 1rem; --nui-navigation-label-weight: 400;
+  --nui-navigation-icon-size: 16px; --nui-navigation-icon-width: 20px; --nui-navigation-icon-height: 20px; --nui-navigation-icon-bg-hover: transparent; --nui-navigation-icon-bg-selected: transparent; --nui-navigation-icon-fg-selected: var(--nui-color-accent-text);
+  --nui-navigation-indicator-width: 100%; --nui-navigation-indicator-height: 100%; --nui-navigation-indicator-radius: 8px; --nui-navigation-indicator-magnify: 0; --nui-navigation-indicator-bg: light-dark(#00000014, #ffffff1f);
+  --nui-navigation-badge-bg: transparent; --nui-navigation-badge-fg: var(--nui-color-text-secondary); --nui-navigation-badge-top: 0px; --nui-navigation-toggle-width: 36px; --nui-navigation-toggle-height: 36px; --nui-navigation-toggle-icon-size: 18px; --nui-navigation-header-gap: 8px;
+
+  /* AppBar: 창의 도구 막대. 제목은 앞쪽에 둔다 */
+  --nui-app-bar-height: 52px; --nui-app-bar-padding: 12px; --nui-app-bar-gap: 12px; --nui-app-bar-action-gap: 0px; --nui-app-bar-columns: auto minmax(0, 1fr) auto; --nui-app-bar-title-inset: 0px; --nui-app-bar-stroke: 0px; --nui-app-bar-bg: transparent; --nui-app-bar-bg-scrolled: transparent; --nui-app-bar-border-scrolled: transparent;
+  --nui-app-bar-headline-text: 1.625rem / 2rem; --nui-app-bar-headline-weight: 700; --nui-app-bar-headline-tracking: normal; --nui-app-bar-headline-padding: 4px 20px 12px;
+
+  /* Toast. 앱 안의 표준 요소가 없어 시스템 알림 배너의 모습으로 대신한다 */
+  --nui-toast-margin: 12px; --nui-toast-margin-end: 12px; --nui-toast-align: flex-end; --nui-toast-gap: 8px; --nui-toast-width: 340px; --nui-toast-max-width: 340px; --nui-toast-height: 52px; --nui-toast-padding: 10px 14px; --nui-toast-radius: 18px; --nui-toast-bg: light-dark(#f8f8facc, #2a2a2ccc); --nui-toast-fg: var(--_label); --nui-toast-description-fg: var(--_label); --nui-toast-border: transparent; --nui-toast-filter: blur(30px) saturate(180%); --nui-toast-shadow: 0 8px 28px light-dark(#00000033, #0009), var(--_rim); --nui-toast-from: translateX(40px);
+  --nui-toast-text: 400 .8125rem / 1rem; --nui-toast-title-weight: 600; --nui-toast-icon-display: inline-grid; --nui-toast-icon-size: 20px; --nui-toast-action-fg: var(--nui-color-on-accent-soft); --nui-toast-action-text: .8125rem / 1rem;
+
+  --nui-toolbar-height: 52px; --nui-toolbar-padding: 0 12px; --nui-toolbar-gap: 8px; --nui-toolbar-bg: transparent; --nui-toolbar-group-height: 36px; --nui-toolbar-group-padding: 0 4px; --nui-toolbar-group-gap: 0px; --nui-toolbar-group-radius: 18px; --nui-toolbar-group-bg: var(--_glass); --nui-toolbar-group-filter: var(--_glass-filter); --nui-toolbar-group-shadow: 0 2px 8px light-dark(#00000014, #0006), var(--_rim); --nui-toolbar-separator-width: 0px; --nui-toolbar-separator-height: 0px; --nui-toolbar-more-rotate: 0deg; --nui-toolbar-item-bg-selected: var(--_fill-press); --nui-toolbar-item-fg-selected: var(--_label);
+
+  /* Progress. 막대 8, 모서리 4 [소] */
+  --nui-progress-height: 8px; --nui-progress-track-height: 8px; --nui-progress-radius: 4px; --nui-progress-track-bg: light-dark(#0000001a, #ffffff2e); --nui-progress-gap: 0px; --nui-progress-circle-small: 16px; --nui-progress-circle-medium: 24px; --nui-progress-circle-large: 32px; --nui-progress-circle-stroke: 3px; --nui-progress-circle-track-bg: light-dark(#0000001a, #ffffff2e);
+  --nui-progress-spinner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cg stroke-width='2.4'%3E%3Cpath d='M12 2.2v4.4' transform='rotate(0 12 12)' opacity='0.3'/%3E%3Cpath d='M12 2.2v4.4' transform='rotate(45 12 12)' opacity='0.4'/%3E%3Cpath d='M12 2.2v4.4' transform='rotate(90 12 12)' opacity='0.5'/%3E%3Cpath d='M12 2.2v4.4' transform='rotate(135 12 12)' opacity='0.6'/%3E%3Cpath d='M12 2.2v4.4' transform='rotate(180 12 12)' opacity='0.7'/%3E%3Cpath d='M12 2.2v4.4' transform='rotate(225 12 12)' opacity='0.8'/%3E%3Cpath d='M12 2.2v4.4' transform='rotate(270 12 12)' opacity='0.9'/%3E%3Cpath d='M12 2.2v4.4' transform='rotate(315 12 12)' opacity='1.0'/%3E%3C/g%3E%3C/svg%3E"); --nui-progress-spin-duration: 800ms; --nui-progress-spin-ease: steps(8);
+}
+
+@scope ([data-nui-design="macos"]) to (:scope [data-nui-design]) {
+  /* 불러오는 표시는 강조색이 아니라 회색이다 */
+  @media (forced-colors: none) { .nui-progress:where([data-shape="circular"][data-tone="accent"]:not([aria-valuenow])) { color: #8e8e93; } }
+
+  /* 입력란은 흰 면, 팝업 단추(Select)는 단추와 같은 회색 면이다. 꺾쇠는 강조색이 아니라 글자색이다 */
+  .nui-text-field:where(:has(.nui-text-field__arrow)) { --nui-text-field-outline-bg: var(--_fill); --nui-text-field-outline-bg-focus: var(--_fill); --nui-text-field-outline-border: transparent; }
+  .nui-text-field__arrow { background: var(--_label); }
+  .nui-search-field:where(:focus-within) > .nui-search-field__cancel { display: none; }
+
+  /* 켜진 채 비활성이면 색을 잃는다 */
+  .nui-checkbox:where(:has(:disabled)) { --nui-checkbox-border: var(--nui-color-border); --nui-checkbox-bg: transparent; }
+  .nui-checkbox__check, .nui-checkbox__minus { transition: none; }
+  .nui-switch__input:where(:disabled) ~ .nui-switch__track { opacity: .5; }
+
+  /* 행은 가리켜도 바뀌지 않는다. 목록에 초점이 있으면 고른 행이 강조색으로 차고 안의 글자가 모두 그 위의 색이 된다 */
+  .nui-list:where(:focus-within) { --nui-list-item-bg-selected: var(--_select); --nui-list-item-fg-selected: var(--nui-color-on-accent); }
+  @media (hover: hover) {
+    .nui-list-item__action:where(button, a, label):where(:hover:not([aria-current="true"], [data-pressed])) { background: none; }
+    .nui-card:where(button, a):where(:hover:not([data-pressed]))::after { background: none; }
+  }
+  .nui-list-item__action:where([aria-current="true"]) { background: var(--nui-list-item-bg-selected); }
+  .nui-list-item__action:where([aria-current="true"]) :is(.nui-list-item__description, .nui-list-item__value), .nui-list-item__action:where([aria-current="true"]) > .nui-list-item__leading { color: inherit; }
+  /* 설정 창의 묶음은 행이 높고, 확인란으로 고르는 행은 확인란만 켜진다 */
+  .nui-list:where([data-variant="secondary"]) { --nui-list-item-height: 40px; --nui-list-item-padding: 6px 10px; }
+  .nui-list-item__action:where(:has(> .nui-list-item__mark :checked)) { background: none; color: var(--_label); }
+  @media (forced-colors: none) { .nui-list-item__action:where([aria-current="true"]):focus-visible { outline: none; } }
+  .nui-list-item__chevron { display: inline-grid; --_icon: 12px; color: var(--nui-color-text-tertiary); }
+  .nui-list-item__action:where([aria-current="true"]) > .nui-list-item__chevron { color: inherit; }
+  .nui-list-item__chevron:where([dir="rtl"], [dir="rtl"] *):where(:not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) { transform: scaleX(-1); }
+  .nui-list-item > .nui-list-item__actions > .nui-list-item__swipe:where([data-tone="neutral"]) { --_solid: light-dark(#6c6c70, #636366); --_on-solid: #fff; }
+  .nui-pull-to-refresh__indicator > .nui-progress:where([aria-valuenow]) > .nui-progress__track { display: none; }
+  .nui-pull-to-refresh__indicator > .nui-progress:where([aria-valuenow]) > .nui-progress__fill { border-radius: 0; background: #8e8e93; mask: var(--nui-progress-spinner) center / contain no-repeat, conic-gradient(#000 calc(var(--nui-run-value, 0) * 1turn), #0000 0); mask-composite: intersect; }
+
+  /* 알림 창. 아이콘도 제목과 같이 앞쪽에 맞춘다. 단추는 큰 크기의 캡슐이다 */
+  .nui-dialog__icon ~ .nui-dialog__title { padding-block-start: 12px; text-align: start; }
+  .nui-dialog__icon:where(:has(~ .nui-dialog__title)) { align-self: flex-start; --_icon: 40px; }
+  .nui-dialog__action:where([data-size="medium"]) { --_radius: 14px; --_radius-press: 14px; }
+
+  /* 시트는 자리에서 나타나고 사라진다 */
+  .nui-sheet:where(:not([data-state="closing"])) > .nui-sheet__panel { animation-name: nui-enter; }
+  .nui-sheet:where([data-state="closing"]) > .nui-sheet__panel { animation: nui-fade var(--nui-motion-duration-fast) linear reverse forwards; }
+
+  /* 메뉴는 바로 나타나고, 가리키거나 화살표로 옮긴 항목이 강조색으로 찬다. 마우스로 연 메뉴의 첫 항목은 초점만 받고 칠하지 않는다 */
+  .nui-menu:where(:popover-open) { animation: none; }
+  :is(.nui-menu__item, .nui-menu__action):where(:focus:not(:hover, :focus-visible)) { background: none; }
+  :is(.nui-menu__item, .nui-menu__action):where(:hover, :focus-visible):where(:not([aria-disabled="true"], :disabled)) { background: var(--_select); color: var(--nui-color-on-accent); }
+  .nui-menu:where(:has(> .nui-menu__item:hover)) > .nui-menu__item:where(:focus-visible:not(:hover)) { background: none; color: inherit; }
+  :is(.nui-menu__item, .nui-menu__action):where([data-tone="danger"]):where(:hover, :focus-visible) { color: var(--nui-color-on-accent); }
+  :is(.nui-menu__item, .nui-menu__action):where([data-pressed]) { background: var(--_select); }
+  .nui-menu__item:where([aria-expanded="true"]:not(:hover, :focus-visible)) { background: var(--_fill-press); }
+  .nui-menu__hint { font: inherit; margin-inline-start: 24px; color: color-mix(in srgb, currentColor 68%, transparent); }
+  .nui-menu__item:where(:hover, :focus-visible):where(:not([aria-disabled="true"])) > .nui-menu__hint { color: currentColor; }
+  @media (forced-colors: none) { :is(.nui-menu__item, .nui-menu__action):focus-visible { outline: none; } }
+
+  /* 도구 막대의 단추는 유리 묶음 위에 놓인다 */
+  .nui-app-bar__bar { z-index: 1; }
+  /* 창의 제목은 언제나 도구 막대 안에 있고, 스크롤하면 줄어드는 큰 제목이 없다. 제목 요소는 스크린 리더를 위해 남긴다 */
+  .nui-app-bar:where([data-size="large"]) > .nui-app-bar__headline { position: absolute; clip-path: inset(50%); inline-size: 1px; block-size: 1px; padding: 0; overflow: hidden; }
+  .nui-app-bar:where([data-size="large"]:not([data-scrolled])) .nui-app-bar__title { opacity: 1; }
+  .nui-app-bar__leading:where(:not(:empty)), .nui-app-bar__trailing:where(:not(:empty)) { box-sizing: border-box; min-block-size: 36px; padding-inline: 4px; border-radius: 18px; background: var(--_glass); box-shadow: var(--nui-toolbar-group-shadow); -webkit-backdrop-filter: var(--_glass-filter); backdrop-filter: var(--_glass-filter); }
+  .nui-icon-button:where([data-variant="plain"][data-size="medium"]):where(.nui-app-bar *, .nui-toolbar *) { --_size: 28px; --_radius: 14px; --_radius-press: 14px; --_icon: 18px; }
+  .nui-button:where([data-size="medium"]):where(.nui-app-bar *, .nui-toolbar *) { --_size: 28px; --_radius: 14px; --_radius-press: 14px; }
+  .nui-app-bar__bar::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(var(--nui-color-bg), color-mix(in srgb, var(--nui-color-bg) 80%, transparent) 70%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); mask: linear-gradient(#000 72%, transparent); transition: opacity var(--nui-motion-duration-fast) linear; }
+  .nui-app-bar:where([data-scrolled]) > .nui-app-bar__bar::before { opacity: 1; }
+
+  /* 알림은 위 끝쪽, 도구 막대 아래에 뜬다 */
+  .nui-toast { inset: 0 0 auto; padding-block: calc(60px + env(safe-area-inset-top)) 0; }
+  .nui-toast__progress { color: var(--nui-color-accent); }
+  .nui-toast__close { --_icon: 14px; }
+  .nui-toast__item:where([dir="rtl"], [dir="rtl"] *):where(:not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) { --nui-toast-from: translateX(-40px); }
+
+  /* 사이드바. 좁으면 감추고, 단추를 누르면 내용 위에 겹친다 */
+  .nui-navigation__bar { grid-area: top; inset-block: 0 auto; justify-content: flex-start; align-items: flex-start; block-size: calc(52px + env(safe-area-inset-top)); padding: calc(8px + env(safe-area-inset-top)) 12px 0; pointer-events: none; }
+  .nui-navigation__bar > * { pointer-events: auto; }
+  /* 내용에 도구 막대가 있으면 단추가 그 줄에 함께 선다 */
+  .nui-navigation:where(:has(> .nui-navigation__content .nui-app-bar)) > .nui-navigation__bar { block-size: 0; margin-block-end: calc(-8px - env(safe-area-inset-top)); }
+  .nui-navigation:where(:has(> .nui-navigation__bar > .nui-navigation__toggle)) > .nui-navigation__content { --_lead-room: 56px; }
+  .nui-app-bar__bar:where(.nui-navigation__content *) { padding-inline-start: max(var(--_lead-room, 0px), var(--nui-app-bar-padding), env(safe-area-inset-left)); }
+  .nui-navigation__toggle { display: grid; position: relative; z-index: 1; border-radius: 18px; background: var(--_glass); box-shadow: var(--nui-toolbar-group-shadow); -webkit-backdrop-filter: var(--_glass-filter); backdrop-filter: var(--_glass-filter); }
+  .nui-navigation__toggle > .nui-icon { background: currentColor; mask: var(--_sidebar) center / contain no-repeat; --_sidebar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3.5'/%3E%3Cpath d='M9.5 5v14M5.7 8.5h1.3M5.7 11.5h1.3'/%3E%3C/svg%3E"); }
+  .nui-navigation__toggle > .nui-icon > svg { display: none; }
+  .nui-navigation__toggle > .nui-icon:where([dir="rtl"], [dir="rtl"] *):where(:not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) { transform: scaleX(-1); }
+  .nui-navigation__pane { display: none; box-sizing: border-box; flex-direction: column; justify-content: flex-start; position: absolute; inset-block-start: calc(8px + env(safe-area-inset-top)); inset-inline-start: 8px; inline-size: 220px; max-inline-size: calc(100vw - 16px); block-size: calc(100dvh - 16px - env(safe-area-inset-top)); padding: 12px 8px; border-radius: 18px; background: var(--nui-layer-overlay-bg); -webkit-backdrop-filter: var(--nui-layer-overlay-filter); backdrop-filter: var(--nui-layer-overlay-filter); box-shadow: 0 4px 16px light-dark(#0000001a, #0006), var(--_rim); overflow: hidden auto; }
+  .nui-navigation__bar:where(:has(> .nui-navigation__toggle)) > .nui-navigation__pane { padding-block-start: 48px; }
+  .nui-navigation:where([data-state="expanded"]) > .nui-navigation__bar > .nui-navigation__pane { display: flex; }
+  .nui-navigation:where([data-state="expanded"]) > .nui-navigation__bar > .nui-navigation__toggle { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nui-navigation__header { display: grid; }
+  .nui-navigation__list { display: block; flex: none; block-size: max-content; }
+  .nui-navigation__list > li { box-sizing: border-box; block-size: max(28px, 1.75rem); }
+  .nui-navigation__item { flex-direction: row; justify-content: flex-start; min-block-size: 0; block-size: 100%; padding: 0 8px; }
+  .nui-navigation__item:where([aria-current="page"]) { font-weight: 500; }
+  .nui-navigation__label { flex: 1; min-inline-size: 0; }
+  .nui-navigation__list > .nui-navigation__indicator { inset-block: 0 auto; inset-inline: 0; inline-size: 100%; block-size: max(28px, 1.75rem); translate: 0 calc(var(--nui-run-index) * 100%); transition: none; }
+  /* 배지는 줄 끝의 회색 숫자다 */
+  .nui-navigation__icon { position: static; color: var(--nui-color-accent-text); }
+  .nui-navigation__badge { inset-block-start: calc(50% - .5em); inset-inline: auto 8px; font-size: .8125rem; font-weight: 400; }
+  .nui-navigation__item:where(:has(.nui-navigation__badge)) > .nui-navigation__label { margin-inline-end: 28px; }
+  .nui-navigation__badge:where(:empty) { inset-block-start: calc(50% - 3px); background: var(--nui-color-accent); }
+
+  @container nui-navigation (min-width: 640px) {
+    .nui-navigation:where(:not([data-state="collapsed"])) > .nui-navigation__bar { grid-area: side; margin: 0; inline-size: calc(228px + env(safe-area-inset-left)); block-size: 100dvh; max-block-size: 100%; padding-block: calc(16px + env(safe-area-inset-top)) 0; padding-inline: calc(16px + env(safe-area-inset-left)) 0; justify-content: flex-end; }
+    .nui-navigation:where(:not([data-state="collapsed"])) > .nui-navigation__bar > .nui-navigation__pane { display: flex; inset-inline-start: calc(8px + env(safe-area-inset-left)); max-block-size: calc(100% - 16px); }
+    .nui-navigation:where(:not([data-state="collapsed"])) > .nui-navigation__content { --_lead-room: 0px; }
+    /* 펼친 사이드바 안에서는 단추의 유리를 겹치지 않는다 */
+    .nui-navigation:where(:not([data-state="collapsed"])) > .nui-navigation__bar > .nui-navigation__toggle { inline-size: 32px; block-size: 28px; margin-inline-end: 8px; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  /* 여닫는 단추가 없으면 감출 수 없으므로 아이콘만 남긴다. macOS에는 없는 모습이다(대체) */
+  @container nui-navigation (max-width: 639.98px) {
+    .nui-navigation__bar:where(:not(:has(> .nui-navigation__toggle))) { grid-area: side; inline-size: calc(60px + env(safe-area-inset-left)); block-size: 100dvh; max-block-size: 100%; }
+    .nui-navigation__bar:where(:not(:has(> .nui-navigation__toggle))) > .nui-navigation__pane { display: flex; inline-size: 52px; max-block-size: calc(100% - 16px); }
+    .nui-navigation__bar:where(:not(:has(> .nui-navigation__toggle))) .nui-navigation__label { position: absolute; clip-path: inset(50%); }
+    .nui-navigation__bar:where(:not(:has(> .nui-navigation__toggle))) .nui-navigation__header { display: none; }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .nui-app-bar__bar::before { background: var(--nui-color-bg); mask: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  @media (forced-colors: active) {
+    .nui-app-bar__leading:where(:not(:empty)), .nui-app-bar__trailing:where(:not(:empty)), .nui-navigation__pane, .nui-navigation__toggle { outline: 1px solid ButtonBorder; }
+    .nui-navigation__bar { border: 0; }
+    .nui-navigation__toggle > .nui-icon { background: ButtonText; }
+  }
+}
+
+/* 터치로 쓸 때는 보이는 크기를 두고 누르는 영역만 넓힌다 [문]. 44는 추정 */
+@media (pointer: coarse) { :where([data-nui-design="macos"]) { --nui-size-target: 44px; } }
+@media (prefers-reduced-transparency: reduce) {
+  :where([data-nui-design="macos"]) { --_glass: light-dark(#fff, #3a3a3c); --_glass-filter: none; --nui-layer-overlay-bg: light-dark(#f8f8fa, #2a2a2c); --nui-layer-overlay-filter: none; --nui-toast-bg: light-dark(#f8f8fa, #2a2a2c); --nui-toast-filter: none; }
+}
+/* 대비 증가. 시스템 색은 [문], 나머지는 추정 */
+@media (prefers-contrast: more) {
+  :where([data-nui-design="macos"]) {
+    --_blue: light-dark(#1e6ef4, #5cb8ff); --_red: light-dark(#e9152d, #ff6165); --_green: light-dark(#008932, #4ad968); --_orange: light-dark(#c55300, #ffa056); --_label: light-dark(#000, #fff);
+    --_blue-text: color-mix(in srgb, var(--_blue) 78%, var(--_away)); --_red-text: color-mix(in srgb, var(--_red) 78%, var(--_away)); --_green-text: color-mix(in srgb, var(--_green) 78%, var(--_away)); --_orange-text: color-mix(in srgb, var(--_orange) 78%, var(--_away));
+    --_select: color-mix(in srgb, var(--nui-color-accent) 88%, var(--_away)); --_ring: light-dark(#0067f4, #1aa9ff);
+    --nui-color-on-accent: light-dark(#fff, #000); --nui-color-on-danger: light-dark(#fff, #000); --nui-color-on-success: light-dark(#fff, #000); --nui-color-on-warning: light-dark(#fff, #000);
+    --nui-color-accent-press: color-mix(in srgb, var(--_blue) 82%, var(--_away)); --nui-color-danger-press: color-mix(in srgb, var(--_red) 82%, var(--_away)); --nui-color-success-press: color-mix(in srgb, var(--_green) 82%, var(--_away)); --nui-color-warning-press: color-mix(in srgb, var(--_orange) 82%, var(--_away));
+    --nui-color-text-secondary: light-dark(#000000bf, #ffffffbf); --nui-color-text-tertiary: light-dark(#0009, #fff9); --nui-color-separator: light-dark(#0009, #fff9); --nui-color-border: light-dark(#0009, #fff9); --nui-color-border-strong: light-dark(#000000bf, #ffffffbf); --nui-checkbox-border: light-dark(#000000bf, #ffffffbf);
+  }
+}

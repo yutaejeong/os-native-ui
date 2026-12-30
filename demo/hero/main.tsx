@@ -5,6 +5,7 @@ import { AppView, Compare } from "./compare.js";
 import { Hero } from "./scene.js";
 import "../../src/styles/base.css";
 import "../../src/styles/ios.css";
+import "../../src/styles/macos.css";
 import "../../src/styles/android.css";
 import "../../src/styles/windows.css";
 import "./hero.css";

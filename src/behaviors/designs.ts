@@ -28,6 +28,26 @@ export const behaviors: Record<Design, DesignBehavior> = {
     submenu: { beside: false, offset: 4 }, // 추정
     contextMenu: { offset: 8, longPress: { delay: 500, slop: 10 }, showDisabled: false, showHint: false }, // offset은 추정
   },
+  macos: {
+    dragSelect: false,
+    indicatorMagnify: false,
+    sheetDrag: null,
+    sheetHeader: { panel: ["title", "close", "confirm", "extra"], full: ["title", "close", "confirm", "extra"] },
+    actionOrder: { inline: ["cancel", "other", "confirm"], stacked: ["confirm", "other", "cancel"] },
+    maxInlineActions: 2, // 추정
+    actionVariant: { confirm: "primary", other: "secondary", cancel: "secondary" },
+    dismissOnScrim: { dialog: false, sheet: false },
+    navigationPane: true,
+    // 표준 요소가 없다. 모두 추정
+    toast: { max: 3, duration: 5000, durationWithAction: null },
+    menuOffset: 4, // 추정
+    // 트랙패드로 미는 행 동작. 문턱은 추정
+    swipe: { mode: "both", modes: ["reveal", "execute", "both"], distance: (width) => width / 2, velocity: null },
+    refresh: { threshold: 64, ratio: 0.5 }, // 추정
+    submenu: { beside: true, offset: 0 }, // 추정
+    // 보조 클릭이 기본이다. 길게 누르기는 터치에서만 쓴다
+    contextMenu: { offset: 0, longPress: { delay: 500, slop: 10 }, showDisabled: false, showHint: false }, // offset은 추정
+  },
   android: {
     dragSelect: false,
     indicatorMagnify: false,

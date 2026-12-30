@@ -256,7 +256,7 @@ describe("Dialog", () => {
       unmount();
       return out;
     });
-    expect(seen).toEqual([["취소", "삭제", "primary"], ["취소", "삭제", "plain"], ["삭제", "취소", "primary"]]);
+    expect(seen).toEqual([["취소", "삭제", "primary"], ["취소", "삭제", "primary"], ["취소", "삭제", "plain"], ["삭제", "취소", "primary"]]);
   });
   it("iOS는 셋부터 쌓고, 쌓으면 확인이 맨 위다", () => {
     show(
@@ -351,7 +351,7 @@ it("Sheet: 머리의 순서는 디자인을 따르고 닫기 단추가 항상 �
     unmount();
     return out;
   });
-  expect(heads).toEqual([["닫기", "필터", "완료"], ["필터", "완료", "닫기"], ["필터", "완료", "닫기"]]);
+  expect(heads).toEqual([["닫기", "필터", "완료"], ["필터", "닫기", "완료"], ["필터", "완료", "닫기"], ["필터", "완료", "닫기"]]);
   show(<Sheet open title="필터" closeLabel="닫기" onOpenChange={onOpenChange} />);
   await userEvent.click(role("button", "닫기"));
   expect(onOpenChange.mock.calls).toEqual([[false]]);
