@@ -53,7 +53,7 @@
   --_ring: light-dark(#0067f4bf, #1aa9ffbf); --nui-focus-color: var(--_ring); --nui-focus-width: 3px; --nui-focus-offset: 0px; --nui-focus-shadow: none;
   --nui-press-image: none; --nui-press-size: 0px; --nui-press-from: 1; --nui-press-opacity: 0; --nui-press-duration: 0s;
 
-  /* Button. 작은 것과 보통 것은 둥근 사각형, 큰 것은 캡슐. 파괴적 동작은 채우지 않고 글자만 빨갛게 한다 */
+  /* Button. 보통 단추의 모서리 6은 [소]. 작은 것과 보통 것은 둥근 사각형, 큰 것은 캡슐. 파괴적 동작은 채우지 않고 글자만 빨갛게 한다 */
   --nui-button-gap: 5px; --nui-button-icon-size: 14px; --nui-button-padding-small: 8px; --nui-button-padding-medium: 12px; --nui-button-padding-large: 18px;
   --nui-button-text-small: .6875rem / .875rem; --nui-button-text-medium: .8125rem / 1rem; --nui-button-text-large: .8125rem / 1rem;
   --nui-button-radius-small: 5px; --nui-button-radius-medium: 6px; --nui-button-radius-large: 18px;
@@ -66,12 +66,12 @@
   --nui-icon-button-plain-bg-selected: var(--_select); --nui-icon-button-plain-fg-selected: var(--nui-color-on-accent); --nui-icon-button-secondary-bg-selected: var(--_select); --nui-icon-button-secondary-fg-selected: var(--nui-color-on-accent); --nui-icon-button-outline-bg-selected: var(--_select); --nui-icon-button-outline-fg-selected: var(--nui-color-on-accent);
   --nui-icon-button-fg: var(--_label);
 
-  /* 입력란. 초점이 오면 강조색 고리가 둘러싼다 [문] */
+  /* 입력란. 초점이 오면 고리가 둘러싼다 [문]. 모서리 5 [소] */
   --_field: light-dark(#fff, #ffffff0f); --_field-ring: 0 0 0 3px var(--_ring);
   --nui-text-field-gap: 5px; --nui-text-field-padding: 8px; --nui-text-field-height-small: 20px; --nui-text-field-height-medium: 28px; --nui-text-field-height-large: 36px; --nui-text-field-note-inset: 0px;
   --nui-text-field-label-text: .8125rem / 1rem; --nui-text-field-label-weight: 400; --nui-text-field-label-fg: var(--_label); --nui-text-field-placeholder: var(--nui-color-text-secondary); --nui-text-field-bg-disabled: var(--nui-color-disabled);
-  --nui-text-field-outline-bg: var(--_field); --nui-text-field-outline-bg-focus: var(--_field); --nui-text-field-outline-border: var(--nui-color-border-strong); --nui-text-field-outline-border-focus: transparent; --nui-text-field-outline-shadow-focus: var(--_field-ring); --nui-text-field-outline-radius: 6px;
-  --nui-text-field-secondary-bg: var(--_fill); --nui-text-field-secondary-bg-focus: var(--_fill); --nui-text-field-secondary-border: transparent; --nui-text-field-secondary-border-focus: transparent; --nui-text-field-secondary-shadow-focus: var(--_field-ring); --nui-text-field-secondary-radius: 6px;
+  --nui-text-field-outline-bg: var(--_field); --nui-text-field-outline-bg-focus: var(--_field); --nui-text-field-outline-border: var(--nui-color-border-strong); --nui-text-field-outline-border-focus: transparent; --nui-text-field-outline-shadow-focus: var(--_field-ring); --nui-text-field-outline-radius: 5px;
+  --nui-text-field-secondary-bg: var(--_fill); --nui-text-field-secondary-bg-focus: var(--_fill); --nui-text-field-secondary-border: transparent; --nui-text-field-secondary-border-focus: transparent; --nui-text-field-secondary-shadow-focus: var(--_field-ring); --nui-text-field-secondary-radius: 5px;
   --nui-text-field-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9.5l5-5l5 5M7 14.5l5 5l5-5'/%3E%3C/svg%3E"); --nui-text-field-arrow-size: 14px;
   --nui-search-field-height: 28px; --nui-search-field-radius: 14px; --nui-search-field-padding: 9px; --nui-search-field-gap: 6px; --nui-search-field-bg: var(--_fill); --nui-search-field-bg-focus: var(--_fill); --nui-search-field-border: transparent; --nui-search-field-border-focus: transparent; --nui-search-field-shadow-focus: var(--_field-ring);
   --nui-search-field-icon-size: 14px; --nui-search-field-icon-order: 0; --nui-search-field-icon-fg: var(--nui-color-text-secondary); --nui-search-field-clear-size: 18px; --nui-search-field-clear-icon-size: 12px;
