@@ -150,10 +150,10 @@ macOS의 글자는 크기 13과 11만 쓴다. guidelines 7.3은 `caption` 10, `l
 
 | 층 | 쓰임 | iOS | macOS | Android | Windows |
 |---|---|---|---|---|---|
-| `raised` | 떠 있는 카드 | 흰 면과 옅은 그림자(추정) | 표면과 옅은 그림자(추정) | level 1 | 테두리와 shadow 8 |
-| `bar` | Navigation | 없음. 사이드바는 `overlay`의 유리 | Liquid Glass | surface container | Mica 대체색 |
+| `raised` | 떠 있는 카드 | 표면과 옅은 그림자(추정) | 흰 면과 옅은 그림자(추정) | level 1 | 테두리와 shadow 8 |
+| `bar` | Navigation | Liquid Glass | 없음. 사이드바는 `overlay`의 유리 | surface container | Mica 대체색 |
 | `overlay` | Menu | Liquid Glass | Liquid Glass | level 2 | Acrylic, shadow 16 |
-| `modal` | Dialog, Sheet | 불투명(추정) | Liquid Glass | level 3 | 불투명, shadow 64 |
+| `modal` | Dialog, Sheet | Liquid Glass | 불투명(추정) | level 3 | 불투명, shadow 64 |
 
 `prefers-reduced-transparency`에서는 구현체가 `bg`를 불투명으로, `filter`를 `none`으로 바꾼다. Mica는 바탕 화면을 비추는 재질이라 웹에서는 대체색만 쓴다.
 
@@ -262,6 +262,8 @@ interface DesignBehavior {
   actionOrder: { inline: readonly ActionRole[]; stacked: readonly ActionRole[] };
   /** 이보다 많으면 세로로 쌓는다. 폭이 모자라면 언제나 쌓는다 */
   maxInlineActions: number;
+  /** 대화 상자를 열 때 확인 단추에서 시작한다. 위험한 확인이거나 본문에 입력이 있으면 쓰지 않는다 */
+  confirmFocus: boolean;
   /** 대화 상자와 시트의 동작 단추가 쓸 Button variant */
   actionVariant: Record<ActionRole, "primary" | "secondary" | "plain">;
   /** 시트 머리의 요소 순서. full은 size="full"일 때. extra는 소비자가 넣은 한 줄 */
@@ -292,6 +294,7 @@ interface DesignBehavior {
 | `actionOrder.inline` | 취소, 기타, 확인 | 취소, 기타, 확인 | 취소, 기타, 확인 | 확인, 기타, 취소 |
 | `actionOrder.stacked` | 확인, 기타, 취소 | 확인, 기타, 취소 | 확인, 기타, 취소 | 확인, 기타, 취소 |
 | `maxInlineActions` | 2 | 2 (추정) | 제한 없음 | 제한 없음 |
+| `confirmFocus` | 아니오 | 예 | 아니오 | 아니오 |
 | `actionVariant` | primary / secondary / secondary | primary / secondary / secondary | plain / plain / plain | primary / secondary / secondary |
 | `sheetHeader.panel` | close, title, confirm, extra | title, close, confirm, extra (추정) | title, confirm, close, extra | extra, title, confirm, close |
 | `sheetHeader.full` | close, title, confirm, extra | title, close, confirm, extra (추정) | close, title, confirm, extra | extra, title, confirm, close |
@@ -553,7 +556,7 @@ dialog.nui-dialog [data-size data-state role?=alertdialog aria-labelledby aria-d
 - `dialog` 자체는 화면을 덮는 투명한 틀이고 `__panel`이 눈에 보이는 상자다. 바깥 누르기는 `event.target === dialog`로 안다. 가림막은 `::backdrop`이다.
 - 동작은 `actions={[{ label, role, tone?, onSelect }]}`로 받는다. 순서·쌓기·`variant`는 전략이 정하므로 소비자는 신경 쓰지 않는다. `danger`는 Button의 규칙을 그대로 따른다.
 - 나란히 놓은 단추는 줄바꿈하지 않는다. 단추의 본래 너비를 더해(같은 너비로 나누는 디자인은 가장 긴 단추 × 개수) 줄보다 넓으면 쌓는다. 쌓은 뒤에는 줄바꿈한다.
-- `confirm`이 `danger`이면 처음 초점은 `cancel`이다. Escape는 `cancel`과 같다.
+- `confirm`이 `danger`이면 처음 초점은 `cancel`이다. 아니면 브라우저가 고르고(첫 입력이나 첫 단추), `confirmFocus`인 디자인은 단추 차례일 때 `confirm`에서 시작한다. macOS에서는 기본 단추가 Return을 받기 때문이다. Escape는 `cancel`과 같다.
 - `size`는 최대 너비다.
 
 **모달 공통**(Dialog, Sheet, Layer)
@@ -595,6 +598,7 @@ dialog.nui-sheet [data-size data-state aria-labelledby]
 머리의 순서는 `sheetHeader`를 따른다. `closeLabel`은 필수이고, 끌기만으로 닫게 하지 않는다.
 
 - `full`은 손잡이가 없고 끌어서 닫을 수 없다. iOS와 Windows는 넓은 화면에서도 전체를 덮는다. macOS에는 전체 화면 시트가 없어 창보다 조금 작은 카드다(대체). Android는 공식 문서대로 너비 600부터 폭 560의 가운데 상자가 된다(guidelines 3.20). `*-full` 토큰의 값만 다르다.
+- macOS의 시트는 닫기와 완료가 머리의 끝쪽에 있다. guidelines 7.10이 권하는 자리는 알림 창처럼 아래 끝쪽이지만(추정), 모든 디자인이 같은 구조를 쓰려고 머리에 둔다. 대화 상자와 시트의 면은 글이 잘 읽히게 유리가 아니라 불투명으로 했다.
 - `header`는 제목 줄 옆이 아니라 따로 한 줄(`__extra`)이다. 위인지 아래인지는 `sheetHeader`가 정한다.
 - `footer`는 아래에 고정한다. 정렬과 늘어남은 토큰이 정한다. 본문이 아래에 더 있으면 `data-more`가 붙고 구분선이 보인다. iOS의 취소·완료는 `footer`가 아니라 머리에 둔다.
 - 화면이 낮으면(600 이하) `medium`이 최대 높이로 커지고, 400 이하면 머리와 동작 줄도 본문과 함께 스크롤한다. 높이는 키보드를 뺀 것이다.

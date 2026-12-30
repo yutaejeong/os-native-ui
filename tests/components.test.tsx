@@ -265,6 +265,14 @@ describe("Dialog", () => {
     expect(order()).toEqual(["저장", "저장 안 함", "취소"]);
     expect(document.querySelector(".nui-dialog__actions")!.hasAttribute("data-stacked")).toBe(true);
   });
+  it.each([["macos", "허용"], ["ios", "안 함"]] as const)("%s의 처음 초점은 %s이고, 본문에 입력이 있으면 입력이다", async (d, label) => {
+    const actions = [{ label: "허용", role: "confirm" }, { label: "안 함", role: "cancel" }] as const;
+    const { unmount } = show(<Dialog defaultOpen title="t" actions={[...actions]} />, d);
+    await vi.waitFor(() => expect(document.activeElement?.textContent).toBe(label));
+    unmount();
+    show(<Dialog defaultOpen title="t" actions={[...actions]}><input aria-label="이름" /></Dialog>, d);
+    await vi.waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toBe("이름"));
+  });
   it("위험한 확인이면 취소에 초점을 주고, Escape는 취소와 같고, 닫히면 초점이 돌아온다", async () => {
     const onCancel = vi.fn();
     function App() {

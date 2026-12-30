@@ -6,7 +6,7 @@
 :where([data-nui-design="macos"]) {
   /* 시스템 색 [문]. macOS도 iOS와 같은 표를 쓴다 */
   --_blue: light-dark(#0088ff, #0091ff); --_red: light-dark(#ff383c, #ff4245); --_green: light-dark(#34c759, #30d158); --_orange: light-dark(#ff8d28, #ff9230);
-  /* 글자색. 밝은 쪽의 label과 3단계는 [소], 2단계는 대비 4.5:1을 지키려고 [소]의 .498보다 진하게 했다. 어두운 쪽은 추정 */
+  /* 글자색. 밝은 쪽의 label, 3단계, 구분선과 흰 바탕은 [소], 2단계는 대비 4.5:1을 지키려고 [소]의 .498보다 진하게 했다. 어두운 쪽은 추정 */
   --_label: light-dark(#000000d8, #ffffffd9); --_fill: light-dark(#0000000f, #ffffff1f); --_fill-press: light-dark(#0000001f, #ffffff33); --_away: light-dark(#000, #fff);
   /* 글자로 쓰는 시스템 색. 대비를 높인 공식 값을 글자 쪽으로 조금 더 옮긴다(추정) */
   --_blue-text: color-mix(in srgb, light-dark(#1e6ef4, #5cb8ff) 86%, var(--_away)); --_red-text: color-mix(in srgb, light-dark(#e9152d, #ff6165) 86%, var(--_away)); --_green-text: color-mix(in srgb, light-dark(#008932, #4ad968) 86%, var(--_away)); --_orange-text: color-mix(in srgb, light-dark(#c55300, #ffa056) 86%, var(--_away));
@@ -14,7 +14,7 @@
   --_select: color-mix(in srgb, var(--nui-color-accent) 82%, #000);
 
   --nui-color-bg: light-dark(#fff, #1e1e1e); --nui-color-surface: light-dark(#0000000a, #ffffff0d); --nui-color-text: var(--_label); --nui-color-text-secondary: light-dark(#00000094, #ffffff8c); --nui-color-text-tertiary: light-dark(#00000042, #ffffff40);
-  --nui-color-separator: light-dark(#00000019, #ffffff1a); --nui-color-border: light-dark(#00000019, #ffffff1a); --nui-color-border-strong: light-dark(#00000040, #ffffff40);
+  --nui-color-separator: light-dark(#00000019, #ffffff1a); --nui-color-border: light-dark(#00000019, #ffffff1a); --nui-color-border-strong: light-dark(#0000006b, #ffffff5c);
   --nui-color-disabled: light-dark(#0000000a, #ffffff0f); --nui-color-on-disabled: var(--nui-color-text-tertiary); --nui-color-disabled-strong: light-dark(#00000026, #ffffff33); --nui-color-on-disabled-strong: light-dark(#fff, #ffffff8c);
   --nui-color-scrim: light-dark(#0000001f, #0006); --nui-color-subtle-hover: light-dark(#0000000d, #ffffff14); --nui-color-subtle-press: var(--_fill-press);
 
@@ -82,7 +82,7 @@
   --nui-switch-thumb-bg: #fff; --nui-switch-thumb-bg-selected: #fff; --nui-switch-thumb-shadow: 0 1px 3px #0003;
 
   /* 확인란과 라디오 16, 모서리 5.5, 테두리 1.5 [소] */
-  --nui-checkbox-size: 16px; --nui-checkbox-radius: 5.5px; --nui-checkbox-stroke: 1.5px; --nui-checkbox-border: light-dark(#00000040, #ffffff40); --nui-checkbox-bg: light-dark(#fff, #ffffff1a); --nui-checkbox-bg-hover: light-dark(#fff, #ffffff1a); --nui-checkbox-bg-press: light-dark(#e5e5e5, #ffffff33); --nui-checkbox-icon-size: 12px; --nui-checkbox-gap: 6px;
+  --nui-checkbox-size: 16px; --nui-checkbox-radius: 5.5px; --nui-checkbox-stroke: 1.5px; --nui-checkbox-border: var(--nui-color-border-strong); --nui-checkbox-bg: light-dark(#fff, #ffffff1a); --nui-checkbox-bg-hover: light-dark(#fff, #ffffff1a); --nui-checkbox-bg-press: light-dark(#e5e5e5, #ffffff33); --nui-checkbox-icon-size: 12px; --nui-checkbox-gap: 6px;
   --nui-radio-group-title-inset: 0px; --nui-radio-group-gap: 0px; --nui-radio-group-bg: none; --nui-radio-group-radius: 0px; --nui-radio-group-option-height: 28px; --nui-radio-group-option-padding: 0px; --nui-radio-group-option-gap: 6px;
   --nui-radio-group-mark-order: 0; --nui-radio-group-mark-size: 16px; --nui-radio-group-mark-stroke: 1.5px; --nui-radio-group-mark-stroke-selected: 5px; --nui-radio-group-mark-stroke-selected-hover: 5px; --nui-radio-group-mark-stroke-selected-press: 5px; --nui-radio-group-mark-bg-selected: #fff; --nui-radio-group-dot-size: 0px;
 
@@ -141,6 +141,7 @@
   /* 입력란은 흰 면, 팝업 단추(Select)는 단추와 같은 회색 면이다. 꺾쇠는 강조색이 아니라 글자색이다 */
   .nui-text-field:where(:has(.nui-text-field__arrow)) { --nui-text-field-outline-bg: var(--_fill); --nui-text-field-outline-bg-focus: var(--_fill); --nui-text-field-outline-border: transparent; }
   .nui-text-field__arrow { background: var(--_label); }
+  .nui-text-field__input:where(select) { cursor: default; }
   .nui-search-field:where(:focus-within) > .nui-search-field__cancel { display: none; }
 
   /* 켜진 채 비활성이면 색을 잃는다 */
@@ -159,7 +160,7 @@
   /* 설정 창의 묶음은 행이 높고, 확인란으로 고르는 행은 확인란만 켜진다 */
   .nui-list:where([data-variant="secondary"]) { --nui-list-item-height: 40px; --nui-list-item-padding: 6px 10px; }
   .nui-list-item__action:where(:has(> .nui-list-item__mark :checked)) { background: none; color: var(--_label); }
-  @media (forced-colors: none) { .nui-list-item__action:where([aria-current="true"]):focus-visible { outline: none; } }
+  @media (forced-colors: none) { .nui-list-item__action:where([aria-current="true"]):focus-visible { outline: 2px solid var(--nui-color-on-accent); outline-offset: -4px; } }
   .nui-list-item__chevron { display: inline-grid; --_icon: 12px; color: var(--nui-color-text-tertiary); }
   .nui-list-item__action:where([aria-current="true"]) > .nui-list-item__chevron { color: inherit; }
   .nui-list-item__chevron:where([dir="rtl"], [dir="rtl"] *):where(:not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) { transform: scaleX(-1); }
@@ -271,6 +272,6 @@
     --_select: color-mix(in srgb, var(--nui-color-accent) 88%, var(--_away)); --_ring: light-dark(#0067f4, #1aa9ff);
     --nui-color-on-accent: light-dark(#fff, #000); --nui-color-on-danger: light-dark(#fff, #000); --nui-color-on-success: light-dark(#fff, #000); --nui-color-on-warning: light-dark(#fff, #000);
     --nui-color-accent-press: color-mix(in srgb, var(--_blue) 82%, var(--_away)); --nui-color-danger-press: color-mix(in srgb, var(--_red) 82%, var(--_away)); --nui-color-success-press: color-mix(in srgb, var(--_green) 82%, var(--_away)); --nui-color-warning-press: color-mix(in srgb, var(--_orange) 82%, var(--_away));
-    --nui-color-text-secondary: light-dark(#000000bf, #ffffffbf); --nui-color-text-tertiary: light-dark(#0009, #fff9); --nui-color-separator: light-dark(#0009, #fff9); --nui-color-border: light-dark(#0009, #fff9); --nui-color-border-strong: light-dark(#000000bf, #ffffffbf); --nui-checkbox-border: light-dark(#000000bf, #ffffffbf);
+    --nui-color-text-secondary: light-dark(#000000bf, #ffffffbf); --nui-color-text-tertiary: light-dark(#0009, #fff9); --nui-color-separator: light-dark(#0009, #fff9); --nui-color-border: light-dark(#0009, #fff9); --nui-color-border-strong: light-dark(#000000bf, #ffffffbf);
   }
 }

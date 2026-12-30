@@ -53,6 +53,8 @@ export interface DesignBehavior {
   actionOrder: { inline: readonly ActionRole[]; stacked: readonly ActionRole[] };
   /** 나란히 놓을 수 있는 단추의 최대 개수. 폭이 모자라면 이보다 적어도 쌓는다 */
   maxInlineActions: number;
+  /** 대화 상자를 열 때 확인 단추에서 시작해 Enter로 확인한다. 위험한 확인이거나 본문에 입력이 있으면 쓰지 않는다 */
+  confirmFocus: boolean;
   /** 대화 상자와 시트의 동작 단추가 쓸 Button variant */
   actionVariant: Record<ActionRole, "primary" | "secondary" | "plain">;
   /** 바깥을 눌러 닫기. alert는 언제나 닫히지 않는다 */
