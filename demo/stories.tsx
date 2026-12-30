@@ -1,7 +1,7 @@
 import { useId, useState, type ComponentType, type ReactNode } from "react";
 import {
   AppBar, Button, Card, Checkbox, ContextMenu, Dialog, IconButton, Layer, List, ListItem, Menu, Navigation, Progress, PullToRefresh,
-  RadioGroup, SearchField, SegmentedControl, Sheet, Slider, Switch, TextField, Toaster, useToast,
+  RadioGroup, SearchField, SegmentedControl, Sheet, Slider, Switch, TextField, Toaster, Toolbar, useToast,
 } from "../src/index.js";
 
 /** 데모용 아이콘. 24 격자에 직접 그린 것 */
@@ -318,13 +318,24 @@ function Overlays() {
       </Layer>
       <ContextMenu
         label="사진 메뉴"
-        items={[
+        items={() => ({
+          title: "바닷가",
+          description: "2024년 8월 3일",
+          media: <Glyph d={BOOKS} />,
+          actions: [
+            { label: "열기", icon: <Glyph d={HOME} /> },
+            { label: "담기", icon: <Glyph d={PLUS} /> },
+            { label: "삭제", icon: <Glyph d={GEAR} />, tone: "danger" },
+          ],
+          items: [
           { label: "열기", hint: "Enter" },
+          { label: "목록에 담기", items: [{ label: "여름" }, { label: "가족", checked: true }, "separator", { label: "새 목록" }] },
           { label: "문서 보기", href: "https://github.com/yutaejeong/os-native-ui", target: "_blank", rel: "noreferrer" },
           { label: "옮기기", disabled: true },
           "separator",
           { label: "삭제", tone: "danger" },
-        ]}
+          ],
+        })}
       >
         <Card variant="outline" style={{ padding: 24 }}>오른쪽 클릭하거나 길게 누르기</Card>
       </ContextMenu>
@@ -361,7 +372,16 @@ const items = [
 /** 틀의 너비에 반응하므로 창 크기나 ?design=으로 폭을 바꿔 가며 본다 */
 const Shell = () => (
   <div className="demo-frame">
-    <Navigation label="주 메뉴" items={items} defaultValue="home" toggleLabel="메뉴">
+    <Navigation
+      label="주 메뉴"
+      items={items}
+      defaultValue="home"
+      toggleLabel="메뉴"
+      header={(expanded) =>
+        expanded
+          ? <Button variant="primary" icon={<Glyph d={PLUS} />}>새 목록</Button>
+          : <IconButton variant="primary" label="새 목록"><Glyph d={PLUS} /></IconButton>}
+    >
       <AppBar
         title="보관함"
         size="large"
@@ -374,6 +394,31 @@ const Shell = () => (
     </Navigation>
   </div>
 );
+/** 오른쪽 아래를 끌어 너비를 바꾸면 끝쪽부터 넘침 메뉴로 들어간다 */
+function Tools() {
+  const [loop, setLoop] = useState(true);
+  return (
+    <div className="demo-frame" style={{ height: "auto", resize: "horizontal", overflow: "hidden", padding: "8px 0" }}>
+      <Toolbar
+        label="재생 목록 도구"
+        moreLabel="더 보기"
+        items={[
+          { label: "새로 만들기", icon: <Glyph d={PLUS} />, showLabel: true, items: [{ label: "재생 목록" }, { label: "폴더" }] },
+          "separator",
+          { label: "뒤로", icon: <Glyph d={BACK} /> },
+          { label: "보관함에 넣기", icon: <Glyph d={BOOKS} /> },
+          { label: "반복", icon: <Glyph d={MORE} />, pressed: loop, onSelect: () => setLoop(!loop) },
+          "separator",
+          { label: "정렬", items: [{ label: "이름순", checked: true, radio: true }, { label: "날짜순", checked: false, radio: true }] },
+          { label: "설정", icon: <Glyph d={GEAR} />, disabled: true },
+          { label: "모두 지우기", tone: "danger", overflow: "always" },
+          "separator",
+          { label: "완료", variant: "primary", overflow: "never" },
+        ]}
+      />
+    </div>
+  );
+}
 const Bar = () => (
   <div className="demo-frame" style={{ height: 180 }}>
     <AppBar title="재생 목록" leading={<IconButton label="뒤로"><Glyph d={BACK} /></IconButton>} trailing={<Button variant="plain">편집</Button>} />
@@ -402,4 +447,5 @@ export const stories: { name: string; Story: ComponentType }[] = [
   { name: "Toast", Story: Toasts },
   { name: "Navigation · AppBar", Story: Shell },
   { name: "AppBar", Story: Bar },
+  { name: "Toolbar", Story: Tools },
 ];

@@ -217,7 +217,7 @@ React에서는 `<NativeUI accent="#d0021b">` 하나로 끝난다. `accentDark`�
 | 속성 | 값 | 붙는 요소 |
 |---|---|---|
 | `data-state` | `open`(기본) `closing` | `nui-dialog` `nui-sheet` `nui-menu` `nui-toast__item` |
-| | `expanded` `collapsed` | `nui-navigation`. 사용자가 직접 바꿨을 때만 쓴다. 없으면 너비에 따라 자동 |
+| | `expanded` `collapsed` | `nui-navigation`. 사용자가 직접 바꿨거나 `defaultCollapsed`일 때만 쓴다. 없으면 너비에 따라 자동 |
 | `data-pressed` | 있음/없음 | `.nui-press`를 첫 자식으로 가진 요소 |
 | `data-dragging` | 있음/없음 | `nui-segmented-control` `nui-navigation__list` `nui-sheet__panel` `nui-list-item` `nui-pull-to-refresh`. 끄는 중뿐 아니라 놓은 뒤 자리 잡을 때까지, **JS가 움직이는 동안** 붙는다. CSS는 그동안 transition을 끈다 |
 | `data-armed` | 있음/없음 | `nui-list-item` `nui-pull-to-refresh`. 지금 놓으면 실행된다 |
@@ -225,6 +225,8 @@ React에서는 `<NativeUI accent="#d0021b">` 하나로 끝난다. `accentDark`�
 | `data-moving` | 있음/없음 | `nui-list__body`와 그 안에서 옮기는 `nui-list-item` |
 | `data-refreshing` | 있음/없음 | `nui-pull-to-refresh` |
 | `data-scrolled` | 있음/없음 | `nui-app-bar` |
+| `data-overflowing` | 있음/없음 | `nui-toolbar`. 넘침 단추가 보인다 |
+| `data-hidden` | 있음/없음 | `nui-toolbar__item` `nui-toolbar__group`. 자리가 없어 메뉴로 간 것 |
 | `data-stacked` | 있음/없음 | `nui-dialog__actions` |
 | `data-multiline` | 있음/없음 | `nui-text-field` |
 
@@ -233,7 +235,7 @@ React에서는 `<NativeUI accent="#d0021b">` 하나로 끝난다. `accentDark`�
 ### 4.4 공용 요소
 
 - `.nui-press`: 누를 수 있는 요소의 첫 자식 `<span aria-hidden>`. JS는 디자인과 상관없이 `press-x` `press-y` `data-pressed`만 쓴다. Android는 번지는 원, iOS는 누른 자리의 빛, Windows는 아무것도 그리지 않는다. 짧게 톡 눌러도 보이도록 `data-pressed`는 **최소 225ms** 붙어 있는다(Compose 물결의 최소 표시 시간과 같은 목적. 값은 추정).
-- `.nui-icon`: 내장 아이콘과 소비자 아이콘을 감싸는 `<span aria-hidden>`. 크기는 부모가 정하고 색은 `currentColor`다. 내장 아이콘은 `check` `minus` `close` `search` `chevron` `up` `down` `menu`뿐이고 직접 그린다. `<svg>`의 `stroke-width`는 CSS가 `--nui-icon-weight`로 정한다.
+- `.nui-icon`: 내장 아이콘과 소비자 아이콘을 감싸는 `<span aria-hidden>`. 크기는 부모가 정하고 색은 `currentColor`다. 내장 아이콘은 `check` `minus` `close` `search` `chevron` `up` `down` `menu` `more`뿐이고 직접 그린다. `<svg>`의 `stroke-width`는 CSS가 `--nui-icon-weight`로 정한다.
 
 이름 규칙: 클래스는 `nui-<kebab>`, 부분은 `__<kebab>`이다. 같은 뜻의 부분은 어디서나 이름이 같다.
 
@@ -276,6 +278,8 @@ interface DesignBehavior {
   swipe: SwipeBehavior;
   /** 당겨서 새로 고침: 문턱(px)과 손가락을 따라오는 비율 */
   refresh: RefreshBehavior;
+  /** beside면 하위 메뉴를 항목 옆에 두고 가리켜도 연다. false면 항목 아래에 겹친다. offset은 px */
+  submenu: { beside: boolean; offset: number };
   /** offset은 메뉴와 누른 자리 사이(px) */
   contextMenu: { offset: number; longPress: { delay: number; slop: number; onRelease?: boolean }; showDisabled: boolean; showHint: boolean };
 }
@@ -295,6 +299,7 @@ interface DesignBehavior {
 | `swipe.mode` / 할 수 있는 방식 | both / 모두 | reveal / 모두 | reveal / reveal·execute |
 | `swipe.distance`, `velocity` | 폭의 절반 (추정), 없음 | 56, .125 | 100(행이 좁으면 그 폭), 없음 |
 | `refresh.threshold`, `ratio` | 64, .5 (추정) | 80, .5 | 80, 1 |
+| `submenu` 자리·간격 | 항목 아래·4 (추정) | 옆·4 (추정) | 옆·0 (추정) |
 | `contextMenu.offset` | 8 (추정) | 0 | 0 (추정) |
 | `contextMenu.longPress` 시간·움직임 | 500ms, 10 (추정) | 400ms, 8 | 500ms, 10 (추정). 손을 뗀 뒤 연다 |
 | `contextMenu` 비활성 항목·단축키 | 숨김·숨김 | 보임·보임 | 보임·보임 |
@@ -586,16 +591,33 @@ dialog.nui-overlay [data-state aria-label]
 
 ```
 div.nui-menu [popover role=menu data-state style="--nui-run-anchor-x; --nui-run-anchor-y; left; top"]
-  __title? · (button | a).__item* [role=menuitem | menuitemcheckbox | menuitemradio data-tone data-pressed? aria-checked?] · hr.__separator?
-    .nui-press · .nui-icon.__check? · .nui-icon.__icon? · __label · __hint?
+  __header? > __media?[aria-hidden] · __heading > (__title? · __description?)
+  __actions? [role=group] > (button | a).__action* [role=menuitem data-tone data-pressed? aria-label?] > .nui-press · .nui-icon.__icon · __label?
+  (button | a).__item* [role=menuitem | menuitemcheckbox | menuitemradio data-tone data-pressed? aria-checked? aria-haspopup? aria-expanded? aria-controls?] · hr.__separator?
+    .nui-press · .nui-icon.__check? · .nui-icon.__icon? · __label · __hint? · .nui-icon.__chevron?
+div.nui-menu* [popover role=menu aria-labelledby=연 항목]     하위 메뉴. 위 메뉴의 다음 형제
 ```
 
-여는 단추 바로 다음 형제로 제자리에 둔다. APG 메뉴 단추 패턴을 따른다: 화살표·Home·End·글자 찾기·Escape, 닫히면 여는 단추로 초점 복귀. 하위 메뉴는 없다. `__check`는 고를 수 있는 항목이 하나라도 있으면 모든 항목에 만들고 `aria-checked="true"`일 때만 보인다. `tone`은 `neutral`(기본)과 `danger`만 받는다. `anchor-x/y`는 펼침의 기준점(px, 메뉴의 왼쪽 위 기준)이다.
+여는 단추 바로 다음 형제로 제자리에 둔다. APG 메뉴 단추 패턴을 따른다: 화살표·Home·End·글자 찾기·Escape, 닫히면 여는 단추로 초점 복귀. `__check`는 고를 수 있는 항목이 하나라도 있으면 모든 항목에 만들고 `aria-checked="true"`일 때만 보인다. `tone`은 `neutral`(기본)과 `danger`만 받는다. `anchor-x/y`는 펼침의 기준점(px, 메뉴의 왼쪽 위 기준)이다.
 
 - `trigger` 없이 `anchor`와 `open`으로도 연다. `anchor`는 요소이거나 화면 좌표(`{ x, y }`, DOMRect)다. 이때는 `label`이나 `title`로 이름을 준다. 닫히면 열기 전 자리로 초점이 간다.
 - 요소가 기준이면 스크롤을 따라가고, 요소가 사라지면 마지막 자리에 머문다. 좌표가 기준이면 스크롤하거나 창 크기가 바뀔 때 닫힌다. 크기 없는 좌표면 처음 초점은 항목이 아니라 메뉴다.
 - `href`를 주면 항목이 링크다. `onClick`에서 `event.preventDefault()`를 부르면 이동하지 않는다. 주소는 그대로 넘기므로 사용자가 준 주소는 앱이 먼저 확인한다(`javascript:` 등).
 - 떠 있는 동안 키는 메뉴 밖으로 나가지 않는다. `blockOutsideClick`이면 바깥을 눌러 닫는 click이 아래의 것을 누르지 않고 초점은 열기 전 자리로 돌아간다.
+
+**하위 메뉴** (항목의 `items`)
+
+- 한 단계만 된다. 하위 항목의 `items`는 타입에서 막는다. 하위 메뉴를 가진 항목의 `onSelect`와 `href`는 쓰지 않는다.
+- 오른쪽 화살표, Enter, Space, 누르기로 연다. 왼쪽 화살표와 Escape는 하위 메뉴만 닫고 연 항목으로 돌아간다. 오른쪽에서 왼쪽으로 쓰면 화살표가 반대다. Tab과 고르기는 모두 닫는다.
+- Android와 Windows는 항목의 끝쪽 옆에 두고, 자리가 없으면 앞쪽 옆, 그래도 없으면 항목 아래에 둔다. 마우스로 300ms 가리켜도 열리는데, 이때 초점은 옮기지 않는다. iOS는 항목 아래에 겹치고 눌러야 열린다. 자리와 시간은 추정이다. 연 항목은 가리지 않으므로 터치에서는 그것을 다시 눌러 닫는다.
+- 하위 메뉴는 위 메뉴의 안이 아니라 다음 형제다. 안에 두면 위 메뉴의 키 처리와 `backdrop-filter`에 걸린다. `aria-controls`로 잇는다.
+
+**머리와 빠른 동작** (`title` `description` `media` `actions`)
+
+- `title`이 메뉴의 이름이고 `description`은 `aria-describedby`로 이어진다. `media`는 읽지 않는다.
+- `actions`는 맨 위 한 줄이다. 라벨은 셋까지면 보이고 넷부터 숨긴다(iOS의 medium과 small). `actionLabels`로 바꾼다. 숨겨도 `label`이 이름이고 툴팁이다.
+- 좌우 화살표는 줄 안에서만 옮기고, 위아래로는 줄 전체를 한 항목처럼 지난다.
+- 좁은 Android에서 메뉴를 시트로 바꾸지 않는다. 공식 근거를 찾지 못했다(guidelines 3.25). 필요하면 앱이 Sheet와 List로 만든다.
 
 **ContextMenu** — `nui-context-menu`
 
@@ -605,7 +627,7 @@ div.nui-menu …
 ```
 
 - 오른쪽 클릭, 메뉴 키와 Shift+F10(초점 있는 요소 옆), 길게 누르기로 연다. 길게 누르기는 직접 잰다. iOS Safari에서는 `contextmenu`에 기댈 수 없다. 둘 다 오는 기기에서도 한 번만 연다.
-- `items`가 함수면 누른 요소로 항목을 정한다. `null`이면 브라우저의 메뉴가 나온다. 목록 하나를 통째로 감싸면 된다. 겹쳐 두면 안쪽부터 묻고 하나만 연다.
+- `items`가 함수면 누른 요소로 항목을 정한다. `null`이면 브라우저의 메뉴가 나온다. 제목이나 빠른 동작까지 누른 것에 맞추려면 `{ items, title, actions, … }`를 돌려준다. 목록 하나를 통째로 감싸면 된다. 겹쳐 두면 안쪽부터 묻고 하나만 연다.
 - 메뉴에만 있는 동작을 두지 않는다. 화면에도 같은 일을 하는 길이 있어야 한다.
 - 터치 기기에서는 안쪽 글자를 길게 눌러 고를 수 없다.
 - `attachLongPress(el, { onLongPress, delay?, slop?, onRelease? })`는 길게 누르기만 쓴다. 돌려주는 함수로 뗀다.
@@ -617,6 +639,7 @@ div.nui-navigation [data-state?]
   nav.__bar [aria-label]
     a.__skip? · button.__toggle? [aria-expanded aria-label] > .nui-press · .nui-icon
     div.__pane
+      __header?
       ul.__list [data-dragging? style="--nui-run-index; --nui-run-count"]
         li.__indicator[aria-hidden role=presentation]
         li* > (a | button).__item [data-pressed? aria-current=page]
@@ -626,7 +649,9 @@ div.nui-navigation [data-state?]
 ```
 
 - `__toggle`은 `toggleLabel`을 줬을 때만 만든다. Windows의 모든 너비와 Android 레일에서 보인다. 없으면 Windows는 좁아도 아이콘만 있는 창을 유지한다.
-- `data-state`는 단추를 눌렀을 때만 쓴다. 지금 펼쳐져 있는지는 `__pane`의 실제 너비가 아니라 `__label`이 보이는지로 판단한다(`label.checkVisibility() && getComputedStyle(label).clipPath === "none"`). 아이콘만 남길 때 `display: none`이 아니라 `clip-path`로 가려서 단추의 이름을 지킨다.
+- `__header`(`header`)는 막대가 옆에 설 때만 보인다(Android 레일, Windows 창). 새로 만들기 단추나 검색을 둔다. iOS의 탭 바에는 동작을 넣지 않고 좁은 화면에는 자리가 없으므로, **같은 일을 하는 길을 화면(AppBar, Toolbar)에도 둔다.** 함수로 주면 펼쳐졌는지를 받는다. 첫 렌더와 SSR에서는 `false`다.
+- `defaultCollapsed`면 넓어도 접힌 채 시작한다. 레일은 접힌 것이 Android의 기본이다. `toggleLabel`이 없으면 펼칠 길도 없다. Windows의 넓은 창과 Android 레일에만 뜻이 있다.
+- `data-state`는 단추를 눌렀을 때와 `defaultCollapsed`에만 쓴다. 지금 펼쳐져 있는지는 `__pane`의 실제 너비가 아니라 `__label`이 보이는지로 판단한다(`label.checkVisibility() && getComputedStyle(label).clipPath === "none"`, 그리고 항목이 `flex-direction: column`이 아님. 접힌 Android 레일은 라벨이 아이콘 아래에 보인다). 아이콘만 남길 때 `display: none`이 아니라 `clip-path`로 가려서 단추의 이름을 지킨다.
 - 선택은 `aria-current="page"`로만 표시한다. `tablist`가 아니다.
 - 선택된 것이 없으면(`index < 0`) `__indicator`를 만들지 않는다.
 - `useIndicator`는 `__list`에 단다. iOS는 언제나 가로다.
@@ -648,6 +673,8 @@ header.nui-app-bar [data-size data-scrolled?]
 - `__leading`과 `__trailing`은 비어 있어도 만든다. 가운데 정렬의 자리를 지킨다.
 - `large`에서는 `__headline`이 실제 제목이고 `__title`은 스크롤 뒤에 나타나는 `aria-hidden` 사본이다.
 - `data-scrolled`: `__sentinel`이 막대 아래로 사라지면 붙는다. `IntersectionObserver`의 `root`는 가장 가까운 스크롤 조상, `rootMargin`의 위쪽은 막대 높이만큼 음수다.
+- `scroller`는 `data-scrolled`를 잴 스크롤 영역을 직접 고른다. 막대의 **조상**이어야 하고, `null`은 뷰포트다. 나중에 정해지거나 바뀌면 다시 붙는다. ref의 값이 아니라 상태로 넘긴다(`const [el, setEl] = useState(null)`, `<div ref={setEl}>`).
+- `scroller`는 막대가 **붙는 자리를 바꾸지 않는다.** 막대와 스크롤 영역 사이에 `overflow-x: auto`나 `hidden`을 준 조상이 있으면 `sticky`가 그 조상에 붙어 막대가 함께 올라간다. 막대를 그 조상 밖으로 빼거나 `overflow-x: clip`을 쓴다(스크롤 영역을 만들지 않는다).
 
 ### 7.17 Toast — `nui-toast`
 
@@ -693,6 +720,24 @@ div.nui-pull-to-refresh [data-dragging? data-armed? data-refreshing?]
 - 터치에서만 움직인다. **마우스와 키보드로는 당길 수 없으므로 새로 고침 단추를 반드시 함께 둔다.** 단추로 시작했을 때도 `refreshing`을 주면 같은 표시가 나온다. `onRefresh`의 Promise가 거절되면 `doneLabel`을 읽지 않고 오류는 그대로 흘려보낸다. `refreshing`만으로 알릴 때는 성공인지 모르므로, 실패했으면 `doneLabel`을 비운다.
 - Windows의 공식 표시는 화살표지만 여기서는 고리로 대신한다. 크기와 움직임은 공식 값이다(guidelines의 당겨서 새로 고침).
 - `onRefresh`가 Promise를 돌려주면 끝날 때까지 표시한다. 실패도 끝난 것으로 치며, 알리는 것은 소비자가 한다.
+
+### 7.20 Toolbar — `nui-toolbar`
+
+```
+div.nui-toolbar [role=toolbar aria-label data-overflowing?]
+  div.__group* [data-hidden?]
+    __separator?[aria-hidden] · div.__item* [data-hidden?] > (Button | IconButton) · div.nui-menu?
+  div.__more > IconButton[aria-haspopup=menu] · div.nui-menu?
+```
+
+- 주어진 너비를 채우고, 들어가지 않는 항목을 끝쪽부터 넘침 메뉴로 옮긴다. 넓어지면 돌아온다. 폭은 CSS로 그려 보고 재므로 라벨 길이, 글꼴, 디자인의 여백이 달라도 맞는다. flex 안에 두면 `flex: 1`을 준다.
+- 항목의 `overflow`: `never`는 끝까지 막대에 남고 `always`는 처음부터 메뉴에 있다. `never`가 너무 많으면 막대를 넘친다. 넘침 단추는 언제나 끝에 있다.
+- iOS의 규칙은 기본 폭에서 넘치지 않게 고르는 것이다(guidelines 3.29). 그래도 항목이 사라지지 않게 More 메뉴로 받는다. 끝쪽에 늘 보일 항목에는 `never`를 준다.
+- 아이콘만 있는 항목은 IconButton, 나머지는 Button이다. `pressed`는 `aria-pressed`이고 메뉴에서는 체크다. `items`는 막대에서는 메뉴, 넘침 메뉴에서는 하위 메뉴가 된다.
+- `separator`는 묶음을 나눈다. iOS는 유리 묶음을 나누고 나머지는 선을 긋는다. 묶음의 항목이 모두 넘치면 묶음과 선이 함께 사라진다. iOS는 강조 단추를 따로 묶으므로 `variant: "primary"`인 항목 앞에 `separator`를 둔다(guidelines 3.29).
+- 메뉴를 연 단추가 막대에서 사라지면 메뉴를 닫고, 메뉴 안에 있던 초점은 넘침 단추로 옮긴다.
+- Tab은 한 번만 멈춘다. 좌우 화살표(오른쪽에서 왼쪽으로 쓰면 반대), Home, End로 옮기고, 다시 들어오면 마지막에 있던 단추다. 비활성 단추는 지난다. 초점이 있던 단추가 메뉴로 들어가면 넘침 단추로 옮긴다.
+- 막대를 화면 위나 아래에 붙이는 것은 소비자가 한다. Android는 붙은 막대(docked) 모양이고 떠 있는 모양은 없다.
 
 ---
 
@@ -1054,10 +1099,18 @@ div.nui-pull-to-refresh [data-dragging? data-armed? data-refreshing?]
 | `width-medium` | 너비 medium |
 | `width-small` | 너비 small |
 
-**Menu** `--nui-menu-*` (14)
+**Menu** `--nui-menu-*` (23)
 
 | 이름 | 뜻 |
 |---|---|
+| `action-padding` | 빠른 동작 안쪽 여백 |
+| `action-radius` | 빠른 동작 모서리 |
+| `action-text` | 빠른 동작 글자 크기/줄 높이 |
+| `actions-gap` | 빠른 동작 간격 |
+| `actions-padding` | 빠른 동작 줄 안쪽 여백 |
+| `chevron-fg` | 하위 메뉴 꺾쇠 색 |
+| `chevron-gap` | 하위 메뉴 꺾쇠 앞 여백 |
+| `chevron-size` | 하위 메뉴 꺾쇠 크기 |
 | `from` | 나타날 때의 시작 모습(transform) |
 | `icon-fg` | 아이콘 글자·아이콘 색 |
 | `icon-size` | 아이콘 크기 |
@@ -1068,18 +1121,20 @@ div.nui-pull-to-refresh [data-dragging? data-armed? data-refreshing?]
 | `item-padding` | 항목 안쪽 여백 |
 | `item-radius` | 항목 모서리 |
 | `max-width` | 최대 너비 |
+| `media-size` | 머리 그림 높이 |
 | `min-width` | 최소 너비 |
 | `padding` | 안쪽 여백 |
 | `separator-margin` | 구분선 바깥 여백 |
 | `title-padding` | 제목 안쪽 여백 |
 
-**Navigation** `--nui-navigation-*` (28)
+**Navigation** `--nui-navigation-*` (29)
 
 | 이름 | 뜻 |
 |---|---|
 | `badge-bg` | 배지 배경 |
 | `badge-fg` | 배지 글자·아이콘 색 |
 | `badge-top` | 배지 위치(위) |
+| `header-gap` | 머리와 목록 사이 |
 | `height` | 높이 |
 | `icon-bg-hover` | 아이콘 배경 hover |
 | `icon-bg-selected` | 아이콘 배경 선택됨 |
@@ -1151,6 +1206,27 @@ div.nui-pull-to-refresh [data-dragging? data-armed? data-refreshing?]
 | `text` | 글자 크기/줄 높이 |
 | `title-weight` | 제목 글자 굵기 |
 | `width` | 너비 |
+
+**Toolbar** `--nui-toolbar-*` (16)
+
+| 이름 | 뜻 |
+|---|---|
+| `bg` | 배경 |
+| `gap` | 묶음 간격 |
+| `group-bg` | 묶음 배경 |
+| `group-filter` | 묶음 뒤 흐림 |
+| `group-gap` | 묶음 안의 간격 |
+| `group-height` | 묶음 높이 |
+| `group-padding` | 묶음 안쪽 여백 |
+| `group-radius` | 묶음 모서리 |
+| `group-shadow` | 묶음 그림자 |
+| `height` | 높이 |
+| `item-bg-selected` | 켜진 항목 배경 |
+| `item-fg-selected` | 켜진 항목 글자·아이콘 색 |
+| `more-rotate` | 넘침 아이콘의 방향 |
+| `padding` | 안쪽 여백 |
+| `separator-height` | 구분선 높이 |
+| `separator-width` | 구분선 너비 |
 
 **Progress** `--nui-progress-*` (13)
 

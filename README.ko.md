@@ -215,6 +215,46 @@ export const Example = () => (
 
 `href`를 준 항목은 링크입니다. 앱의 라우터로 열려면 `onClick`에서 `event.preventDefault()`를 부르세요. 주소는 검사하지 않고 그대로 넘기므로 사용자가 준 주소는 먼저 확인하세요.
 
+### 메뉴에 더 담기
+
+```tsx
+<Menu
+  trigger={(props) => <Button {...props}>더 보기</Button>}
+  title="바닷가"
+  actions={[{ label: "복사", icon: <Copy />, onSelect: copy }]}
+  items={[{ label: "담기", items: [{ label: "즐겨찾기", onSelect: addToFavorites }] }]}
+/>
+```
+
+- 항목에 `items`를 주면 하위 메뉴가 열립니다. 한 단계만 됩니다. 오른쪽 화살표로 열고 왼쪽 화살표로 닫습니다(오른쪽에서 왼쪽으로 쓰는 글에서는 반대).
+- `actions`는 자주 쓰는 동작을 맨 위 한 줄에 둡니다. 셋까지는 라벨이 보이고, `actionLabels`로 바꿀 수 있습니다.
+- `title`, `description`, `media`는 무엇에 대한 메뉴인지 보여 줍니다. `ContextMenu`의 `items` 함수가 항목과 함께 돌려주면 누른 것에 맞출 수 있습니다.
+
+### 도구 막대
+
+```tsx
+<Toolbar
+  label="재생 목록"
+  moreLabel="더 보기"
+  items={[
+    { label: "새로 만들기", icon: <Plus />, showLabel: true, onSelect: create },
+    { label: "반복", icon: <Loop />, pressed: loop, onSelect: toggleLoop },
+    "separator",
+    { label: "정렬", items: [{ label: "이름순", checked: byName, radio: true, onSelect: sortByName }] },
+    "separator",
+    { label: "완료", variant: "primary", overflow: "never", onSelect: finish },
+  ]}
+/>
+```
+
+주어진 너비를 채우고, 들어가지 않는 항목은 끝쪽부터 `moreLabel` 단추의 메뉴로 옮깁니다. `overflow: "never"`는 막대에 남기고 `"always"`는 처음부터 메뉴에 둡니다. iOS에서는 보통 너비에서 넘치지 않을 만큼만 고르세요.
+
+### 내비게이션의 머리와 앱 바의 스크롤
+
+`Navigation`의 `header`는 Android 레일과 Windows 창의 항목 위에 단추나 검색을 둡니다. 함수로 주면 라벨이 보이는지 받습니다. 막대가 위나 아래에 있을 때와 iOS에서는 보이지 않으니 같은 동작을 화면에도 두세요. `defaultCollapsed`는 넓은 화면에서도 접힌 채 시작합니다. 펼칠 수 있게 `toggleLabel`도 함께 주세요.
+
+`AppBar`는 자기를 담은 스크롤 영역을 스스로 찾습니다. 잘못 찾으면 `scroller`로 알려 주세요. 스크롤됐는지 재는 기준만 바뀌고 막대가 붙는 자리는 그대로입니다. 사이에 `overflow-x: auto`나 `hidden`을 준 조상이 있으면 막대는 여전히 그 조상에 붙습니다. 그 자리에는 `overflow-x: clip`을 쓰세요.
+
 ### 토스트의 진행 표시
 
 ```tsx
@@ -284,6 +324,7 @@ const [picked, setPicked] = useState<string[]>([]);
 | `Menu` | 유리 메뉴 | 메뉴 | 메뉴 플라이아웃 |
 | `ContextMenu` | 유리 메뉴. 비활성 항목과 단축키를 숨김 | 메뉴 | 메뉴 플라이아웃 |
 | `Navigation` | 끌 수 있는 렌즈가 있는 떠 있는 탭 바 | 내비게이션 바, 넓으면 레일 | 내비게이션 창 |
+| `Toolbar` | 유리 묶음, 더 보기 메뉴 | 붙은 도구 막대 | 명령 모음 |
 | `AppBar` | 가운데 제목 또는 큰 제목 | 작은·큰 상단 바 | 페이지 제목 |
 | `Toast` (`Toaster`, `useToast`) | 유리 알림 ¹ | 스낵바 | 토스트 |
 | `Progress` | 선형, 스피너 | 선형, 원형 | 진행 막대, 진행 링 |

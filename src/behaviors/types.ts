@@ -67,7 +67,12 @@ export interface DesignBehavior {
   swipe: SwipeBehavior;
   /** 당겨서 새로 고침 */
   refresh: RefreshBehavior;
-
+  submenu: {
+    /** 항목의 옆에 두고, 가리켜도 연다. false면 항목 아래에 겹친다. 옆에 자리가 없을 때도 아래에 둔다 */
+    beside: boolean;
+    /** 항목과 하위 메뉴 사이(px). 음수면 겹친다 */
+    offset: number;
+  };
   contextMenu: {
     /** 메뉴와 누른 자리 사이(px) */
     offset: number;
