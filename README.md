@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/hero-dark.webp">
-  <img alt="The same os-native-ui components floating above three slabs: iOS, Android and Windows" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/hero-light.webp" width="100%">
+  <img alt="The same os-native-ui components floating above four slabs: iOS, Android, macOS and Windows" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/hero-light.webp" width="100%">
 </picture>
 
 # os-native-ui
@@ -26,20 +26,18 @@ You write `<Switch>` once. An iPhone gets a Liquid Glass style switch, a Mac get
 - **Server-rendering friendly.** The design is set before first paint, without a hydration mismatch.
 - **No runtime dependencies.** Only React 18 or later as a peer, or [no React at all](#without-react-or-a-build-step).
 
-## Same code, each design
-
-The images show three of the four designs. The macOS design is newer and not pictured yet.
+## Same code, four designs
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-screen-dark.webp">
-  <img alt="One settings screen rendered in the iOS, Android and Windows designs" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-screen-light.webp" width="100%">
+  <img alt="One settings screen rendered in the iOS, Android, macOS and Windows designs. The phones have a bar at the bottom, the Mac has a sidebar and the PC has a navigation pane" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-screen-light.webp" width="100%">
 </picture>
 
 The button order in this dialog comes from the design. The code only says which action confirms and which one cancels.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-dialog-dark.webp">
-  <img alt="The same delete confirmation in the three designs, with a different button order on Windows" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-dialog-light.webp" width="100%">
+  <img alt="The same delete confirmation in the four designs, with a different button order on Windows" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-dialog-light.webp" width="100%">
 </picture>
 
 <sub>Both images are screenshots of the real components in desktop Chrome, using the fonts available on that PC.</sub>
