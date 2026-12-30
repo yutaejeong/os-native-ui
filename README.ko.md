@@ -197,7 +197,7 @@ export const Example = () => (
 | `beforeClose` | 사용자가 닫으려 할 때 먼저 부릅니다. `false`나 `false`가 되는 Promise를 돌려주면 열어 둡니다. 닫으려는 까닭(`escape` `scrim` `drag` `back` `button`)을 받습니다. |
 | `history` | 뒤로 가기로 닫습니다. 몇 겹이 열려 있든 방문 기록에는 하나만 더합니다. 닫으면서 시작한 화면 이동은 취소하지 않습니다. Navigation API가 없는 브라우저에서는 닫자마자 `router.back()`을 불러도 그 하나만 지나가므로, 주소를 정해 이동하세요. |
 | `dismissOnScrim` | 바깥을 눌러 닫을지 직접 정합니다. |
-| `returnFocus` | 닫힌 뒤 초점을 받을 요소를 정합니다. |
+| `returnFocus` | 닫힌 뒤 초점을 받을 요소를 정합니다. 기본은 열기 전에 초점이 있던 요소입니다. 그 뒤에 행을 지우는 것처럼 그 요소를 없애거나 비활성으로 만들면, 다시 그린 다음 이웃한 요소에 직접 초점을 주세요. |
 | `scrollLock` | 앱이 직접 페이지 스크롤을 막는다면 `false`로 끕니다. |
 
 `Sheet`는 `size="full"`, 고정된 `header`와 `footer`, `onSubmit`도 받습니다. `onSubmit`을 주면 시트가 폼이 되어 Enter가 완료 버튼과 같아집니다. `full`은 화면을 다 덮고, Android에서는 공식 문서대로 너비 600px부터 가운데 대화 상자가 됩니다. `Layer`는 모양이 없는 모달로, 사진 보기나 지도에 씁니다.

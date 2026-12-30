@@ -197,7 +197,7 @@ Toasts wait their turn, except errors: a toast with `tone: "danger"` appears rig
 | `beforeClose` | Runs when the user tries to close. Return `false`, or a promise of it, to stay open. It receives the reason: `escape`, `scrim`, `drag`, `back` or `button`. |
 | `history` | Lets the back button close it. Adds one history entry, however many are open, and never cancels a navigation your app starts while closing. In browsers without the Navigation API, `router.back()` right after closing only leaves that entry, so navigate to a URL instead. |
 | `dismissOnScrim` | Overrides whether a press outside closes it. |
-| `returnFocus` | Chooses what gets focus afterwards. |
+| `returnFocus` | Chooses what gets focus afterwards. The default is the element that had it before. If your own change then removes or disables that element, such as a deleted row, focus the next one yourself after drawing. |
 | `scrollLock` | Set it to `false` if your app locks page scrolling itself. |
 
 `Sheet` also takes `size="full"`, a fixed `header` and `footer`, and `onSubmit`, which turns it into a form so that Enter acts like the confirm button. A full sheet covers the screen; on Android it becomes a centered dialog from 600px wide, as Android’s guidance recommends. `Layer` is a modal without any look, for a photo viewer or a map.

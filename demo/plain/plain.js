@@ -62,10 +62,14 @@ function edit(note) {
   });
 }
 
+const rows = () => [...app.querySelectorAll("[data-do=edit]")];
 function remove(ids) {
   const before = state.notes;
+  const at = rows().findIndex((el) => ids.includes(Number(el.dataset.id)));
   state.notes = before.filter((n) => !ids.includes(n.id));
   draw();
+  // The button that was used is gone or disabled now, so the focus needs a new place.
+  (rows()[at] ?? rows().at(-1) ?? app.querySelector("[data-do=add]")).focus();
   ui.toast({ title: `${ids.length} deleted`, action: { label: "Undo", onSelect: () => { state.notes = before; draw(); } } });
 }
 

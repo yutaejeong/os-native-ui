@@ -30,9 +30,13 @@ export const filled = (content: Content) => !!content && !(Array.isArray(content
 
 /** 주소가 들어가는 속성 */
 const URLS = new Set(["href", "src", "action", "formaction", "xlink:href", "data", "poster", "ping"]);
+/** `<animate>`와 `<set>`이 다른 속성에 넣는 값. 주소가 될 수 있다. values는 `;`로 여럿을 적는다 */
+const ANIMATED = new Set(["values", "to", "from", "by"]);
 
 /** 누르거나 불러오면 스크립트가 도는 주소. 브라우저가 무시하는 제어 문자와 공백을 빼고 본다 */
-function unsafe(name: string, url: string) {
+function unsafe(name: string, url: string): boolean {
+  if (ANIMATED.has(name)) return url.split(";").some((one) => unsafe("href", one));
+  if (!URLS.has(name)) return false;
   const scheme = /^([^:/?#]*):/.exec(url.replace(/[\u0000-\u0020\u007f-\u00a0\u2028\u2029]/g, ""))?.[1]?.toLowerCase();
   return scheme === "javascript" || scheme === "vbscript" || (scheme === "data" && name !== "src" && name !== "poster");
 }
@@ -56,7 +60,7 @@ export function attributes(attrs: Attrs): string {
     out.delete(name);
     if (value === null || value === undefined || (value === false && !spelled)) continue;
     const text = value === true && !spelled ? "" : String(value);
-    if (!(URLS.has(name) && unsafe(name, text))) out.set(name, text);
+    if (!unsafe(name, text)) out.set(name, text);
   }
   return [...out].map(([name, text]) => ` ${name}="${escape(text)}"`).join("");
 }
@@ -121,7 +125,7 @@ function reader() {
       }
       check(name);
       const added = plain(content);
-      if (URLS.has(name) && unsafe(name, value + added)) return "about:invalid#";
+      if (unsafe(name, value + added)) return "about:invalid#";
       value += added;
       return escape(added);
     },

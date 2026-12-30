@@ -14,7 +14,8 @@ import { filled, h, toElement, type Attrs, type Content, type Html } from "./htm
 import { attrsOf, button, icon, iconButton, press, progress } from "./markup.js";
 import { isMounted, mount, type Mounted } from "./mount.js";
 import { behaviorOf } from "./root.js";
-import { draw, KEEP } from "./update.js";
+import { drawn } from "./runtime.js";
+import { draw, KEEP, replace } from "./update.js";
 
 /** 마크업이거나 앱이 만든 요소. 요소는 그대로 옮겨 넣는다 */
 export type Slot = Content | Node;
@@ -211,7 +212,7 @@ const ours = (name: string | null | undefined) => !name || name.startsWith("nui-
 const slot = (tag: string, attrs: Attrs): Html => h(tag, { ...attrs, [KEEP]: "" });
 function fill(el: Element | null, content: Slot) {
   if (!el) return;
-  if (content instanceof Node) el.replaceChildren(content);
+  if (content instanceof Node) replace(el, content);
   else draw(el, content);
 }
 const given = (content: Slot | undefined) => content instanceof Node || filled(content);
@@ -263,6 +264,7 @@ function menuEntries(items: readonly MenuEntry[], id?: string) {
 /** 떠 있는 것들을 명령으로 연다. 한 페이지에 하나만 만든다 */
 export function createOverlays(options: OverlaysOptions): Overlays {
   const layer = toElement(h("div", { class: "nui-layer", style: "display:contents" }));
+  drawn.add(layer);
   const container = options.container ?? document.body;
   /** 앱이 body를 통째로 다시 그렸어도 돌아온다 */
   const home = () => {
@@ -291,6 +293,8 @@ export function createOverlays(options: OverlaysOptions): Overlays {
       if (!live) return;
       live = false;
       opened.delete(close);
+      // 안에 뜬 메뉴는 함께 사라지므로 먼저 닫는다
+      if (current && el.contains(current.handle.element)) current.handle.close();
       forget();
       el.dataset.state = "closing";
       for (const fn of cleanups) fn();
@@ -597,7 +601,8 @@ export function createOverlays(options: OverlaysOptions): Overlays {
         menuEntries(o.items, id),
       ),
     );
-    // 모달 밖에 두면 보여도 누를 수 없다
+    // 모달 밖에 두면 보여도 누를 수 없다. 모달을 다시 그려도 남는다
+    drawn.add(el);
     (topModal() ?? home()).append(el);
 
     let live = true;
@@ -638,6 +643,7 @@ export function createOverlays(options: OverlaysOptions): Overlays {
       const { items = [] } = o.items[at!] as MenuItem;
       const subEl = toElement(h("div", { ...attrsOf("menu", "root", { state: "open" }), id: `${id}-s-${at}`, role: "menu", tabindex: -1, "aria-labelledby": parent.id }, menuEntries(items)));
       // 위 메뉴의 안이 아니라 다음 형제로 두어야 그 메뉴의 키와 배경에 걸리지 않는다
+      drawn.add(subEl);
       el.after(subEl);
       parent.setAttribute("aria-expanded", "true");
       parent.setAttribute("aria-controls", subEl.id);
@@ -796,6 +802,7 @@ function createToasts(home: () => HTMLElement, options: OverlaysOptions) {
     const host = document.createElement("div");
     const section = toElement(h("section", { ...attrsOf("toast"), "aria-label": options.toastLabel }, h("ol", { ...attrsOf("toast", "list"), role: "list" })));
     host.append(section);
+    drawn.add(host);
     section.addEventListener("pointerenter", () => hold(true, focus));
     section.addEventListener("pointerleave", () => hold(false, focus));
     section.addEventListener("focusin", (e) => {

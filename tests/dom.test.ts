@@ -314,6 +314,58 @@ describe("대화 상자와 시트", () => {
     await box.closed;
   });
 
+  it("다시 그려도 그 안에 뜬 알림과 메뉴가 남는다", async () => {
+    let resized = () => {};
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(fn: (e: unknown[]) => void) {
+        let width = 100;
+        resized = () => fn([{ contentRect: { width: (width += 100) } }]);
+      }
+      observe() {}
+      disconnect() {}
+    });
+    const node = document.createElement("p");
+    const makes = [
+      () => ui.dialog({ title: "t", actions: [{ label: "여는 단추", role: "cancel" }] }),
+      () => ui.layer({ label: "t", content: html`<button>여는 단추</button>` }),
+    ];
+    for (const make of makes) {
+      const box = make();
+      const redraws = [() => box.update({ content: html`<i>1</i><button>여는 단추</button>` } as never), () => box.update({ content: node } as never), resized, resized];
+      for (const redraw of redraws) {
+        const onClose = vi.fn();
+        ui.toast({ key: "a", title: "실패" });
+        const menu = ui.menu({ anchor: new DOMRect(1, 1), label: "m", onClose, items: [{ label: "위", items: [{ label: "아래" }] }] })!;
+        $("[role=menuitem]").click();
+        redraw();
+        expect([box.element.querySelectorAll("[role=menu]").length, box.element.querySelector(".nui-toast")?.textContent?.includes("실패"), onClose.mock.calls.length]).toEqual([2, true, 0]);
+        // 내용은 떠 있는 것보다 앞에 있다
+        expect(box.element.firstElementChild!.matches("[role=menu]") || !!box.element.firstElementChild!.querySelector(".nui-toast")).toBe(false);
+        menu.close();
+        await menu.closed;
+        expect(onClose).toHaveBeenCalledOnce();
+      }
+      box.close();
+      await box.closed;
+      expect($(".nui-toast").textContent).toContain("실패");
+    }
+    vi.unstubAllGlobals();
+  });
+
+  it("모달이 닫히면 그 안의 메뉴도 닫히고, 뒤로 가기가 헛돌지 않는다", async () => {
+    ui.destroy();
+    ui = createOverlays({ toastLabel: "알림", closeLabel: "닫기", history: true });
+    const before = JSON.stringify(history.state);
+    const onClose = vi.fn();
+    const box = ui.sheet({ title: "t", content: html`<button id="in">열기</button>` });
+    ui.menu({ anchor: $("#in"), items: [{ label: "x" }], onClose });
+    box.close();
+    expect(onClose).toHaveBeenCalledOnce();
+    await box.closed;
+    await tick(50);
+    expect([$$("[role=menu]").length, JSON.stringify(history.state)]).toEqual([0, before]);
+  });
+
   it("앱이 body를 새로 그려도 다시 연다. closeAll은 모두 닫는다", async () => {
     document.body.innerHTML = "";
     const a = ui.sheet({ title: "a" });

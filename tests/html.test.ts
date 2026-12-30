@@ -76,6 +76,9 @@ describe("이스케이프", () => {
     expect(toElement(html`<a href="java${"script:alert(1)"}">a</a>`).getAttribute("href")).not.toMatch(/^javascript/);
   });
   it("보통 주소는 그대로 둔다", () => {
+    for (const bad of ["javascript:alert(1)", "#a; java\tscript:alert(1)"])
+      expect(String(html`<a><set attributeName="href" to="${bad}"/><animate attributeName="href" values="#;${bad}"/></a>`)).not.toMatch(/script:/);
+    expect(String(html`<animate values="${"0;1;0"}" from="${1}" />`)).toContain('values="0;1;0" from="1"');
     const urls = ["/a?b=1&c=2#d", "https://a.test/x:y", "mailto:a@b.test", "#closet", "a:b/c", "?q=javascript:x"];
     for (const url of urls) expect(toElement(button({ label: "a", href: url })).getAttribute("href")).toBe(url);
     expect(toElement(html`<img src="${"data:image/png;base64,AA=="}" alt="">`).getAttribute("src")).toMatch(/^data:/);

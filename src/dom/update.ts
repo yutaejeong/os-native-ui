@@ -79,6 +79,19 @@ function move(parent: Element, node: Node, before: Node | null) {
   else to.insertBefore(node, before);
 }
 
+/** 우리가 그린 것은 지나친다. 그것만 남았으면 그 앞이 끝이다 */
+function skip(n: ChildNode | null) {
+  let at = n;
+  while (at && drawn.has(at)) at = at.nextSibling;
+  return at ?? n;
+}
+
+/** 안의 것을 node로 바꾼다. 우리가 그린 것은 남긴다 */
+export function replace(target: Element, node: Node) {
+  for (const n of [...target.childNodes]) if (n !== node && !drawn.has(n)) n.remove();
+  if (node.parentNode !== target) target.insertBefore(node, skip(target.firstChild));
+}
+
 function morphChildren(from: Element, to: Node) {
   const next = [...to.childNodes];
   const old = new Set<Node>([...from.childNodes].filter((n) => !drawn.has(n)));
@@ -102,7 +115,7 @@ function morphChildren(from: Element, to: Node) {
 
   let at = from.firstChild;
   next.forEach((n, i) => {
-    while (at && drawn.has(at)) at = at.nextSibling;
+    at = skip(at);
     const match = pairs[i];
     if (!match) from.insertBefore(n, at);
     else {
