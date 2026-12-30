@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render } from "@testing-library/react";
 import { act, useState, type ReactElement } from "react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { Checkbox, List, ListItem, NativeUI, RadioGroup, SegmentedControl, Select, Slider, Switch, TextField } from "../src/index.js";
 
 const abc = [{ value: "a", label: "가" }, { value: "b", label: "나" }];
@@ -55,4 +55,22 @@ it("고르지 않은 제어 Select는 초기화해도 required를 통과하지 �
   form.reset();
   await act(() => new Promise((r) => setTimeout(r, 5)));
   expect([container.querySelector("select")!.value, form.checkValidity()]).toEqual(["", false]);
+});
+
+it("onReset에서 폼을 없애도 오류가 나지 않는다", async () => {
+  // 뒤로 미룬 일의 오류는 화면 밖에서 난다. 타이머를 직접 돌려 여기서 던지게 한다
+  vi.useFakeTimers();
+  const App = () => {
+    const [open, setOpen] = useState(true);
+    if (!open) return null;
+    return <form onReset={() => setOpen(false)}>{cases.map(([name, , value, draw]) => <div key={name}>{draw(value as never)}</div>)}</form>;
+  };
+  const { container } = render(<NativeUI design="ios"><App /></NativeUI>);
+  act(() => container.querySelector("form")!.reset());
+  expect(container.querySelector("form")).toBeNull();
+  try {
+    expect(() => vi.runAllTimers()).not.toThrow();
+  } finally {
+    vi.useRealTimers();
+  }
 });

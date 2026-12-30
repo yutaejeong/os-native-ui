@@ -357,7 +357,7 @@ button | a .nui-button [data-variant data-size data-tone data-pressed? aria-busy
 - `loading`이면 `__spinner`가 가운데에 겹치고 `__icon`과 `__label`은 자리를 지킨 채 투명해진다. 너비가 변하지 않는다. `aria-busy="true"`와 `aria-disabled="true"`를 쓰고 `disabled`는 쓰지 않아 초점을 잃지 않는다.
 - **iOS의 `primary` + `danger`는 채운 빨강이 아니라 회색 면에 빨간 글자다.** HIG가 파괴적 동작에 primary를 금지한다. `--nui-button-danger-*`로 푼다.
 
-- `pressed`를 주면 켜고 끄는 단추다. 라벨은 상태에 따라 바꾸지 않는다. 링크에는 쓰지 않는다. 켜진 모습은 `--nui-button-*-selected`로 푼다. iOS와 Windows는 강조색 면, Android는 secondary(tonal)와 inverse(outlined) 면에 모서리가 12로 바뀐다. 꺼진 `primary`는 `--nui-color-neutral-soft` 면이다(iOS는 옅은 회색, Android는 secondary container, Windows는 기본 단추의 면). Material의 꺼진 filled 토글은 surface-container라 그것과 다르다. Android의 `plain`은 공식 형태가 없어 옅은 강조색 면으로 대체한다.
+- `pressed`를 주면 켜고 끄는 단추다. 라벨은 상태에 따라 바꾸지 않는다. 링크에는 쓰지 않는다. 켜진 모습은 `--nui-button-*-selected`로 푼다. iOS와 Windows는 강조색 면, Android는 secondary(tonal)와 inverse(outlined) 면에 모서리가 12로 바뀐다. 꺼진 `primary`는 `--nui-color-neutral-soft` 면이다(iOS는 옅은 회색, Android는 secondary container, Windows는 기본 단추의 면). Material의 꺼진 filled 토글은 surface-container라 그것과 다르다. Android의 `plain`은 공식 형태가 없어 옅은 강조색 면으로 대체한다. `tone="danger"`인 토글은 권하지 않는다. `primary`가 아니면 켜졌을 때 보통의 켜진 색이 된다.
 
 ### 7.2 IconButton — `nui-icon-button`
 

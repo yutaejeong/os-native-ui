@@ -53,9 +53,9 @@ export function useFormReset(ref: RefObject<HTMLElement | null>, onReset: () => 
   useEffect(() => {
     const listener = (e: Event) => {
       if (!ref.current || !(e.target as Node).contains(ref.current)) return;
-      // 브라우저가 값을 되돌린 다음에 맞춘다
+      // 브라우저가 값을 되돌린 다음에 맞춘다. 그사이 앱이 폼을 없앴을 수 있다
       setTimeout(() => {
-        if (!e.defaultPrevented) latest.current();
+        if (!e.defaultPrevented && ref.current) latest.current();
       });
     };
     document.addEventListener("reset", listener);
