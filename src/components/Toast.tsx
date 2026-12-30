@@ -13,7 +13,7 @@ import {
 import { createPortal } from "react-dom";
 import { settled } from "../behaviors/dom.js";
 import { useBehavior, useIsoLayoutEffect } from "../behaviors/index.js";
-import { attachToastHost, createCountdown, enqueue, revise } from "../behaviors/toast.js";
+import { attachToastHost, createCountdown, patchToast, putToast, toastDuration, type ToastEntry } from "../behaviors/toast.js";
 import { useNativeUI } from "../NativeUI.js";
 import { parts } from "../parts.js";
 import { Progress } from "./surfaces.js";
@@ -40,12 +40,7 @@ export interface ToastApi {
   update: (id: number, patch: Partial<Omit<ToastOptions, "key">>) => void;
   dismiss: (id: number) => void;
 }
-interface Entry extends ToastOptions {
-  id: number;
-  closing: boolean;
-  /** 내용이 바뀐 횟수. 바뀌면 보이는 시간을 다시 센다 */
-  revision: number;
-}
+type Entry = ToastOptions & ToastEntry;
 
 const ToastContext = createContext<ToastApi | null>(null);
 
@@ -83,22 +78,10 @@ export function Toaster({ label, closeLabel, children }: ToasterProps) {
         const { key } = options;
         const id = (key !== undefined && ids.current.get(key)) || next.current++;
         if (key !== undefined) ids.current.set(key, id);
-        setEntries((all) => {
-          const old = all.find((t) => t.id === id);
-          const entry = { ...options, id, closing: false, revision: (old?.revision ?? 0) + 1 };
-          if (!old) return enqueue(all, entry, limit.current);
-          // 새 알림에 없는 것은 지운다
-          const blank = Object.fromEntries(Object.keys(old).map((k) => [k, undefined]));
-          return revise(all, id, { ...blank, ...entry }, limit.current);
-        });
+        setEntries((all) => putToast(all, { ...options, id }, limit.current));
         return id;
       },
-      update: (id, patch) =>
-        setEntries((all) => {
-          const old = all.find((t) => t.id === id);
-          const same = Object.keys(patch).every((k) => k === "progress") && patch.progress !== undefined;
-          return old ? revise(all, id, { ...patch, revision: old.revision + (same ? 0 : 1) }, limit.current) : all;
-        }),
+      update: (id, patch) => setEntries((all) => patchToast(all, id, patch, limit.current)),
       dismiss: (id) => setEntries((all) => all.map((t) => (t.id === id ? { ...t, closing: true } : t))),
     }),
     [],
@@ -184,9 +167,7 @@ function Item({
 }) {
   const { id, title, description, icon, tone = "neutral", action, closing, progress, revision } = entry;
   const titleId = useId();
-  const defaults = useBehavior().toast;
-  const duration =
-    progress !== undefined ? null : entry.duration !== undefined ? entry.duration : action ? defaults.durationWithAction : defaults.duration;
+  const duration = toastDuration(entry, useBehavior().toast);
   const ref = useRef<HTMLLIElement>(null);
   // 내용이 바뀌면 처음부터 다시 센다
   const countdown = useMemo(createCountdown, [revision]);

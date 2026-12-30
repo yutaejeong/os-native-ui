@@ -3,6 +3,7 @@ import { attachContextMenu } from "../behaviors/contextMenu.js";
 import type { Anchor } from "../behaviors/dom.js";
 import { useBack, useBehavior, useIsoLayoutEffect, usePress } from "../behaviors/index.js";
 import { attachMenu } from "../behaviors/menu.js";
+import { visibleItems } from "../behaviors/menuItems.js";
 import { parts } from "../parts.js";
 import { Icon, Press, useControlled, useMergedRef, usePresence } from "./util.js";
 
@@ -392,11 +393,10 @@ const contextMenu = parts("context-menu");
 /** 오른쪽 클릭, 메뉴 키, 길게 누르기로 여는 메뉴. 여기에만 있는 동작을 두지 않는다. 화면에도 같은 일을 하는 길이 있어야 한다 */
 export function ContextMenu({ items, children, onOpenChange, ...rest }: ContextMenuProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const { longPress, showDisabled, showHint } = useBehavior().contextMenu;
+  const behavior = useBehavior().contextMenu;
   /** 열 때마다 새로 만든다. 다른 곳을 오른쪽 클릭하면 그 자리로 옮겨 간다 */
   const [shown, setShown] = useState<{ key: number; anchor: Anchor; content: MenuContent } | null>(null);
   const [open, setOpen] = useState(false);
-  const strip = <T extends { hint?: ReactNode }>(i: T): T => (showHint ? i : { ...i, hint: undefined });
   const change = (next: boolean) => {
     if (next !== open) onOpenChange?.(next);
     setOpen(next);
@@ -405,16 +405,14 @@ export function ContextMenu({ items, children, onOpenChange, ...rest }: ContextM
     const all = typeof items === "function" ? items(target) : items;
     if (!all) return false;
     const given = "items" in all ? all : { items: all };
-    const enabled = <T extends { disabled?: boolean }>(i: T) => showDisabled || !i.disabled;
-    const visible = <T extends MenuEntry>(list: readonly T[]) => tidy(list.filter((i) => i === "separator" || enabled(i)));
     const content: MenuContent = {
       ...given,
-      actions: given.actions?.filter(enabled),
-      items: visible(given.items).map((i) => {
-        if (i === "separator") return i;
-        const inner = i.items && visible(i.items);
+      actions: given.actions?.filter((a) => behavior.showDisabled || !a.disabled),
+      items: visibleItems(given.items, behavior).map((i) => {
+        if (i === "separator" || !i.items) return i;
+        const inner = visibleItems(i.items, behavior);
         // 하위 항목이 모두 비활성이면 빈 메뉴 대신 그대로 보인다
-        return { ...strip(i), items: inner && (inner.length ? inner : i.items!).map((s) => (s === "separator" ? s : strip(s))) };
+        return { ...i, items: inner.length ? inner : visibleItems(i.items, { ...behavior, showDisabled: true }) };
       }),
     };
     if (!content.items.length && !content.actions?.length) return false;
@@ -426,7 +424,7 @@ export function ContextMenu({ items, children, onOpenChange, ...rest }: ContextM
   useIsoLayoutEffect(() => {
     latest.current = show;
   });
-  const { delay, slop, onRelease } = longPress;
+  const { delay, slop, onRelease } = behavior.longPress;
   useEffect(
     () => attachContextMenu(ref.current!, { longPress: { delay, slop, onRelease }, onOpen: (target, anchor) => latest.current(target, anchor) }),
     [delay, slop, onRelease],
@@ -450,7 +448,3 @@ export function ContextMenu({ items, children, onOpenChange, ...rest }: ContextM
     </>
   );
 }
-
-/** 항목을 숨기고 나면 구분선이 끝에 남거나 겹칠 수 있다 */
-const tidy = <T,>(items: readonly T[]) =>
-  items.filter((i, at) => i !== "separator" || (items.slice(0, at).some((j) => j !== "separator") && at + 1 < items.length && items[at + 1] !== "separator"));
