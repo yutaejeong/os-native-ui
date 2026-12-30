@@ -366,7 +366,7 @@ button.nui-icon-button [data-variant data-size data-tone data-pressed? aria-labe
   .nui-press · __icon
 ```
 
-값의 뜻은 Button과 같고 기본 `variant`는 `plain`이다. `label`은 필수 prop이다. `pressed`를 주면 켜고 끄는 단추가 된다. `loading`은 없다.
+값의 뜻은 Button과 같고 기본 `variant`는 `plain`이다. `label`은 필수 prop이다. `pressed`를 주면 켜고 끄는 단추가 되고, 꺼진 `primary`는 Button처럼 옅은 면이다. `loading`은 없다.
 
 ### 7.3 TextField — `nui-text-field`
 

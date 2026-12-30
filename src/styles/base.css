@@ -123,7 +123,7 @@
 :is(.nui-button, .nui-icon-button):where([data-size="large"]) { --_size: var(--nui-size-control-large); --_radius: var(--nui-button-radius-large); --_radius-press: var(--nui-button-radius-press-large); --_pad: var(--nui-button-padding-large); --_font: var(--nui-button-text-large); --_icon: var(--nui-size-icon-large); }
 .nui-button { --_icon: var(--nui-button-icon-size); }
 /* 켜고 끄는 단추. 꺼진 primary는 켜진 것과 구별되게 옅은 면으로 둔다 */
-.nui-button:where([aria-pressed="false"][data-variant="primary"]) { --_bg: var(--nui-color-neutral-soft); --_bg-hover: var(--nui-color-neutral-soft-hover); --_bg-press: var(--nui-color-neutral-soft-press); --_fg: var(--nui-color-on-neutral-soft); }
+:is(.nui-button, .nui-icon-button):where([aria-pressed="false"][data-variant="primary"]) { --_bg: var(--nui-color-neutral-soft); --_bg-hover: var(--nui-color-neutral-soft-hover); --_bg-press: var(--nui-color-neutral-soft-press); --_fg: var(--nui-color-on-neutral-soft); }
 .nui-button:where([aria-pressed="true"]) { --_bg-hover: var(--_bg); --_bg-press: var(--_bg); }
 /* 채운 빨강을 쓰지 않는 디자인에서도 켜진 것은 보여야 한다 */
 .nui-button:where([aria-pressed="true"][data-variant="primary"][data-tone="danger"]) { --_bg: var(--nui-color-danger); --_fg: var(--nui-color-on-danger); }
