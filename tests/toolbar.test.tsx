@@ -89,6 +89,12 @@ describe("하위 메뉴와 빠른 동작", () => {
       expect([expanded(), focused()]).toEqual(["true", "여름"]);
       click();
       expect(expanded()).toBe("false");
+      // 가리켜서 열렸을 때 Enter는 닫지 않고 안으로 들어간다
+      fireEvent.pointerLeave(screen.getAllByRole("menu")[0]!);
+      fireEvent.pointerMove(parent(), { pointerType: "mouse" });
+      act(() => void vi.advanceTimersByTime(400));
+      fireEvent.click(parent(), { detail: 0 });
+      expect([expanded(), focused()]).toEqual(["true", "여름"]);
     } finally {
       vi.useRealTimers();
     }
@@ -176,7 +182,8 @@ describe("Toolbar", () => {
     vi.spyOn(Element.prototype, "scrollWidth", "get").mockImplementation(function (this: Element) {
       if (!this.matches(".nui-toolbar")) return 0;
       const shown = [...this.querySelectorAll(".nui-toolbar__item")].filter((n) => !n.hasAttribute("data-hidden")).length;
-      return Math.max(width, (shown + (this.hasAttribute("data-overflowing") ? 1 : 0)) * 100);
+      const more = this.hasAttribute("data-overflowing") && this.querySelector<HTMLElement>(".nui-toolbar__more")!.style.position !== "absolute";
+      return Math.max(width, (shown + (more ? 1 : 0)) * 100);
     });
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -266,6 +273,34 @@ describe("Toolbar", () => {
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
     to(300);
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+  it("메뉴를 열었다 닫아도 Tab으로 들어갈 단추가 하나 남는다", async () => {
+    show(<><Toolbar label="도구" moreLabel="더 보기" items={items()} /><button>밖</button></>);
+    to(300);
+    await userEvent.click(screen.getByRole("button", { name: "더 보기" }));
+    await userEvent.keyboard("{ArrowDown}");
+    const stops = () => [...bar().querySelectorAll("button")].filter((n) => !n.closest("[role=menu]") && n.tabIndex === 0);
+    expect(stops()).toHaveLength(1);
+    await userEvent.click(screen.getByRole("button", { name: "밖" }));
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    expect(stops()).toHaveLength(1);
+  });
+  it("다시 그려도 넘침 단추를 잠시라도 숨기지 않는다", () => {
+    const view = (n: number) => <StrictMode><NativeUI design="windows"><Toolbar label="도구" moreLabel="더 보기" data-n={n} items={items()} /></NativeUI></StrictMode>;
+    const { rerender } = render(view(0));
+    to(300);
+    const off = vi.spyOn(Element.prototype, "removeAttribute");
+    const toggle = vi.spyOn(Element.prototype, "toggleAttribute");
+    rerender(view(1));
+    expect(off.mock.calls.flat()).not.toContain("data-overflowing");
+    expect(toggle.mock.calls.filter(([name, on]) => name === "data-overflowing" && !on)).toEqual([]);
+    off.mockRestore();
+    toggle.mockRestore();
+  });
+  it("옮길 항목이 없으면 자리가 모자라도 넘침 단추를 보이지 않는다", () => {
+    show(<Toolbar label="도구" moreLabel="더 보기" items={[{ label: "가", overflow: "never" }, { label: "나", overflow: "never" }]} />);
+    to(100);
+    expect(visible()).toEqual(["가", "나"]);
   });
   it("켜고 끄는 단추는 aria-pressed, 라벨이 보이는 것도 같다", async () => {
     show(<Toolbar label="도구" moreLabel="더 보기" items={[{ label: "반복", icon: "R", showLabel: true, pressed: true, onSelect: () => spy(1) }]} />);

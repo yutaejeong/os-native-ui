@@ -23,11 +23,13 @@ export function attachToolbar(el: HTMLElement, { items, pinned, more, always, on
   let last: string | null = null;
   let current: HTMLElement | null = null;
   const shown = (n: Element) => !n.closest(`[${HIDDEN}]`) && (el.hasAttribute("data-overflowing") || !more()?.contains(n));
-  const controls = () => [...el.querySelectorAll<HTMLElement>(CONTROLS)].filter(shown);
+  /** 막대의 단추에서 연 메뉴도 막대 안에 있다. 그 항목은 막대의 것이 아니다 */
+  const buttons = () => [...el.querySelectorAll<HTMLElement>(CONTROLS)].filter((n) => !n.closest("[role=menu]"));
+  const controls = () => buttons().filter(shown);
   const rove = () => {
     const all = controls();
     if (!current || !all.includes(current)) current = all[0] ?? null;
-    for (const n of el.querySelectorAll<HTMLElement>(CONTROLS)) n.tabIndex = n === current ? 0 : -1;
+    for (const n of buttons()) n.tabIndex = n === current ? 0 : -1;
   };
 
   const update = () => {
@@ -42,10 +44,15 @@ export function attachToolbar(el: HTMLElement, { items, pinned, more, always, on
     };
     for (const n of all) n.removeAttribute(HIDDEN);
     sync();
-    el.toggleAttribute("data-overflowing", always());
-    if (!fits()) {
+    // 재는 동안에도 넘침 단추를 display로 숨기지 않는다. 열려 있는 메뉴가 깜빡인다
+    const box = more();
+    if (box && !always()) Object.assign(box.style, { position: "absolute", insetInlineStart: "0" });
+    const over = always() || (!fits() && all.some((_, i) => !pinned(i)));
+    box?.style.removeProperty("position");
+    box?.style.removeProperty("inset-inline-start");
+    el.toggleAttribute("data-overflowing", over);
+    if (over) {
       // 넘침 단추도 한 자리를 차지한다
-      el.setAttribute("data-overflowing", "");
       for (let i = all.length - 1; i >= 0 && !fits(); i--) {
         if (pinned(i)) continue;
         all[i]!.setAttribute(HIDDEN, "");
