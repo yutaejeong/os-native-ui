@@ -60,9 +60,10 @@ function DialogBody({
 }: DialogProps & { modal: ModalState }) {
   const id = useId();
   const { state } = modal;
-  const { actionOrder, actionVariant, maxInlineActions, dismissOnScrim: scrim } = useBehavior();
+  const { actionOrder, actionVariant, confirmFocus, maxInlineActions, dismissOnScrim: scrim } = useBehavior();
   const row = useRef<HTMLDivElement>(null);
   const cancelButton = useRef<HTMLButtonElement>(null);
+  const confirmButton = useRef<HTMLButtonElement>(null);
   const [fits, setFits] = useState(true);
   const [width, setWidth] = useState(0);
   const stacked = !fits || actions.length > maxInlineActions;
@@ -88,6 +89,7 @@ function DialogBody({
   }, [key, stacked]);
 
   const cancel = actions.find((a) => a.role === "cancel");
+  const confirm = actions.find((a) => a.role === "confirm");
   const ordered = orderActions(actions, stacked ? actionOrder.stacked : actionOrder.inline);
   return (
     <Modal
@@ -97,7 +99,11 @@ function DialogBody({
       labelledBy={`${id}-t`}
       describedBy={children ? `${id}-b` : undefined}
       dismissOnScrim={(dismissOnScrim ?? scrim.dialog) && !alert}
-      initialFocus={() => (actions.some((a) => a.role === "confirm" && a.tone === "danger") ? cancelButton.current : null)}
+      initialFocus={() => {
+        if (confirm?.tone === "danger") return cancelButton.current;
+        // 브라우저가 본문의 입력을 골랐으면 그대로 둔다
+        return confirmFocus && row.current?.contains(document.activeElement) ? confirmButton.current : null;
+      }}
     >
       <div {...dialog("panel", {}, className)} style={style}>
         {icon && <Icon as={dialog("icon")}>{icon}</Icon>}
@@ -113,7 +119,7 @@ function DialogBody({
           {ordered.map((a, i) => (
             <Button
               key={`${a.role}-${i}`}
-              ref={a === cancel ? cancelButton : undefined}
+              ref={a === cancel ? cancelButton : a === confirm ? confirmButton : undefined}
               className={dialog("action").className}
               variant={actionVariant[a.role]}
               tone={a.tone ?? (a.role === "confirm" ? "accent" : undefined)}

@@ -1,13 +1,13 @@
 /**
  * CSS의 interface. 이름은 모든 디자인이 같고 값만 다르다.
  * - base.css: 골격. 계약의 모든 클래스와 data 속성을 여기서 한 번만 구현한다.
- * - ios.css, android.css, windows.css: 구현체. 계약의 모든 토큰에 값을 준다.
+ * - ios.css, macos.css, android.css, windows.css: 구현체. 계약의 모든 토큰에 값을 준다.
  * tests/contract.test.ts가 빠지거나 남는 것을 잡는다. 규칙은 tools/check-css.ts에 있다.
  * 컴포넌트가 쓰는 이름도 여기서 타입으로 나온다(src/parts.ts). 실행 시에는 읽지 않으므로 번들에 들어가지 않는다.
  */
 
 /** 디자인 목록. 하나를 더하면 CSS 파일과 src/behaviors의 객체가 없는 곳에서 테스트와 타입 검사가 실패한다 */
-export const DESIGNS = ["ios", "android", "windows"] as const;
+export const DESIGNS = ["ios", "macos", "android", "windows"] as const;
 export type Design = (typeof DESIGNS)[number];
 
 /**

@@ -3,11 +3,12 @@ import {
   AppBar, Button, Card, Dialog, IconButton, List, ListItem, Menu, NativeUI, Navigation, SegmentedControl, Sheet, Slider, Switch, TextField,
   type Design,
 } from "../../src/index.js";
-import { DESIGNS } from "../../src/styles/contract.js";
 import { back, bell, cloud, disk, home, homeFill, person, personFill, plus, shelf, shelfFill } from "./glyphs.js";
 
 type Shot = { scheme: "light" | "dark"; shot: string };
-const NAMES: Record<Design, string> = { ios: "iOS", android: "Android", windows: "Windows" };
+/** README의 그림에 넣는 디자인 */
+const PICTURED = ["ios", "android", "windows"] as const;
+const NAMES: Record<Design, string> = { ios: "iOS", macos: "macOS", android: "Android", windows: "Windows" };
 
 /** 세 디자인이 똑같이 쓰는 화면 하나 */
 function App({ shot }: { shot: string }) {
@@ -62,7 +63,7 @@ export function AppView({ design, scheme, shot }: Shot & { design: Design }) {
 export function Compare({ scheme, shot }: Shot) {
   return (
     <main className="compare">
-      {DESIGNS.map((d) => (
+      {PICTURED.map((d) => (
         <figure key={d}>
           <iframe title={NAMES[d]} src={`?view=app&design=${d}&scheme=${scheme}&shot=${shot}`} />
           <figcaption>{NAMES[d]}</figcaption>

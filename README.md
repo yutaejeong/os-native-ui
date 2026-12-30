@@ -7,7 +7,7 @@
 
 # os-native-ui
 
-**One set of React components that looks native on iOS, Android and Windows.**
+**One set of React components that looks native on iOS, macOS, Android and Windows.**
 
 [![npm](https://img.shields.io/npm/v/os-native-ui)](https://www.npmjs.com/package/os-native-ui)
 [![license](https://img.shields.io/npm/l/os-native-ui)](https://github.com/yutaejeong/os-native-ui/blob/main/LICENSE)
@@ -18,7 +18,7 @@ English · [한국어](https://github.com/yutaejeong/os-native-ui/blob/main/READ
 
 </div>
 
-You write `<Switch>` once. An iPhone gets a Liquid Glass style switch, an Android phone gets Material 3, a Windows PC gets Fluent 2.
+You write `<Switch>` once. An iPhone gets a Liquid Glass style switch, a Mac gets compact controls and a glass sidebar, an Android phone gets Material 3, a Windows PC gets Fluent 2.
 
 - **One API.** No per-platform components, no `if (isIOS)`.
 - **Automatic, or your choice.** Follow the device, or force one design for the whole app or any part of it.
@@ -26,7 +26,9 @@ You write `<Switch>` once. An iPhone gets a Liquid Glass style switch, an Androi
 - **Server-rendering friendly.** The design is set before first paint, without a hydration mismatch.
 - **No runtime dependencies.** Only React 18 or later as a peer, or [no React at all](#without-react-or-a-build-step).
 
-## Same code, three designs
+## Same code, each design
+
+The images show three of the four designs. The macOS design is newer and not pictured yet.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-screen-dark.webp">
@@ -89,16 +91,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 }
 ```
 
-The server HTML includes a small inline script that picks the design before first paint. If you use a Content Security Policy, pass `nonce` to `<NativeUI>`, or hash the exported `DETECT_SCRIPT`. In server code, `detectDesign(userAgent)` from `os-native-ui/detect` gives the same answer from the request header (`null` when it is none of the three), except for iPads and iPhones that identify as a Mac. Those can only be told apart in the browser.
+The server HTML includes a small inline script that picks the design before first paint. If you use a Content Security Policy, pass `nonce` to `<NativeUI>`, or hash the exported `DETECT_SCRIPT`. In server code, `detectDesign(userAgent)` from `os-native-ui/detect` gives the same answer from the request header (`null` when it matches none of the designs), except for iPads and iPhones that identify as a Mac: from the header alone they get `macos`, and the script in the page corrects it.
 
 ## Choosing a design
 
 | Device | `design="auto"` gives |
 |---|---|
 | iPhone, iPad (also when they identify as a Mac) | `ios` |
+| Mac | `macos` |
 | Android | `android` |
 | Windows | `windows` |
-| Anything else, such as macOS and Linux | `fallback`, which is `windows` unless you change it |
+| Anything else, such as Linux and ChromeOS | `fallback`, which is `windows` unless you change it |
 
 ```tsx
 import { Button, NativeUI, useDesign } from "os-native-ui";
@@ -107,8 +110,8 @@ const Current = () => <p>Now using {useDesign()}</p>;
 
 export const Designs = () => (
   <>
-    {/* Follow the device, and use the iOS design on macOS and Linux */}
-    <NativeUI fallback="ios">
+    {/* Follow the device, and use the Material design on Linux and ChromeOS */}
+    <NativeUI fallback="android">
       <Current />
     </NativeUI>
 
@@ -253,7 +256,7 @@ A toolbar fills the width it gets. Items that do not fit move into the menu behi
 
 ### Navigation header and app bar scrolling
 
-`header` on `Navigation` puts a button or a search field above the items of the Android rail and the Windows pane. Pass a function to know whether the labels are showing. The header is hidden while the bar is at the bottom or top, and always on iOS, so offer the same action on the page. `defaultCollapsed` starts collapsed even on wide screens; give `toggleLabel` too, so people can expand it.
+`header` on `Navigation` puts a button or a search field above the items of the Android rail, the macOS sidebar and the Windows pane. Pass a function to know whether the labels are showing. The header is hidden while the bar is at the bottom or top, and always on iOS, so offer the same action on the page. `defaultCollapsed` starts collapsed even on wide screens; give `toggleLabel` too, so people can expand it.
 
 `AppBar` finds its scrolling ancestor by itself. If it picks the wrong one, pass the right one as `scroller`. This only changes when the bar counts as scrolled, not where it sticks: an ancestor with `overflow-x: auto` or `hidden` in between still catches the sticky bar. Use `overflow-x: clip` there.
 
@@ -298,7 +301,7 @@ const [picked, setPicked] = useState<string[]>([]);
 ```
 
 - **Select:** while `checked` is set, pressing the row toggles its check box. Shift selects a range, Ctrl or ⌘ with A selects all, and the arrow keys only move focus. When several rows change at once, `onCheckedChange` runs for each of them before a single render, so use the updater form of `setState` as above.
-- **Swipe:** `start` and `end` each take a `mode`. `"reveal"` shows the buttons, `"execute"` runs the first action after a full swipe, and `"both"` does both. The default is `"both"` on iOS and `"reveal"` elsewhere, so pass `mode: "reveal"` if a full swipe should never delete anything. Windows has no `"both"` and reveals the buttons.
+- **Swipe:** `start` and `end` each take a `mode`. `"reveal"` shows the buttons, `"execute"` runs the first action after a full swipe, and `"both"` does both. The default is `"both"` on iOS and macOS, and `"reveal"` elsewhere, so pass `mode: "reveal"` if a full swipe should never delete anything. Windows has no `"both"` and reveals the buttons.
 - **Reorder:** drag the handle, or press it and use the arrow keys or the two buttons that appear. Escape puts the row back. `onMove` runs once, when the row is dropped. It does not run if rows were added or removed during the move, because the indexes would be wrong.
 - **Pull to refresh:** works with the nearest scrolling element, or the window.
 
@@ -306,7 +309,7 @@ Swiping and pulling work with touch only. Always offer the same action another w
 
 ## Without React or a build step
 
-`os-native-ui/dom` gives a plain HTML page the same look and behavior. Copy `dom.js`, `init.js` and `styles.min.css` from `node_modules/os-native-ui/dist` to your site. Each is a single file, and `dom.js` is about 21 KB with gzip. The CommonJS and ES module builds also work with a bundler.
+`os-native-ui/dom` gives a plain HTML page the same look and behavior. Copy `dom.js`, `init.js` and `styles.min.css` from `node_modules/os-native-ui/dist` to your site. Each is a single file, and `dom.js` is about 22 KB with gzip. The CommonJS and ES module builds also work with a bundler.
 
 ```html
 <html lang="en">
@@ -376,33 +379,33 @@ Text you pass in is always escaped, in options and in `html`. Event handler attr
 
 ## Components
 
-| Component | iOS | Android | Windows |
-|---|---|---|---|
-| `Button` | Capsule buttons | Filled, tonal, outlined, text | Accent, standard, outline, subtle |
-| `IconButton` | Round button | Icon button | Subtle button |
-| `TextField` | Rounded field, label above | Outlined or filled, floating label | Text box with bottom line |
-| `Select` | Pop-up button | Exposed dropdown | Combo box |
-| `SearchField` | Capsule, Cancel while typing | Search bar | Search box |
-| `Switch` | Green toggle | Material switch | Toggle switch |
-| `Checkbox` | Round check mark ¹ | Checkbox | Check box |
-| `RadioGroup` | Selection list with radio semantics ¹ | Radio buttons | Radio buttons |
-| `Slider` | Thin track, capsule thumb | Thick track, bar handle | Thin track, round thumb |
-| `SegmentedControl` | Sliding segment you can drag | Connected button group | Selector bar |
-| `List`, `ListItem` | Plain, inset grouped | Standard, segmented | List view, card group |
-| `PullToRefresh` | Spinner, content moves down | Floating indicator | Ring, content moves down |
-| `Card` | Grouped background | Filled, outlined, elevated | Card surface |
-| `Dialog` | Alert | Basic dialog | Content dialog |
-| `Sheet` | Sheet you can drag to close | Bottom sheet | Side drawer |
-| `Layer` | Modal without a look | Modal without a look | Modal without a look |
-| `Menu` | Glass menu | Menu | Menu flyout |
-| `ContextMenu` | Glass menu, hides disabled items and shortcuts | Menu | Menu flyout |
-| `Navigation` | Floating tab bar with a draggable lens | Navigation bar, then rail | Navigation pane |
-| `Toolbar` | Glass groups, More menu | Docked toolbar | Command bar |
-| `AppBar` | Centered or large title | Small or large top app bar | Page title |
-| `Toast` (`Toaster`, `useToast`) | Glass notice ¹ | Snackbar | Toast |
-| `Progress` | Linear, spinner | Linear, circular | Progress bar, progress ring |
+| Component | iOS | macOS | Android | Windows |
+|---|---|---|---|---|
+| `Button` | Capsule buttons | Rounded button, capsule when large | Filled, tonal, outlined, text | Accent, standard, outline, subtle |
+| `IconButton` | Round button | Rounded square button | Icon button | Subtle button |
+| `TextField` | Rounded field, label above | Text field, label above | Outlined or filled, floating label | Text box with bottom line |
+| `Select` | Pop-up button | Pop-up button | Exposed dropdown | Combo box |
+| `SearchField` | Capsule, Cancel while typing | Capsule search field | Search bar | Search box |
+| `Switch` | Green toggle | Accent toggle | Material switch | Toggle switch |
+| `Checkbox` | Round check mark ¹ | Check box | Checkbox | Check box |
+| `RadioGroup` | Selection list with radio semantics ¹ | Radio buttons | Radio buttons | Radio buttons |
+| `Slider` | Thin track, capsule thumb | Thin track, wide thumb | Thick track, bar handle | Thin track, round thumb |
+| `SegmentedControl` | Sliding segment you can drag | Segmented control | Connected button group | Selector bar |
+| `List`, `ListItem` | Plain, inset grouped | Table rows, settings groups | Standard, segmented | List view, card group |
+| `PullToRefresh` | Spinner, content moves down | Spinner, content moves down | Floating indicator | Ring, content moves down |
+| `Card` | Grouped background | Group box | Filled, outlined, elevated | Card surface |
+| `Dialog` | Alert | Alert | Basic dialog | Content dialog |
+| `Sheet` | Sheet you can drag to close | Card over the window | Bottom sheet | Side drawer |
+| `Layer` | Modal without a look | Modal without a look | Modal without a look | Modal without a look |
+| `Menu` | Glass menu | Glass menu, accent highlight | Menu | Menu flyout |
+| `ContextMenu` | Glass menu, hides disabled items and shortcuts | Glass menu, hides disabled items and shortcuts | Menu | Menu flyout |
+| `Navigation` | Floating tab bar with a draggable lens | Floating glass sidebar | Navigation bar, then rail | Navigation pane |
+| `Toolbar` | Glass groups, More menu | Glass groups, More menu | Docked toolbar | Command bar |
+| `AppBar` | Centered or large title | Window toolbar with title | Small or large top app bar | Page title |
+| `Toast` (`Toaster`, `useToast`) | Glass notice ¹ | Notification banner ¹ | Snackbar | Toast |
+| `Progress` | Linear, spinner | Linear, spinner | Linear, circular | Progress bar, progress ring |
 
-¹ iOS has no standard equivalent. See [Known limits](#known-limits).
+¹ The platform has no standard equivalent. See [Known limits](#known-limits).
 
 To let people press anywhere on a row to change its switch or checkbox, give the control an `id` and pass it to the row as `htmlFor`. The control stays the only thing in the row with a role and focus.
 
@@ -428,7 +431,7 @@ Think of a Java interface with several implementations. The contract lists every
 flowchart TB
   C["contract.ts<br/>the interface: names only"]
   C --> B["base.css<br/>structure, written once"]
-  C --> I["ios.css"] & A["android.css"] & W["windows.css"]
+  C --> I["ios.css"] & M["macos.css"] & A["android.css"] & W["windows.css"]
   C --> D["DesignBehavior<br/>the interface for behavior"]
   D --> R["React components<br/>never ask which design is active"]
 ```
@@ -465,12 +468,14 @@ The platform decoration in the design files sits inside `@scope`. When specifici
 
 ### Loading fewer styles
 
-`styles.css` contains all three designs. If you force a design, load only what you need, with `base.css` first:
+`styles.css` contains all four designs. If you force a design, load only what you need, with `base.css` first:
 
 ```ts
 import "os-native-ui/base.css";
 import "os-native-ui/ios.css";
 ```
+
+**Upgrading from 0.1:** Macs used to get the `fallback` design and now get `macos`. With `styles.css` there is nothing to change. If you use `design="auto"` and load the files one by one, add `os-native-ui/macos.css`, or Macs will be left without a design. To keep Macs on another design, pass `design` instead of relying on `fallback`.
 
 ### Adding a design
 
@@ -499,14 +504,16 @@ These minimums come from the CSS features used. Firefox before 146 has no `@scop
 
 ## Known limits
 
-This is an independent interpretation of three public guidelines, not a port of the system toolkits.
+This is an independent interpretation of public guidelines, not a port of the system toolkits.
 
-- **Most iOS measurements are estimates.** Apple’s Human Interface Guidelines describe principles but publish few numbers. Sizes, radii, motion and glass values are our reading of them.
+- **Most iOS and macOS measurements are estimates.** Apple’s Human Interface Guidelines describe principles but publish few numbers. Sizes, radii, motion and glass values are our reading of them.
 - **The pressed `plain` button is faint on Android.** Its fill barely differs from the background, so also show a check or a filled icon when it is on. Material has no toggle for text buttons. A pressed `plain` `IconButton` changes only the color of its icon, so use a filled icon there too.
 - **Use one `variant` for all toggles in a toolbar.** On Android a pressed `plain` icon looks the same as an unpressed `secondary` one.
 - **`Select` styles only the closed control.** The open list is the one of the device, so keyboards, phones and assistive technology work as usual.
 - **iOS has no standard checkbox, radio button or toast.** They exist here so that shared code keeps working, and their look is our own.
 - **Android brand colors are approximations.** With `accent`, the related colors are mixed in CSS. They are not produced by Material’s color algorithm.
+- **The macOS design has not been compared with a real Mac.** Text sizes and system colors come from Apple’s guidelines, and some control sizes from the WebKit source. Control heights, corners, glass and motion are estimates. The accent color a person picks in System Settings cannot be read from the web.
+- **macOS has no large title, toast or full-screen sheet.** `AppBar size="large"` shows the title in the toolbar, toasts look like notification banners, and `size="full"` is a large card.
 - **Not yet checked on real devices, or in Safari or Firefox.** Visual checks so far were done in desktop Chrome on Windows. Reports are very welcome.
 - **No system fonts or icons are bundled.** Text uses the fonts on the device, and you bring your own icons.
 
@@ -527,4 +534,4 @@ Bug reports and pull requests are welcome in [issues](https://github.com/yutaeje
 
 [MIT](https://github.com/yutaejeong/os-native-ui/blob/main/LICENSE)
 
-Not affiliated with, endorsed by or sponsored by Apple, Google or Microsoft. iOS, iPhone, iPad, Liquid Glass, Android, Material Design, Windows, Fluent and other names are trademarks of their respective owners.
+Not affiliated with, endorsed by or sponsored by Apple, Google or Microsoft. iOS, iPhone, iPad, Mac, macOS, Liquid Glass, Android, Material Design, Windows, Fluent and other names are trademarks of their respective owners.

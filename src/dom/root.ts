@@ -8,7 +8,7 @@ export interface RootOptions extends AccentProps {
   /** "auto"는 기기에 맞춘다 */
   design?: "auto" | Design;
   scheme?: "system" | "light" | "dark";
-  /** "auto"인데 기기가 iOS·Android·Windows가 아닐 때. 기본값 "windows" */
+  /** "auto"인데 기기가 iOS·macOS·Android·Windows가 아닐 때. 기본값 "windows" */
   fallback?: Design;
 }
 

@@ -27,7 +27,7 @@ export interface NativeUIProps extends HTMLAttributes<HTMLDivElement>, AccentPro
   design?: DesignOption;
   /** 생략하면 바깥 NativeUI를 따르고, 바깥이 없으면 "system" */
   scheme?: SchemeOption;
-  /** 기기가 iOS·Android·Windows가 아닐 때와 서버에서 쓰는 디자인. 기본값 "windows" */
+  /** 기기가 iOS·macOS·Android·Windows가 아닐 때(Linux 등)와 서버에서 쓰는 디자인. 기본값 "windows" */
   fallback?: Design;
   /** 서버에서 넣는 판별 스크립트의 CSP nonce */
   nonce?: string;

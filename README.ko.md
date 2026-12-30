@@ -7,7 +7,7 @@
 
 # os-native-ui
 
-**한 벌의 React 컴포넌트로 iOS, Android, Windows에서 각각 네이티브처럼.**
+**한 벌의 React 컴포넌트로 iOS, macOS, Android, Windows에서 각각 네이티브처럼.**
 
 [![npm](https://img.shields.io/npm/v/os-native-ui)](https://www.npmjs.com/package/os-native-ui)
 [![license](https://img.shields.io/npm/l/os-native-ui)](https://github.com/yutaejeong/os-native-ui/blob/main/LICENSE)
@@ -18,7 +18,7 @@
 
 </div>
 
-`<Switch>`는 한 번만 쓰면 됩니다. 아이폰에서는 Liquid Glass 느낌의 스위치, Android 폰에서는 Material 3, Windows PC에서는 Fluent 2로 보입니다.
+`<Switch>`는 한 번만 쓰면 됩니다. 아이폰에서는 Liquid Glass 느낌의 스위치, Mac에서는 촘촘한 컨트롤과 유리 사이드바, Android 폰에서는 Material 3, Windows PC에서는 Fluent 2로 보입니다.
 
 - **API는 하나입니다.** 플랫폼별 컴포넌트도, `if (isIOS)`도 필요 없습니다.
 - **자동으로, 또는 원하는 대로.** 기기에 맞추거나, 앱 전체나 일부에 디자인 하나를 강제할 수 있습니다.
@@ -26,7 +26,9 @@
 - **서버 렌더링을 고려했습니다.** 첫 화면이 그려지기 전에 디자인이 정해지고 hydration이 어긋나지 않습니다.
 - **런타임 의존성이 없습니다.** peer로 React 18 이상만 있으면 됩니다.
 
-## 같은 코드, 세 디자인
+## 같은 코드, 저마다의 디자인
+
+그림에는 네 디자인 가운데 셋이 있습니다. 새로 더한 macOS 디자인은 아직 그림에 없습니다.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-screen-dark.webp">
@@ -89,16 +91,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 }
 ```
 
-서버 HTML에는 첫 화면이 그려지기 전에 디자인을 고르는 작은 인라인 스크립트가 들어갑니다. 콘텐츠 보안 정책(CSP)을 쓴다면 `<NativeUI>`에 `nonce`를 주거나, 내보낸 `DETECT_SCRIPT`로 해시를 만드세요. 서버 코드에서는 `os-native-ui/detect`의 `detectDesign(userAgent)`가 요청 헤더만으로 같은 답을 줍니다(셋 중 어느 것도 아니면 `null`). 단, 자신을 Mac이라고 밝히는 iPad와 iPhone은 브라우저에서만 구별됩니다.
+서버 HTML에는 첫 화면이 그려지기 전에 디자인을 고르는 작은 인라인 스크립트가 들어갑니다. 콘텐츠 보안 정책(CSP)을 쓴다면 `<NativeUI>`에 `nonce`를 주거나, 내보낸 `DETECT_SCRIPT`로 해시를 만드세요. 서버 코드에서는 `os-native-ui/detect`의 `detectDesign(userAgent)`가 요청 헤더만으로 같은 답을 줍니다(어느 디자인에도 맞지 않으면 `null`). 단, 자신을 Mac이라고 밝히는 iPad와 iPhone은 헤더만 보면 `macos`이고, 페이지의 스크립트가 바로잡습니다.
 
 ## 디자인 고르기
 
 | 기기 | `design="auto"`의 결과 |
 |---|---|
 | iPhone, iPad(자신을 Mac이라고 밝힐 때 포함) | `ios` |
+| Mac | `macos` |
 | Android | `android` |
 | Windows | `windows` |
-| macOS, Linux 등 그 밖의 기기 | `fallback`. 바꾸지 않으면 `windows` |
+| Linux, ChromeOS 등 그 밖의 기기 | `fallback`. 바꾸지 않으면 `windows` |
 
 ```tsx
 import { Button, NativeUI, useDesign } from "os-native-ui";
@@ -107,8 +110,8 @@ const Current = () => <p>지금 디자인: {useDesign()}</p>;
 
 export const Designs = () => (
   <>
-    {/* 기기에 맞추고, macOS와 Linux에서는 iOS 디자인을 쓴다 */}
-    <NativeUI fallback="ios">
+    {/* 기기에 맞추고, Linux와 ChromeOS에서는 Material 디자인을 쓴다 */}
+    <NativeUI fallback="android">
       <Current />
     </NativeUI>
 
@@ -253,7 +256,7 @@ export const Example = () => (
 
 ### 내비게이션의 머리와 앱 바의 스크롤
 
-`Navigation`의 `header`는 Android 레일과 Windows 창의 항목 위에 단추나 검색을 둡니다. 함수로 주면 라벨이 보이는지 받습니다. 막대가 위나 아래에 있을 때와 iOS에서는 보이지 않으니 같은 동작을 화면에도 두세요. `defaultCollapsed`는 넓은 화면에서도 접힌 채 시작합니다. 펼칠 수 있게 `toggleLabel`도 함께 주세요.
+`Navigation`의 `header`는 Android 레일, macOS 사이드바, Windows 창의 항목 위에 단추나 검색을 둡니다. 함수로 주면 라벨이 보이는지 받습니다. 막대가 위나 아래에 있을 때와 iOS에서는 보이지 않으니 같은 동작을 화면에도 두세요. `defaultCollapsed`는 넓은 화면에서도 접힌 채 시작합니다. 펼칠 수 있게 `toggleLabel`도 함께 주세요.
 
 `AppBar`는 자기를 담은 스크롤 영역을 스스로 찾습니다. 잘못 찾으면 `scroller`로 알려 주세요. 스크롤됐는지 재는 기준만 바뀌고 막대가 붙는 자리는 그대로입니다. 사이에 `overflow-x: auto`나 `hidden`을 준 조상이 있으면 막대는 여전히 그 조상에 붙습니다. 그 자리에는 `overflow-x: clip`을 쓰세요.
 
@@ -298,7 +301,7 @@ const [picked, setPicked] = useState<string[]>([]);
 ```
 
 - **고르기:** `checked`를 주는 동안 행을 누르면 확인란이 바뀝니다. Shift로 범위를, Ctrl(⌘)+A로 모두 고르고, 화살표 키는 초점만 옮깁니다. 여러 행이 한꺼번에 바뀌면 `onCheckedChange`가 행마다 불린 뒤 한 번만 그려지므로, 위처럼 `setState`에 함수를 넘기세요.
-- **밀기:** `start`와 `end`에 각각 `mode`를 줄 수 있습니다. `"reveal"`은 단추를 드러내고, `"execute"`는 끝까지 밀면 첫 동작을 실행하고, `"both"`는 둘 다 합니다. 기본값은 iOS가 `"both"`, 나머지는 `"reveal"`입니다. 끝까지 밀어도 지워지지 않게 하려면 `mode: "reveal"`을 주세요. Windows에는 `"both"`가 없어 단추만 드러냅니다.
+- **밀기:** `start`와 `end`에 각각 `mode`를 줄 수 있습니다. `"reveal"`은 단추를 드러내고, `"execute"`는 끝까지 밀면 첫 동작을 실행하고, `"both"`는 둘 다 합니다. 기본값은 iOS와 macOS가 `"both"`, 나머지는 `"reveal"`입니다. 끝까지 밀어도 지워지지 않게 하려면 `mode: "reveal"`을 주세요. Windows에는 `"both"`가 없어 단추만 드러냅니다.
 - **순서 바꾸기:** 손잡이를 끌거나, 손잡이를 누른 뒤 화살표 키나 옆에 나타나는 두 단추로 옮깁니다. Escape를 누르면 제자리로 돌아갑니다. `onMove`는 놓을 때 한 번만 불립니다. 옮기는 동안 행이 늘거나 줄면 번호가 맞지 않으므로 부르지 않습니다.
 - **당겨서 새로 고침:** 가장 가까운 스크롤 영역을 찾고, 없으면 창을 씁니다.
 
@@ -306,7 +309,7 @@ const [picked, setPicked] = useState<string[]>([]);
 
 ## React나 빌드 없이 쓰기
 
-`os-native-ui/dom`은 보통의 HTML 페이지에 같은 모습과 동작을 줍니다. `node_modules/os-native-ui/dist`에서 `dom.js`, `init.js`, `styles.min.css`를 사이트로 복사하세요. 모두 파일 하나로 되어 있고, `dom.js`는 gzip으로 약 21KB입니다. ES 모듈과 CommonJS로 모두 제공하므로 번들러에서도 쓸 수 있습니다.
+`os-native-ui/dom`은 보통의 HTML 페이지에 같은 모습과 동작을 줍니다. `node_modules/os-native-ui/dist`에서 `dom.js`, `init.js`, `styles.min.css`를 사이트로 복사하세요. 모두 파일 하나로 되어 있고, `dom.js`는 gzip으로 약 22KB입니다. ES 모듈과 CommonJS로 모두 제공하므로 번들러에서도 쓸 수 있습니다.
 
 ```html
 <html lang="ko">
@@ -376,33 +379,33 @@ mount();
 
 ## 컴포넌트
 
-| 컴포넌트 | iOS | Android | Windows |
-|---|---|---|---|
-| `Button` | 캡슐 버튼 | filled, tonal, outlined, text | accent, 기본, outline, subtle |
-| `IconButton` | 둥근 버튼 | 아이콘 버튼 | subtle 버튼 |
-| `TextField` | 둥근 입력란, 라벨은 위 | outlined·filled, 떠오르는 라벨 | 아래 선이 있는 입력 상자 |
-| `Select` | 팝업 버튼 | 펼침 목록 | 콤보 상자 |
-| `SearchField` | 캡슐, 입력 중 취소 버튼 | 검색 바 | 검색 상자 |
-| `Switch` | 초록 토글 | Material 스위치 | 토글 스위치 |
-| `Checkbox` | 둥근 체크 표시 ¹ | 체크박스 | 체크박스 |
-| `RadioGroup` | 라디오처럼 동작하는 선택 목록 ¹ | 라디오 버튼 | 라디오 버튼 |
-| `Slider` | 가는 트랙, 캡슐 손잡이 | 굵은 트랙, 막대 손잡이 | 가는 트랙, 둥근 손잡이 |
-| `SegmentedControl` | 끌 수 있는 선택면 | 연결된 버튼 그룹 | 선택 막대(SelectorBar) |
-| `List`, `ListItem` | plain, inset grouped | 표준, 나뉜 묶음 | 목록, 카드 묶음 |
-| `PullToRefresh` | 스피너, 내용이 내려감 | 떠 있는 표시 | 고리, 내용이 내려감 |
-| `Card` | 묶음 배경 | filled, outlined, elevated | 카드 |
-| `Dialog` | 알림 창 | 기본 대화 상자 | 콘텐츠 대화 상자 |
-| `Sheet` | 끌어서 닫는 시트 | 하단 시트 | 옆 서랍 |
-| `Layer` | 모양 없는 모달 | 모양 없는 모달 | 모양 없는 모달 |
-| `Menu` | 유리 메뉴 | 메뉴 | 메뉴 플라이아웃 |
-| `ContextMenu` | 유리 메뉴. 비활성 항목과 단축키를 숨김 | 메뉴 | 메뉴 플라이아웃 |
-| `Navigation` | 끌 수 있는 렌즈가 있는 떠 있는 탭 바 | 내비게이션 바, 넓으면 레일 | 내비게이션 창 |
-| `Toolbar` | 유리 묶음, 더 보기 메뉴 | 붙은 도구 막대 | 명령 모음 |
-| `AppBar` | 가운데 제목 또는 큰 제목 | 작은·큰 상단 바 | 페이지 제목 |
-| `Toast` (`Toaster`, `useToast`) | 유리 알림 ¹ | 스낵바 | 토스트 |
-| `Progress` | 선형, 스피너 | 선형, 원형 | 진행 막대, 진행 링 |
+| 컴포넌트 | iOS | macOS | Android | Windows |
+|---|---|---|---|---|
+| `Button` | 캡슐 버튼 | 둥근 사각형 버튼, 큰 것은 캡슐 | filled, tonal, outlined, text | accent, 기본, outline, subtle |
+| `IconButton` | 둥근 버튼 | 둥근 사각형 버튼 | 아이콘 버튼 | subtle 버튼 |
+| `TextField` | 둥근 입력란, 라벨은 위 | 입력란, 라벨은 위 | outlined·filled, 떠오르는 라벨 | 아래 선이 있는 입력 상자 |
+| `Select` | 팝업 버튼 | 팝업 버튼 | 펼침 목록 | 콤보 상자 |
+| `SearchField` | 캡슐, 입력 중 취소 버튼 | 캡슐 검색란 | 검색 바 | 검색 상자 |
+| `Switch` | 초록 토글 | 강조색 토글 | Material 스위치 | 토글 스위치 |
+| `Checkbox` | 둥근 체크 표시 ¹ | 체크박스 | 체크박스 | 체크박스 |
+| `RadioGroup` | 라디오처럼 동작하는 선택 목록 ¹ | 라디오 버튼 | 라디오 버튼 | 라디오 버튼 |
+| `Slider` | 가는 트랙, 캡슐 손잡이 | 가는 트랙, 옆으로 긴 손잡이 | 굵은 트랙, 막대 손잡이 | 가는 트랙, 둥근 손잡이 |
+| `SegmentedControl` | 끌 수 있는 선택면 | 분할 컨트롤 | 연결된 버튼 그룹 | 선택 막대(SelectorBar) |
+| `List`, `ListItem` | plain, inset grouped | 표의 행, 설정 묶음 | 표준, 나뉜 묶음 | 목록, 카드 묶음 |
+| `PullToRefresh` | 스피너, 내용이 내려감 | 스피너, 내용이 내려감 | 떠 있는 표시 | 고리, 내용이 내려감 |
+| `Card` | 묶음 배경 | 묶음 상자 | filled, outlined, elevated | 카드 |
+| `Dialog` | 알림 창 | 알림 창 | 기본 대화 상자 | 콘텐츠 대화 상자 |
+| `Sheet` | 끌어서 닫는 시트 | 창 위에 뜨는 카드 | 하단 시트 | 옆 서랍 |
+| `Layer` | 모양 없는 모달 | 모양 없는 모달 | 모양 없는 모달 | 모양 없는 모달 |
+| `Menu` | 유리 메뉴 | 유리 메뉴, 강조색 표시 | 메뉴 | 메뉴 플라이아웃 |
+| `ContextMenu` | 유리 메뉴. 비활성 항목과 단축키를 숨김 | 유리 메뉴. 비활성 항목과 단축키를 숨김 | 메뉴 | 메뉴 플라이아웃 |
+| `Navigation` | 끌 수 있는 렌즈가 있는 떠 있는 탭 바 | 떠 있는 유리 사이드바 | 내비게이션 바, 넓으면 레일 | 내비게이션 창 |
+| `Toolbar` | 유리 묶음, 더 보기 메뉴 | 유리 묶음, 더 보기 메뉴 | 붙은 도구 막대 | 명령 모음 |
+| `AppBar` | 가운데 제목 또는 큰 제목 | 제목이 있는 창 도구 막대 | 작은·큰 상단 바 | 페이지 제목 |
+| `Toast` (`Toaster`, `useToast`) | 유리 알림 ¹ | 알림 배너 ¹ | 스낵바 | 토스트 |
+| `Progress` | 선형, 스피너 | 선형, 스피너 | 선형, 원형 | 진행 막대, 진행 링 |
 
-¹ iOS에는 표준 요소가 없습니다. [솔직한 한계](#솔직한-한계)를 보세요.
+¹ 그 플랫폼에는 표준 요소가 없습니다. [솔직한 한계](#솔직한-한계)를 보세요.
 
 행 어디를 눌러도 그 안의 스위치나 체크박스가 바뀌게 하려면, 컨트롤에 `id`를 주고 행의 `htmlFor`에 같은 값을 넘기세요. 역할과 초점은 컨트롤에만 있습니다.
 
@@ -428,7 +431,7 @@ Java의 인터페이스 하나와 여러 구현체를 떠올리면 됩니다. �
 flowchart TB
   C["contract.ts<br/>인터페이스: 이름만"]
   C --> B["base.css<br/>골격, 한 번만 작성"]
-  C --> I["ios.css"] & A["android.css"] & W["windows.css"]
+  C --> I["ios.css"] & M["macos.css"] & A["android.css"] & W["windows.css"]
   C --> D["DesignBehavior<br/>동작의 인터페이스"]
   D --> R["React 컴포넌트<br/>어떤 디자인인지 묻지 않음"]
 ```
@@ -465,12 +468,14 @@ flowchart TB
 
 ### 필요한 스타일만 불러오기
 
-`styles.css`에는 세 디자인이 모두 들어 있습니다. 디자인을 강제한다면 `base.css`를 먼저, 필요한 것만 불러오세요.
+`styles.css`에는 네 디자인이 모두 들어 있습니다. 디자인을 강제한다면 `base.css`를 먼저, 필요한 것만 불러오세요.
 
 ```ts
 import "os-native-ui/base.css";
 import "os-native-ui/ios.css";
 ```
+
+**0.1에서 올릴 때:** Mac은 `fallback` 디자인으로 보였지만 이제 `macos`로 보입니다. `styles.css`를 쓴다면 바꿀 것이 없습니다. `design="auto"`를 쓰면서 파일을 하나씩 불러온다면 `os-native-ui/macos.css`를 더하세요. 없으면 Mac에서 디자인이 빠집니다. Mac에서 다른 디자인을 계속 쓰려면 `fallback`이 아니라 `design`으로 정하세요.
 
 ### 새 디자인 추가
 
@@ -499,14 +504,16 @@ import "os-native-ui/ios.css";
 
 ## 솔직한 한계
 
-공개된 세 가이드라인을 독자적으로 해석한 것이며, 시스템 UI를 옮긴 것이 아닙니다.
+공개된 가이드라인을 독자적으로 해석한 것이며, 시스템 UI를 옮긴 것이 아닙니다.
 
-- **iOS 치수는 대부분 추정입니다.** Apple의 Human Interface Guidelines는 원칙을 설명하지만 수치는 거의 밝히지 않습니다. 크기, 모서리, 움직임, 유리 값은 저희의 해석입니다.
+- **iOS와 macOS 치수는 대부분 추정입니다.** Apple의 Human Interface Guidelines는 원칙을 설명하지만 수치는 거의 밝히지 않습니다. 크기, 모서리, 움직임, 유리 값은 저희의 해석입니다.
 - **Android에서 켜진 `plain` 버튼은 옅게 보입니다.** 배경과 거의 구별되지 않으니, 켜졌을 때 체크나 채운 아이콘을 함께 보여 주세요. Material에는 텍스트 버튼의 토글이 없습니다. `plain`인 `IconButton`은 켜져도 아이콘 색만 바뀌니, 여기에도 채운 아이콘을 쓰세요.
 - **한 도구 막대의 토글은 `variant`를 하나로 맞추세요.** Android에서는 켜진 `plain` 아이콘과 꺼진 `secondary` 아이콘이 똑같이 보입니다.
 - **`Select`는 닫힌 모습만 디자인을 따릅니다.** 열린 목록은 기기의 것이라 키보드, 휴대폰, 보조 기술이 평소처럼 동작합니다.
 - **iOS에는 표준 체크박스, 라디오 버튼, 토스트가 없습니다.** 같은 코드가 그대로 돌아가도록 넣은 것이고 모양은 직접 정했습니다.
 - **Android의 브랜드 색은 근삿값입니다.** `accent`를 주면 관련 색을 CSS로 섞어 만듭니다. Material의 색 알고리즘으로 만든 색이 아닙니다.
+- **macOS 디자인은 실제 Mac과 견주어 보지 못했습니다.** 글자 크기와 시스템 색은 Apple의 가이드라인, 일부 컨트롤의 크기는 WebKit 소스에서 가져왔습니다. 컨트롤의 높이, 모서리, 유리, 움직임은 추정입니다. 시스템 설정에서 고른 강조색은 웹에서 읽을 수 없습니다.
+- **macOS에는 큰 제목, 토스트, 전체 화면 시트가 없습니다.** `AppBar size="large"`는 제목을 도구 막대에 보이고, 토스트는 알림 배너 모양이며, `size="full"`은 큰 카드입니다.
 - **실제 기기, Safari, Firefox에서는 아직 확인하지 못했습니다.** 지금까지의 화면 확인은 Windows의 데스크톱 Chrome에서 했습니다. 제보를 환영합니다.
 - **시스템 글꼴과 아이콘은 들어 있지 않습니다.** 글자는 기기의 글꼴로 보이고, 아이콘은 직접 넣어야 합니다.
 
@@ -527,4 +534,4 @@ node tools/capture-hero.ts  # 위 이미지 다시 만들기(Chrome과 ffmpeg �
 
 [MIT](https://github.com/yutaejeong/os-native-ui/blob/main/LICENSE)
 
-Apple, Google, Microsoft와 관련이 없으며 이들의 보증이나 후원을 받지 않았습니다. iOS, iPhone, iPad, Liquid Glass, Android, Material Design, Windows, Fluent 등의 이름은 각 소유자의 상표입니다.
+Apple, Google, Microsoft와 관련이 없으며 이들의 보증이나 후원을 받지 않았습니다. iOS, iPhone, iPad, Mac, macOS, Liquid Glass, Android, Material Design, Windows, Fluent 등의 이름은 각 소유자의 상표입니다.

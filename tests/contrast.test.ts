@@ -37,11 +37,12 @@ it("강조색 위의 글자는 읽을 수 있는 쪽을 고른다", () => {
  */
 const allowed: Record<string, RegExp> = {
   ios: /^light (text-secondary|(accent|danger|success|warning)-text) |^light on-(accent|danger|(neutral|accent|danger|success|warning)-soft) |^dark on-(accent|danger|neutral-soft|danger-soft) /,
+  macos: /^(light|dark) on-(accent|danger) /,
   android: /^$/,
   windows: /^light on-accent accent-press$/,
 };
 /** 예외라도 이보다 낮아지면 안 된다. 지금 가장 낮은 값 */
-const floor: Record<string, number> = { ios: 2.43, android: 4.5, windows: 3.82 };
+const floor: Record<string, number> = { ios: 2.43, macos: 3.23, android: 4.5, windows: 3.82 };
 
 const tones = ["neutral", "accent", "danger", "success", "warning"];
 const pairs: [string, string[]][] = [

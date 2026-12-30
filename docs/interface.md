@@ -1,6 +1,6 @@
 # os-native-ui 인터페이스
 
-이 문서는 디자인 이름을 몰라도 쓸 수 있는 **인터페이스**를 정한다. `src/styles/contract.ts`는 이 문서를 코드로 옮긴 것이고, `ios.css` `android.css` `windows.css`는 구현체다.
+이 문서는 디자인 이름을 몰라도 쓸 수 있는 **인터페이스**를 정한다. `src/styles/contract.ts`는 이 문서를 코드로 옮긴 것이고, `ios.css` `macos.css` `android.css` `windows.css`는 구현체다.
 
 - 값의 근거는 `docs/guidelines.md`에 있다. "추정"은 공식 수치가 없는 값이다.
 - 원본 앱에서 가져온 요소도 가이드라인과 다르면 가이드라인을 따른다.
@@ -29,7 +29,7 @@
 
 | 속성 | 값 | 뜻 |
 |---|---|---|
-| `data-nui-design` | `ios` `android` `windows` | 구현체 선택. `auto`는 prop에만 있고 DOM에는 판별 결과만 쓴다. |
+| `data-nui-design` | `ios` `macos` `android` `windows` | 구현체 선택. `auto`는 prop에만 있고 DOM에는 판별 결과만 쓴다. |
 | `data-nui-scheme` | `system` `light` `dark` | 각각 `color-scheme: light dark` / `light` / `dark` |
 | `data-nui-accent` | 있음/없음 | 소비자 강조색을 쓴다(3.2) |
 
@@ -107,26 +107,28 @@ React에서는 `<NativeUI accent="#d0021b">` 하나로 끝난다. `accentDark`�
 | `on-accent-soft` | 그 위의 글자 |
 | `accent-text` | 바탕·표면 위에 놓는 톤 색 글자(4.5:1) |
 
-상태를 겹침 투명도가 아니라 색 칸으로 둔 이유: Material은 겹침 비율, Fluent는 색 단계, iOS는 밝기로 정의한다. 결과 색을 칸에 넣으면 셋 다 정확히 담을 수 있다(Material은 구현체에서 `color-mix()`).
+상태를 겹침 투명도가 아니라 색 칸으로 둔 이유: Material은 겹침 비율, Fluent는 색 단계, iOS와 macOS는 밝기로 정의한다. 결과 색을 칸에 넣으면 모두 정확히 담을 수 있다(Material은 구현체에서 `color-mix()`).
 
 대응 기준
 
-| 칸 | iOS | Android | Windows |
-|---|---|---|---|
-| `neutral`(꽉 참) | label | inverse surface | TextPrimary |
-| `neutral-soft` | 회색 fill(글자는 강조색) | secondary container | ControlFill(테두리와 함께) |
-| `accent-soft` | 강조색을 옅게(추정) | primary container | v9 BrandBackground2(추정) |
+| 칸 | iOS | macOS | Android | Windows |
+|---|---|---|---|---|
+| `neutral`(꽉 참) | label | label | inverse surface | TextPrimary |
+| `neutral-soft` | 회색 fill(글자는 강조색) | 회색 fill(글자는 label, 추정) | secondary container | ControlFill(테두리와 함께) |
+| `accent-soft` | 강조색을 옅게(추정) | 강조색을 옅게(추정) | primary container | v9 BrandBackground2(추정) |
 
 ### 3.4 글자 `--nui-font-*`
 
 `family`와, 역할 4개 × 칸 4개(`size` `line` `weight` `tracking`): 예 `--nui-font-body-size`.
 
-| 역할 | iOS | Android | Windows |
-|---|---|---|---|
-| `caption` | Footnote 13/18 | Body Small 12/16 | Caption 12/16 |
-| `label` | Body 17/22 600 | Label Large 14/20 500 | Body 14/20 400 |
-| `body` | Body 17/22 | Body Large 16/24 | Body 14/20 |
-| `title` | Headline 17/22 600 | Title Large 22/28 | Subtitle 20/28 600 |
+| 역할 | iOS | macOS | Android | Windows |
+|---|---|---|---|---|
+| `caption` | Footnote 13/18 | Subheadline 11/14 | Body Small 12/16 | Caption 12/16 |
+| `label` | Body 17/22 600 | Body 13/16 | Label Large 14/20 500 | Body 14/20 400 |
+| `body` | Body 17/22 | Body 13/16 | Body Large 16/24 | Body 14/20 |
+| `title` | Headline 17/22 600 | Title 3 15/20 600 | Title Large 22/28 | Subtitle 20/28 600 |
+
+macOS의 글자는 크기 13과 11만 쓴다. guidelines 7.3은 `caption` 10, `label` 11을 권하지만 여기서는 `label`이 단추와 메뉴의 글자이고 `caption`이 설명글이라 한 단계씩 크게 잡았다.
 
 화면의 큰 제목은 AppBar만 쓰므로 `--nui-app-bar-headline-*`에 둔다. 크기와 줄 높이는 `rem`으로 써서 사용자의 글자 크기를 따른다. 조작 요소의 높이는 `min-block-size`로만 둔다.
 
@@ -146,12 +148,12 @@ React에서는 `<NativeUI accent="#d0021b">` 하나로 끝난다. `accentDark`�
 
 그림자만으로는 유리와 반투명 재질을 담을 수 없어서, 층마다 네 칸을 한 묶음으로 둔다: `bg` `filter`(`backdrop-filter` 값) `border`(색) `shadow`(안쪽 빛 포함). `bar`는 `bg`와 `filter`만 있다.
 
-| 층 | 쓰임 | iOS | Android | Windows |
-|---|---|---|---|---|
-| `raised` | 떠 있는 카드 | 표면과 옅은 그림자(추정) | level 1 | 테두리와 shadow 8 |
-| `bar` | Navigation | Liquid Glass | surface container | Mica 대체색 |
-| `overlay` | Menu | Liquid Glass | level 2 | Acrylic, shadow 16 |
-| `modal` | Dialog, Sheet | Liquid Glass | level 3 | 불투명, shadow 64 |
+| 층 | 쓰임 | iOS | macOS | Android | Windows |
+|---|---|---|---|---|---|
+| `raised` | 떠 있는 카드 | 표면과 옅은 그림자(추정) | 흰 면과 옅은 그림자(추정) | level 1 | 테두리와 shadow 8 |
+| `bar` | Navigation | Liquid Glass | 없음. 사이드바는 `overlay`의 유리 | surface container | Mica 대체색 |
+| `overlay` | Menu | Liquid Glass | Liquid Glass | level 2 | Acrylic, shadow 16 |
+| `modal` | Dialog, Sheet | Liquid Glass | 불투명(추정) | level 3 | 불투명, shadow 64 |
 
 `prefers-reduced-transparency`에서는 구현체가 `bg`를 불투명으로, `filter`를 `none`으로 바꾼다. Mica는 바탕 화면을 비추는 재질이라 웹에서는 대체색만 쓴다.
 
@@ -260,6 +262,8 @@ interface DesignBehavior {
   actionOrder: { inline: readonly ActionRole[]; stacked: readonly ActionRole[] };
   /** 이보다 많으면 세로로 쌓는다. 폭이 모자라면 언제나 쌓는다 */
   maxInlineActions: number;
+  /** 대화 상자를 열 때 확인 단추에서 시작한다. 위험한 확인이거나 본문에 입력이 있으면 쓰지 않는다 */
+  confirmFocus: boolean;
   /** 대화 상자와 시트의 동작 단추가 쓸 Button variant */
   actionVariant: Record<ActionRole, "primary" | "secondary" | "plain">;
   /** 시트 머리의 요소 순서. full은 size="full"일 때. extra는 소비자가 넣은 한 줄 */
@@ -285,24 +289,25 @@ interface DesignBehavior {
 }
 ```
 
-| 값 | iOS | Android | Windows |
-|---|---|---|---|
-| `actionOrder.inline` | 취소, 기타, 확인 | 취소, 기타, 확인 | 확인, 기타, 취소 |
-| `actionOrder.stacked` | 확인, 기타, 취소 | 확인, 기타, 취소 | 확인, 기타, 취소 |
-| `maxInlineActions` | 2 | 제한 없음 | 제한 없음 |
-| `actionVariant` | primary / secondary / secondary | plain / plain / plain | primary / secondary / secondary |
-| `sheetHeader.panel` | close, title, confirm, extra | title, confirm, close, extra | extra, title, confirm, close |
-| `sheetHeader.full` | close, title, confirm, extra | close, title, confirm, extra | extra, title, confirm, close |
-| `dismissOnScrim` 대화 상자 / 시트 | 아니오 / 예 | 예 / 예 | 아니오 / 예 |
-| `toast` 개수·시간·동작 있을 때 | 1, 4000, null (추정) | 1, 4000, null | 4, 7000, null |
-| `menuOffset` | 8 (추정) | 4 (추정) | 4 (추정) |
-| `swipe.mode` / 할 수 있는 방식 | both / 모두 | reveal / 모두 | reveal / reveal·execute |
-| `swipe.distance`, `velocity` | 폭의 절반 (추정), 없음 | 56, .125 | 100(행이 좁으면 그 폭), 없음 |
-| `refresh.threshold`, `ratio` | 64, .5 (추정) | 80, .5 | 80, 1 |
-| `submenu` 자리·간격 | 항목 아래·4 (추정) | 옆·4 (추정) | 옆·0 (추정) |
-| `contextMenu.offset` | 8 (추정) | 0 | 0 (추정) |
-| `contextMenu.longPress` 시간·움직임 | 500ms, 10 (추정) | 400ms, 8 | 500ms, 10 (추정). 손을 뗀 뒤 연다 |
-| `contextMenu` 비활성 항목·단축키 | 숨김·숨김 | 보임·보임 | 보임·보임 |
+| 값 | iOS | macOS | Android | Windows |
+|---|---|---|---|---|
+| `actionOrder.inline` | 취소, 기타, 확인 | 취소, 기타, 확인 | 취소, 기타, 확인 | 확인, 기타, 취소 |
+| `actionOrder.stacked` | 확인, 기타, 취소 | 확인, 기타, 취소 | 확인, 기타, 취소 | 확인, 기타, 취소 |
+| `maxInlineActions` | 2 | 2 (추정) | 제한 없음 | 제한 없음 |
+| `confirmFocus` | 아니오 | 예 | 아니오 | 아니오 |
+| `actionVariant` | primary / secondary / secondary | primary / secondary / secondary | plain / plain / plain | primary / secondary / secondary |
+| `sheetHeader.panel` | close, title, confirm, extra | title, close, confirm, extra (추정) | title, confirm, close, extra | extra, title, confirm, close |
+| `sheetHeader.full` | close, title, confirm, extra | title, close, confirm, extra (추정) | close, title, confirm, extra | extra, title, confirm, close |
+| `dismissOnScrim` 대화 상자 / 시트 | 아니오 / 예 | 아니오 / 아니오 | 예 / 예 | 아니오 / 예 |
+| `toast` 개수·시간·동작 있을 때 | 1, 4000, null (추정) | 3, 5000, null (추정) | 1, 4000, null | 4, 7000, null |
+| `menuOffset` | 8 (추정) | 4 (추정) | 4 (추정) | 4 (추정) |
+| `swipe.mode` / 할 수 있는 방식 | both / 모두 | both / 모두 | reveal / 모두 | reveal / reveal·execute |
+| `swipe.distance`, `velocity` | 폭의 절반 (추정), 없음 | 폭의 절반 (추정), 없음 | 56, .125 | 100(행이 좁으면 그 폭), 없음 |
+| `refresh.threshold`, `ratio` | 64, .5 (추정) | 64, .5 (추정) | 80, .5 | 80, 1 |
+| `submenu` 자리·간격 | 항목 아래·4 (추정) | 옆·0 (추정) | 옆·4 (추정) | 옆·0 (추정) |
+| `contextMenu.offset` | 8 (추정) | 0 (추정) | 0 | 0 (추정) |
+| `contextMenu.longPress` 시간·움직임 | 500ms, 10 (추정) | 500ms, 10 (추정) | 400ms, 8 | 500ms, 10 (추정). 손을 뗀 뒤 연다 |
+| `contextMenu` 비활성 항목·단축키 | 숨김·숨김 | 숨김·숨김 | 보임·보임 | 보임·보임 |
 
 이 객체에는 클래스 이름, 색, 크기를 넣지 않는다. 디자인 이름으로 갈라지는 `if (design === "ios")`는 컴포넌트 코드에서 금지한다.
 
@@ -310,11 +315,11 @@ interface DesignBehavior {
 
 `<Navigation>`은 막대와 내용을 함께 감싸는 틀이다. 틀이 컨테이너이므로 막대가 틀의 너비에 반응한다. 배치는 grid와 `sticky`로 하고 `fixed`는 쓰지 않는다. DOM 순서는 항상 막대 → 내용이다.
 
-| 너비 | iOS | Android | Windows |
-|---|---|---|---|
-| 좁음 | 아래 떠 있는 탭 바 | 아래 내비게이션 바 | 메뉴 단추로 여는 창 |
-| 중간 | 위쪽 가운데 탭 바(768부터, 추정) | 레일(600부터) | 아이콘만 있는 창(641부터) |
-| 넓음 | 위쪽 가운데 탭 바 | 펼친 레일(840부터) | 펼친 창(1008부터) |
+| 너비 | iOS | macOS | Android | Windows |
+|---|---|---|---|---|
+| 좁음 | 아래 떠 있는 탭 바 | 사이드바 단추로 겹쳐 여는 사이드바 | 아래 내비게이션 바 | 메뉴 단추로 여는 창 |
+| 중간 | 위쪽 가운데 탭 바(768부터, 추정) | 떠 있는 사이드바(640부터, 추정). 단추로 접는다 | 레일(600부터) | 아이콘만 있는 창(641부터) |
+| 넓음 | 위쪽 가운데 탭 바 | 떠 있는 사이드바 | 펼친 레일(840부터) | 펼친 창(1008부터) |
 
 좁은 iOS와 Android에서는 막대가 화면 아래에 보이지만 포커스는 먼저 간다. D5의 유일한 예외다. 랜드마크 하나가 통째로 먼저 올 뿐 안쪽 순서는 섞이지 않으며, `skipLabel`을 주면 내용으로 건너뛰는 링크가 생긴다.
 
@@ -343,21 +348,21 @@ button | a .nui-button [data-variant data-size data-tone data-pressed? aria-busy
   .nui-press · __spinner?(loading) · __icon? · __label
 ```
 
-| `variant` | iOS | Android | Windows | 기본 `tone` |
-|---|---|---|---|---|
-| `primary` | prominent | filled | accent | `accent` |
-| `secondary`(기본) | 회색 면 + 강조색 글자 | filled tonal | 기본 단추 | `neutral` |
-| `outline` | secondary로 대체 | outlined | outline | `neutral` |
-| `plain` | borderless | text | subtle | `neutral` |
+| `variant` | iOS | macOS | Android | Windows | 기본 `tone` |
+|---|---|---|---|---|---|
+| `primary` | prominent | 강조색 | filled | accent | `accent` |
+| `secondary`(기본) | 회색 면 + 강조색 글자 | 회색 면 | filled tonal | 기본 단추 | `neutral` |
+| `outline` | secondary로 대체 | secondary로 대체 | outlined | outline | `neutral` |
+| `plain` | borderless | 면이 없음 | text | subtle | `neutral` |
 
-| `size` | iOS | Android | Windows |
-|---|---|---|---|
-| `small` / `medium` / `large` | 34 / 44 / 50 (추정) | 32 / 40 / 56 | 24 / 32 / 40 |
+| `size` | iOS | macOS | Android | Windows |
+|---|---|---|---|---|
+| `small` / `medium` / `large` | 34 / 44 / 50 (추정) | 20 / 28 / 36 (추정) | 32 / 40 / 56 | 24 / 32 / 40 |
 
 - `loading`이면 `__spinner`가 가운데에 겹치고 `__icon`과 `__label`은 자리를 지킨 채 투명해진다. 너비가 변하지 않는다. `aria-busy="true"`와 `aria-disabled="true"`를 쓰고 `disabled`는 쓰지 않아 초점을 잃지 않는다.
-- **iOS의 `primary` + `danger`는 채운 빨강이 아니라 회색 면에 빨간 글자다.** HIG가 파괴적 동작에 primary를 금지한다. `--nui-button-danger-*`로 푼다.
+- **iOS와 macOS의 `primary` + `danger`는 채운 빨강이 아니라 회색 면에 빨간 글자다.** HIG가 파괴적 동작에 primary를 금지한다. `--nui-button-danger-*`로 푼다.
 
-- `pressed`를 주면 켜고 끄는 단추다. 라벨은 상태에 따라 바꾸지 않는다. 링크에는 쓰지 않는다. 켜진 모습은 `--nui-button-*-selected`로 푼다. iOS와 Windows는 강조색 면, Android는 secondary(tonal)와 inverse(outlined) 면에 모서리가 12로 바뀐다. 꺼진 `primary`는 `--nui-color-neutral-soft` 면이다(iOS는 옅은 회색, Android는 secondary container, Windows는 기본 단추의 면). Material의 꺼진 filled 토글은 surface-container라 그것과 다르다. Android의 `plain`은 공식 형태가 없어 옅은 강조색 면으로 대체한다. `tone="danger"`인 토글은 권하지 않는다. `primary`가 아니면 켜졌을 때 보통의 켜진 색이 된다.
+- `pressed`를 주면 켜고 끄는 단추다. 라벨은 상태에 따라 바꾸지 않는다. 링크에는 쓰지 않는다. 켜진 모습은 `--nui-button-*-selected`로 푼다. iOS, macOS, Windows는 강조색 면, Android는 secondary(tonal)와 inverse(outlined) 면에 모서리가 12로 바뀐다. 꺼진 `primary`는 `--nui-color-neutral-soft` 면이다(iOS는 옅은 회색, Android는 secondary container, Windows는 기본 단추의 면). Material의 꺼진 filled 토글은 surface-container라 그것과 다르다. Android의 `plain`은 공식 형태가 없어 옅은 강조색 면으로 대체한다. `tone="danger"`인 토글은 권하지 않는다. `primary`가 아니면 켜졌을 때 보통의 켜진 색이 된다.
 
 ### 7.2 IconButton — `nui-icon-button`
 
@@ -379,10 +384,10 @@ div.nui-text-field [data-variant data-size data-multiline?]
   __error? | __description?
 ```
 
-| `variant` | iOS | Android | Windows |
-|---|---|---|---|
-| `outline`(기본) | 옅은 테두리 | outlined | 기본 입력 상자 |
-| `secondary` | 회색 면 | filled | 기본 입력 상자로 대체 |
+| `variant` | iOS | macOS | Android | Windows |
+|---|---|---|---|---|
+| `outline`(기본) | 옅은 테두리 | 흰 면과 테두리 | outlined | 기본 입력 상자 |
+| `secondary` | 회색 면 | 회색 면 | filled | 기본 입력 상자로 대체 |
 
 - `__outline`과 `__notch`는 Android에서 라벨이 테두리 선을 끊는 자리다. 나머지 디자인은 숨긴다.
 - 떠오르는 라벨은 `:placeholder-shown`으로 풀므로 `placeholder`가 없으면 **공백 한 칸**을 넣는다.
@@ -399,10 +404,10 @@ div.nui-text-field [data-variant data-size]
   __error? | __description?
 ```
 
-| | iOS | Android | Windows |
-|---|---|---|---|
-| 대응 | pop-up button | ExposedDropdownMenu | ComboBox |
-| `__arrow` | 위아래 꺾쇠 (추정) | 아래 세모 24 | 아래 꺾쇠 12 |
+| | iOS | macOS | Android | Windows |
+|---|---|---|---|---|
+| 대응 | pop-up button | pop-up button | ExposedDropdownMenu | ComboBox |
+| `__arrow` | 위아래 꺾쇠 (추정) | 위아래 꺾쇠 (추정) | 아래 세모 24 | 아래 꺾쇠 12 |
 
 - **디자인을 따르는 것은 닫힌 모습뿐이다.** 열린 목록은 기기의 것이다. 휴대폰에서는 시스템 목록이 나오고 키보드와 보조 기술도 그대로 따라온다.
 - `placeholder`는 값이 빈 문자열이고 다시 고를 수 없는 항목이다. `required`와 함께 쓰면 고를 때까지 폼을 보내지 않는다.
@@ -447,7 +452,7 @@ fieldset.nui-radio-group [role=radiogroup data-tone]
     label.__option* > input[type=radio].__input · __mark > .nui-icon.__check · __content > (__label · __description?)
 ```
 
-iOS는 끝쪽 체크 표시가 있는 묶음 목록, Android와 Windows는 앞쪽 원이다. `__check`는 iOS만 보이고 점은 `__mark::before`로 그린다. `__mark`는 초점을 받지 않으므로 `order` 토큰으로 옮긴다. 방향키는 네이티브 라디오에 맡긴다.
+iOS는 끝쪽 체크 표시가 있는 묶음 목록, 나머지는 앞쪽 원이다. `__check`는 iOS만 보이고 점은 `__mark::before`로 그린다. `__mark`는 초점을 받지 않으므로 `order` 토큰으로 옮긴다. 방향키는 네이티브 라디오에 맡긴다.
 
 ### 7.8 Slider — `nui-slider`
 
@@ -485,16 +490,16 @@ li.nui-list-item [data-tone data-swipeable? data-swipe? data-armed? data-draggin
   __reorder? > (위로 · 아래로)?(집은 동안) · .nui-icon-button.__handle [aria-pressed]
 ```
 
-| `variant` | iOS | Android | Windows |
-|---|---|---|---|
-| `plain`(기본) | plain | 표준 목록 | ListView |
-| `secondary` | inset grouped | 틈 2로 나뉜 묶음 | 카드 묶음 |
+| `variant` | iOS | macOS | Android | Windows |
+|---|---|---|---|---|
+| `plain`(기본) | plain | 표의 행 | 표준 목록 | ListView |
+| `secondary` | inset grouped | 설정 창의 묶음 | 틈 2로 나뉜 묶음 | 카드 묶음 |
 
 - 스위치처럼 조작 가능한 것은 `__action` 바깥의 `__trailing`에 둔다. 단추 안에 단추가 들어가지 않는다.
 - `htmlFor`에 그 컨트롤의 `id`를 주면 `__action`이 `<label>`이 되어 행 어디를 눌러도 바뀐다. 역할과 초점은 컨트롤 하나에만 있고, 누르기는 브라우저가 한 번만 넘겨 준다. 0.1의 행은 눌러도 바뀌지 않았고 행 전체가 누르는 영역인 것은 Android에서만 공식이라(guidelines 3.5) 저절로 켜지 않는다. `href`나 `onClick`이 있으면 쓰지 않는다.
 - 구분선은 `__content::after`의 **테두리**로 긋는다. 1px보다 얇은 면은 다음 화소로 밀려 행 밖에서 잘린다.
-- `__chevron`은 이동하는 항목(`href` 또는 `navigates`)에만 만든다. iOS만 보인다.
-- `selected`를 주면 `aria-current="true"`를 `__action`에 쓰고 `__check`를 만든다. `__check`는 iOS만 보인다.
+- `__chevron`은 이동하는 항목(`href` 또는 `navigates`)에만 만든다. iOS와 macOS에서 보인다.
+- `selected`를 주면 `aria-current="true"`를 `__action`에 쓰고 `__check`를 만든다. `__check`는 iOS만 보인다. macOS의 고른 행은 회색이고 목록에 초점이 있으면 강조색이다.
 - `tone`은 `neutral`(기본)과 `danger`만 받는다. 밀기 단추는 다섯 가지를 모두 받는다.
 - `actionProps`는 `__action`에 이벤트와 속성, ref를 더한다. `onClick`은 행의 prop으로만 준다.
 
@@ -507,11 +512,11 @@ li.nui-list-item [data-tone data-swipeable? data-swipe? data-armed? data-draggin
 
 **밀기** (`swipe={{ start, end }}`)
 
-| `mode` | 뜻 | iOS | Android | Windows |
-|---|---|---|---|---|
-| `reveal` | 단추를 드러내기만 | 끝까지 밀어 실행하기를 끈 것 | 기본 | 기본. Reveal |
-| `execute` | 끝까지 밀어 첫 동작 실행만 | 대체(단추 하나) | SwipeToDismissBox | Execute |
-| `both` | 둘 다 | 기본 | direct | 없음. `reveal`로 대체 |
+| `mode` | 뜻 | iOS | macOS | Android | Windows |
+|---|---|---|---|---|---|
+| `reveal` | 단추를 드러내기만 | 끝까지 밀어 실행하기를 끈 것 | 끝까지 밀어 실행하기를 끈 것 | 기본 | 기본. Reveal |
+| `execute` | 끝까지 밀어 첫 동작 실행만 | 대체(단추 하나) | 대체(단추 하나) | SwipeToDismissBox | Execute |
+| `both` | 둘 다 | 기본 | 기본 | direct | 없음. `reveal`로 대체 |
 
 - 터치에서만 움직인다. 지름길일 뿐이므로 같은 동작을 단추나 메뉴로도 둔다. 화면 가장자리 24px에서 시작한 손짓은 시스템에 맡긴다.
 - 단추는 미는 동안에만 만들어진다. 첫 동작이 가장자리에 놓이며 DOM 순서도 보이는 순서와 같다.
@@ -522,7 +527,7 @@ li.nui-list-item [data-tone data-swipeable? data-swipe? data-armed? data-draggin
 - 모든 행의 끝에 손잡이가 생긴다. 끄는 것 말고도, 손잡이를 눌러(Enter, Space, 톡 누르기) 집은 뒤 옆에 나타나는 위로·아래로 단추나 화살표·Home·End로 옮긴다. 다시 누르거나 바깥을 누르면 놓고, Escape는 되돌린다. 공식 단축키가 없어 추정이다(guidelines 3.28).
 - 놓을 때까지 DOM 순서는 그대로이고 `onMove(from, to)`는 놓을 때 한 번만 부른다. 옮기는 동안 행이 늘거나 줄면 번호가 맞지 않으므로 부르지 않고, 옮기던 행이 사라지면 그 자리에서 끝낸다. 자리는 `labels.position`의 문구로 `__status`가 읽어 준다.
 - 위로·아래로 단추는 끝에서 `aria-disabled`가 된다(`disabled`면 초점을 잃는다). 놓으려고 바깥을 누른 click은 누른 것을 실행하지 않는다.
-- 손잡이는 Windows에는 없는 요소지만 터치와 키보드를 위해 세 디자인 모두에 둔다(D7의 대체).
+- 손잡이는 Windows에는 없는 요소지만 터치와 키보드를 위해 모든 디자인에 둔다(D7의 대체).
 
 ### 7.11 Card — `nui-card`
 
@@ -531,11 +536,11 @@ li.nui-list-item [data-tone data-swipeable? data-swipe? data-armed? data-draggin
   .nui-press?(button·a일 때) · __media? · __body · __actions?
 ```
 
-| `variant` | iOS | Android | Windows |
-|---|---|---|---|
-| `secondary`(기본) | 묶음 배경 | filled | 카드 면 + 테두리 |
-| `outline` | secondary로 대체 | outlined | secondary로 대체 |
-| `raised` | secondary에 옅은 그림자 | elevated | 카드에 그림자 |
+| `variant` | iOS | macOS | Android | Windows |
+|---|---|---|---|---|
+| `secondary`(기본) | 묶음 배경 | 묶음 상자 | filled | 카드 면 + 테두리 |
+| `outline` | secondary로 대체 | secondary로 대체 | outlined | secondary로 대체 |
+| `raised` | secondary에 옅은 그림자 | 흰 면에 옅은 그림자 | elevated | 카드에 그림자 |
 
 카드 전체가 단추이면 `__actions`를 받지 않는다.
 
@@ -551,7 +556,7 @@ dialog.nui-dialog [data-size data-state role?=alertdialog aria-labelledby aria-d
 - `dialog` 자체는 화면을 덮는 투명한 틀이고 `__panel`이 눈에 보이는 상자다. 바깥 누르기는 `event.target === dialog`로 안다. 가림막은 `::backdrop`이다.
 - 동작은 `actions={[{ label, role, tone?, onSelect }]}`로 받는다. 순서·쌓기·`variant`는 전략이 정하므로 소비자는 신경 쓰지 않는다. `danger`는 Button의 규칙을 그대로 따른다.
 - 나란히 놓은 단추는 줄바꿈하지 않는다. 단추의 본래 너비를 더해(같은 너비로 나누는 디자인은 가장 긴 단추 × 개수) 줄보다 넓으면 쌓는다. 쌓은 뒤에는 줄바꿈한다.
-- `confirm`이 `danger`이면 처음 초점은 `cancel`이다. Escape는 `cancel`과 같다.
+- `confirm`이 `danger`이면 처음 초점은 `cancel`이다. 아니면 브라우저가 고르고(첫 입력이나 첫 단추), `confirmFocus`인 디자인은 단추 차례일 때 `confirm`에서 시작한다. macOS에서는 기본 단추가 Return을 받기 때문이다. Escape는 `cancel`과 같다.
 - `size`는 최대 너비다.
 
 **모달 공통**(Dialog, Sheet, Layer)
@@ -583,16 +588,17 @@ dialog.nui-sheet [data-size data-state aria-labelledby]
     __body · __footer? [data-more?]
 ```
 
-| `size` | iOS | Android | Windows |
-|---|---|---|---|
-| `small` | 내용 높이 | 내용 높이 | Drawer 320 |
-| `medium`(기본) | 약 절반 | 약 절반 | Drawer 592 |
-| `large` | 거의 전체 | 전체 | Drawer 940 |
-| `full` | 화면 전체 | 화면 전체. 너비 600부터 가운데 상자 | 화면 전체 |
+| `size` | iOS | macOS | Android | Windows |
+|---|---|---|---|---|
+| `small` | 내용 높이 | 내용 높이 카드 360 | 내용 높이 | Drawer 320 |
+| `medium`(기본) | 약 절반 | 내용 높이 카드 480 | 약 절반 | Drawer 592 |
+| `large` | 거의 전체 | 카드 720 | 전체 | Drawer 940 |
+| `full` | 화면 전체 | 창보다 조금 작은 카드(대체) | 화면 전체. 너비 600부터 가운데 상자 | 화면 전체 |
 
 머리의 순서는 `sheetHeader`를 따른다. `closeLabel`은 필수이고, 끌기만으로 닫게 하지 않는다.
 
-- `full`은 손잡이가 없고 끌어서 닫을 수 없다. iOS와 Windows는 넓은 화면에서도 전체를 덮는다. Android는 공식 문서대로 너비 600부터 폭 560의 가운데 상자가 된다(guidelines 3.20). `*-full` 토큰의 값만 다르다.
+- `full`은 손잡이가 없고 끌어서 닫을 수 없다. iOS와 Windows는 넓은 화면에서도 전체를 덮는다. macOS에는 전체 화면 시트가 없어 창보다 조금 작은 카드다(대체). Android는 공식 문서대로 너비 600부터 폭 560의 가운데 상자가 된다(guidelines 3.20). `*-full` 토큰의 값만 다르다.
+- macOS의 시트는 닫기와 완료가 머리의 끝쪽에 있다. guidelines 7.10이 권하는 자리는 알림 창처럼 아래 끝쪽이지만(추정), 모든 디자인이 같은 구조를 쓰려고 머리에 둔다. 대화 상자와 시트의 면은 글이 잘 읽히게 유리가 아니라 불투명으로 했다.
 - `header`는 제목 줄 옆이 아니라 따로 한 줄(`__extra`)이다. 위인지 아래인지는 `sheetHeader`가 정한다.
 - `footer`는 아래에 고정한다. 정렬과 늘어남은 토큰이 정한다. 본문이 아래에 더 있으면 `data-more`가 붙고 구분선이 보인다. iOS의 취소·완료는 `footer`가 아니라 머리에 둔다.
 - 화면이 낮으면(600 이하) `medium`이 최대 높이로 커지고, 400 이하면 머리와 동작 줄도 본문과 함께 스크롤한다. 높이는 키보드를 뺀 것이다.
@@ -631,7 +637,7 @@ div.nui-menu* [popover role=menu aria-labelledby=연 항목]     하위 메뉴. 
 
 - 한 단계만 된다. 하위 항목의 `items`는 타입에서 막는다. 하위 메뉴를 가진 항목의 `onSelect`와 `href`는 쓰지 않는다.
 - 오른쪽 화살표, Enter, Space, 누르기로 연다. 왼쪽 화살표와 Escape는 하위 메뉴만 닫고 연 항목으로 돌아간다. 오른쪽에서 왼쪽으로 쓰면 화살표가 반대다. Tab과 고르기는 모두 닫는다.
-- Android와 Windows는 항목의 끝쪽 옆에 두고, 자리가 없으면 앞쪽 옆, 그래도 없으면 항목 아래에 둔다. 마우스로 300ms 가리켜도 열리는데, 이때 초점은 옮기지 않는다. iOS는 항목 아래에 겹치고 눌러야 열린다. 자리와 시간은 추정이다. 연 항목은 가리지 않으므로 터치에서는 그것을 다시 눌러 닫는다.
+- iOS가 아니면 항목의 끝쪽 옆에 두고, 자리가 없으면 앞쪽 옆, 그래도 없으면 항목 아래에 둔다. 마우스로 300ms 가리켜도 열리는데, 이때 초점은 옮기지 않는다. iOS는 항목 아래에 겹치고 눌러야 열린다. 자리와 시간은 추정이다. 연 항목은 가리지 않으므로 터치에서는 그것을 다시 눌러 닫는다.
 - 하위 메뉴는 위 메뉴의 안이 아니라 다음 형제다. 안에 두면 위 메뉴의 키 처리와 `backdrop-filter`에 걸린다. `aria-controls`로 잇는다.
 
 **머리와 빠른 동작** (`title` `description` `media` `actions`)
@@ -671,7 +677,7 @@ div.nui-navigation [data-state?]
 ```
 
 - `__toggle`은 `toggleLabel`을 줬을 때만 만든다. Windows의 모든 너비와 Android 레일에서 보인다. 없으면 Windows는 좁아도 아이콘만 있는 창을 유지한다.
-- `__header`(`header`)는 막대가 옆에 설 때만 보인다(Android 레일, Windows 창). 새로 만들기 단추나 검색을 둔다. iOS의 탭 바에는 동작을 넣지 않고 좁은 화면에는 자리가 없으므로, **같은 일을 하는 길을 화면(AppBar, Toolbar)에도 둔다.** 함수로 주면 펼쳐졌는지를 받는다. 첫 렌더와 SSR에서는 `false`다.
+- `__header`(`header`)는 막대가 옆에 설 때만 보인다(Android 레일, macOS 사이드바, Windows 창). 새로 만들기 단추나 검색을 둔다. iOS의 탭 바에는 동작을 넣지 않고 좁은 화면에는 자리가 없으므로, **같은 일을 하는 길을 화면(AppBar, Toolbar)에도 둔다.** 함수로 주면 펼쳐졌는지를 받는다. 첫 렌더와 SSR에서는 `false`다.
 - `defaultCollapsed`면 넓어도 접힌 채 시작한다. 레일은 접힌 것이 Android의 기본이다. `toggleLabel`이 없으면 펼칠 길도 없다. Windows의 넓은 창과 Android 레일에만 뜻이 있다.
 - `data-state`는 단추를 눌렀을 때와 `defaultCollapsed`에만 쓴다. 지금 펼쳐져 있는지는 `__pane`의 실제 너비가 아니라 `__label`이 보이는지로 판단한다(`label.checkVisibility() && getComputedStyle(label).clipPath === "none"`, 그리고 항목이 `flex-direction: column`이 아님. 접힌 Android 레일은 라벨이 아이콘 아래에 보인다). 아이콘만 남길 때 `display: none`이 아니라 `clip-path`로 가려서 단추의 이름을 지킨다.
 - 선택은 `aria-current="page"`로만 표시한다. `tablist`가 아니다.
@@ -686,13 +692,14 @@ header.nui-app-bar [data-size data-scrolled?]
   __sentinel?(medium) · __bar > (__leading · __title · __trailing) · __headline?(large) · __sentinel?(large)
 ```
 
-| `size` | iOS | Android | Windows |
-|---|---|---|---|
-| `medium`(기본) | 가운데 제목 | small top app bar | 제목 줄 |
-| `large` | large title | large app bar | 큰 페이지 제목 |
+| `size` | iOS | macOS | Android | Windows |
+|---|---|---|---|---|
+| `medium`(기본) | 가운데 제목 | 도구 막대의 제목 | small top app bar | 제목 줄 |
+| `large` | large title | `medium`과 같음 | large app bar | 큰 페이지 제목 |
 
 - 루트는 `display: contents`다. `__bar`만 `sticky`로 남고 `__headline`은 내용과 함께 지나간다.
 - `__leading`과 `__trailing`은 비어 있어도 만든다. 가운데 정렬의 자리를 지킨다.
+- macOS에는 스크롤하면 줄어드는 큰 제목이 없다. `large`여도 `__title`이 늘 보이고 `__headline`은 스크린 리더만 읽는다.
 - `large`에서는 `__headline`이 실제 제목이고 `__title`은 스크롤 뒤에 나타나는 `aria-hidden` 사본이다.
 - `data-scrolled`: `__sentinel`이 막대 아래로 사라지면 붙는다. `IntersectionObserver`의 `root`는 가장 가까운 스크롤 조상, `rootMargin`의 위쪽은 막대 높이만큼 음수다.
 - `scroller`는 `data-scrolled`를 잴 스크롤 영역을 직접 고른다. 막대의 **조상**이어야 하고, `null`은 뷰포트다. 나중에 정해지거나 바뀌면 다시 붙는다. ref의 값이 아니라 상태로 넘긴다(`const [el, setEl] = useState(null)`, `<div ref={setEl}>`).
@@ -733,10 +740,10 @@ div.nui-pull-to-refresh [data-dragging? data-armed? data-refreshing?]
   __indicator[aria-hidden] > .nui-progress · __content [aria-busy?] · __status[role=status]
 ```
 
-| | iOS | Android | Windows |
-|---|---|---|---|
-| 내용 | 밀려 내려감 | 제자리. 표시가 위에 겹침 | 밀려 내려감 |
-| 표시 | 살이 하나씩 나타남 (추정) | 원 40 안의 호 | 도는 고리(새로 고침 화살표 대체), 문턱에서 150% |
+| | iOS | macOS | Android | Windows |
+|---|---|---|---|---|
+| 내용 | 밀려 내려감 | 밀려 내려감 | 제자리. 표시가 위에 겹침 | 밀려 내려감 |
+| 표시 | 살이 하나씩 나타남 (추정) | 살이 하나씩 나타남 (추정) | 원 40 안의 호 | 도는 고리(새로 고침 화살표 대체), 문턱에서 150% |
 
 - 가장 가까운 스크롤 영역을 스스로 찾고, 없으면 창을 본다. 맨 위에 있을 때만 시작한다. 위에 붙는 AppBar는 바깥에 둔다.
 - 터치에서만 움직인다. **마우스와 키보드로는 당길 수 없으므로 새로 고침 단추를 반드시 함께 둔다.** 단추로 시작했을 때도 `refreshing`을 주면 같은 표시가 나온다. `onRefresh`의 Promise가 거절되면 `doneLabel`을 읽지 않고 오류는 그대로 흘려보낸다. `refreshing`만으로 알릴 때는 성공인지 모르므로, 실패했으면 `doneLabel`을 비운다.
@@ -787,7 +794,7 @@ div.nui-toolbar [role=toolbar aria-label data-overflowing?]
 
 **새 variant·size·tone·옵션**
 1. 4장의 어휘에 이미 있는 말로 되는지 먼저 본다. 디자인 이름이나 그 용어가 들어가면 안 된다.
-2. 세 디자인에서 무엇에 대응하는지 표를 채운다. 비는 칸은 D7로 대체하고 "대체"라고 쓴다. 둘 이상이 대체라면 추가하지 않는다.
+2. 모든 디자인에서 무엇에 대응하는지 표를 채운다. 비는 칸은 D7로 대체하고 "대체"라고 쓴다. 둘 이상이 대체라면 추가하지 않는다.
 3. `contract.ts`에 값과 토큰을 넣는다. 테스트가 실패하는 곳이 할 일 목록이다.
 4. `base.css`에 `:where([data-…])` 규칙 하나, 각 디자인 파일에 토큰 값을 넣는다.
 5. 기존 값의 뜻은 바꾸지 않는다. 값 추가는 minor, 이름 변경이나 삭제는 major다.
@@ -798,7 +805,7 @@ div.nui-toolbar [role=toolbar aria-label data-overflowing?]
 3. 차이를 5.1의 순서로 푼다.
 4. 대응표를 이 문서에 쓴 뒤 `contract.ts` → `base.css` → 디자인 파일 → 데모 순으로 추가한다.
 
-**새 디자인(예: macOS)**
+**새 디자인**
 1. `<이름>.css`에 토큰을 전부 정의한다. 기존 파일을 복사해 값만 바꾸는 것이 출발점이다.
 2. `DesignBehavior` 객체 하나를 만든다.
 3. `DESIGNS`와 판별 규칙에 이름을 더한다.

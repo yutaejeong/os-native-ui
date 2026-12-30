@@ -256,7 +256,7 @@ describe("Dialog", () => {
       unmount();
       return out;
     });
-    expect(seen).toEqual([["취소", "삭제", "primary"], ["취소", "삭제", "plain"], ["삭제", "취소", "primary"]]);
+    expect(seen).toEqual([["취소", "삭제", "primary"], ["취소", "삭제", "primary"], ["취소", "삭제", "plain"], ["삭제", "취소", "primary"]]);
   });
   it("iOS는 셋부터 쌓고, 쌓으면 확인이 맨 위다", () => {
     show(
@@ -264,6 +264,14 @@ describe("Dialog", () => {
     );
     expect(order()).toEqual(["저장", "저장 안 함", "취소"]);
     expect(document.querySelector(".nui-dialog__actions")!.hasAttribute("data-stacked")).toBe(true);
+  });
+  it.each([["macos", "허용"], ["ios", "안 함"]] as const)("%s의 처음 초점은 %s이고, 본문에 입력이 있으면 입력이다", async (d, label) => {
+    const actions = [{ label: "허용", role: "confirm" }, { label: "안 함", role: "cancel" }] as const;
+    const { unmount } = show(<Dialog defaultOpen title="t" actions={[...actions]} />, d);
+    await vi.waitFor(() => expect(document.activeElement?.textContent).toBe(label));
+    unmount();
+    show(<Dialog defaultOpen title="t" actions={[...actions]}><input aria-label="이름" /></Dialog>, d);
+    await vi.waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toBe("이름"));
   });
   it("위험한 확인이면 취소에 초점을 주고, Escape는 취소와 같고, 닫히면 초점이 돌아온다", async () => {
     const onCancel = vi.fn();
@@ -351,7 +359,7 @@ it("Sheet: 머리의 순서는 디자인을 따르고 닫기 단추가 항상 �
     unmount();
     return out;
   });
-  expect(heads).toEqual([["닫기", "필터", "완료"], ["필터", "완료", "닫기"], ["필터", "완료", "닫기"]]);
+  expect(heads).toEqual([["닫기", "필터", "완료"], ["필터", "닫기", "완료"], ["필터", "완료", "닫기"], ["필터", "완료", "닫기"]]);
   show(<Sheet open title="필터" closeLabel="닫기" onOpenChange={onOpenChange} />);
   await userEvent.click(role("button", "닫기"));
   expect(onOpenChange.mock.calls).toEqual([[false]]);

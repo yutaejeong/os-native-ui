@@ -52,7 +52,7 @@ describe("NativeUI: 클라이언트", () => {
   });
 
   it("모르는 기기는 fallback", () => {
-    device("Mac Safari");
+    device("Linux Firefox");
     render(<><NativeUI><Probe id="a" /></NativeUI><NativeUI fallback="ios"><Probe id="b" /></NativeUI></>);
     expect(["a", "b"].map(css)).toEqual(["windows", "ios"]);
   });

@@ -43,7 +43,7 @@ const visit = (path: string) => {
 visit(join(root, "dist/types/dom/index.d.ts"));
 
 /** 파일 크기의 한도(gzip). 넘으면 늘린 까닭이 맞는지 보고 고친다 */
-for (const [file, limit] of [["dom.js", 23000], ["init.js", 400], ["styles.min.css", 30000]] as const) {
+for (const [file, limit] of [["dom.js", 23000], ["init.js", 400], ["styles.min.css", 37000]] as const) {
   const path = join(root, "dist", file);
   if (!existsSync(path)) continue;
   const size = gzipSync(readFileSync(path)).length;

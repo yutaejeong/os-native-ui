@@ -45,7 +45,7 @@ export interface Problem {
 /** 공급자가 쓰는 클래스. 계약에 적지 않는다 */
 const SYSTEM = new Set(["nui-scope", "nui-layer"]);
 /** 한 디자인의 용어와 색 이름. 이름은 역할로 짓는다(docs/interface.md 3.1) */
-const TERMS = new Set(["tint", "container", "acrylic", "glass", "elevation", "mica", "ripple", "blue", "ios", "android", "windows"]);
+const TERMS = new Set(["tint", "container", "acrylic", "glass", "elevation", "mica", "ripple", "blue", "ios", "macos", "android", "windows"]);
 
 /** 선택자를 조합자(공백, >, +, ~)로 나눈다 */
 function compounds(selector: Selector): { nodes: Node[]; combinator: string }[] {
