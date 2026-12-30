@@ -48,6 +48,8 @@ The button order in this dialog comes from the design. The code only says which 
 npm install os-native-ui
 ```
 
+The React components need `react` and `react-dom` 18 or later. npm does not warn when they are missing, because [`os-native-ui/dom`](#without-react-or-a-build-step) works without them.
+
 ```tsx
 import { Button, List, ListItem, NativeUI, Switch } from "os-native-ui";
 import "os-native-ui/styles.css";

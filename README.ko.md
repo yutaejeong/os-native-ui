@@ -48,6 +48,8 @@
 npm install os-native-ui
 ```
 
+React 컴포넌트를 쓰려면 `react`와 `react-dom` 18 이상이 필요합니다. [`os-native-ui/dom`](#react나-빌드-없이-쓰기)은 React 없이도 동작하므로, 둘이 없어도 npm이 경고하지 않습니다.
+
 ```tsx
 import { Button, List, ListItem, NativeUI, Switch } from "os-native-ui";
 import "os-native-ui/styles.css";
