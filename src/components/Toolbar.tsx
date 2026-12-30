@@ -1,9 +1,9 @@
-import { forwardRef, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { useIsoLayoutEffect } from "../behaviors/index.js";
 import { attachToolbar } from "../behaviors/toolbar.js";
 import { parts } from "../parts.js";
 import { Button, IconButton } from "./Button.js";
-import { Menu, type MenuEntry, type MenuItem, type MenuTriggerProps } from "./Menu.js";
+import { Menu, type MenuEntry, type MenuItem, type MenuProps, type MenuTriggerProps } from "./Menu.js";
 import { Icon, useMergedRef } from "./util.js";
 
 export interface ToolbarItem extends Pick<MenuItem, "tone" | "disabled" | "onSelect" | "items"> {
@@ -89,13 +89,14 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
           {g > 0 && <span {...toolbar("separator")} aria-hidden />}
           {group.map((item, i) => (
             <div key={i} {...toolbar("item")}>
-              <Control item={item} />
+              <Control item={item} hidden={overflowed.has(item)} />
             </div>
           ))}
         </div>
       ))}
       <div {...toolbar("more")} ref={more}>
-        <Menu
+        <BarMenu
+          hidden={!entries.length}
           trigger={(p) => (
             <IconButton {...p} label={moreLabel} title={moreLabel}>
               <Icon name="more" />
@@ -108,10 +109,19 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
   );
 });
 
-function Control({ item }: { item: ToolbarItem }) {
+/** 여는 단추가 막대에서 사라지면 닫는다. 두면 단추가 돌아올 때 초점 없이 다시 뜬다 */
+function BarMenu({ hidden, ...rest }: MenuProps & { hidden: boolean }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (hidden) setOpen(false);
+  }, [hidden]);
+  return <Menu {...rest} open={open && !hidden} onOpenChange={setOpen} />;
+}
+
+function Control({ item, hidden }: { item: ToolbarItem; hidden: boolean }) {
   const { items, label } = item;
   if (!items) return <Face item={item} />;
-  return <Menu label={label} items={items} trigger={(p) => <Face item={item} trigger={p} />} />;
+  return <BarMenu hidden={hidden} label={label} items={items} trigger={(p) => <Face item={item} trigger={p} />} />;
 }
 
 function Face({ item, trigger }: { item: ToolbarItem; trigger?: MenuTriggerProps }) {

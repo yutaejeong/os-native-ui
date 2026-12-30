@@ -147,10 +147,13 @@ function MenuBody({
   /** 열려 있는 하위 메뉴의 항목 번호 */
   const [sub, setSub] = useState<number | null>(null);
   const subFrom = useRef<"first" | null>(null);
+  /** 가리켜서 열렸고 아직 누르지 않았다 */
+  const byHover = useRef(false);
   const openSub = (at: number | null, focus: boolean) => {
     // 가리켜서 먼저 열렸거나 아직 닫히는 중이면 초점만 옮긴다
     if (focus) document.getElementById(`${id}-s${at}-m`)?.querySelector<HTMLElement>("[role^=menuitem]")?.focus();
     subFrom.current = focus ? "first" : null;
+    byHover.current = !focus && (sub !== at || byHover.current);
     setSub(at);
   };
   const latest = useRef({ state, close, anchor, blockOutsideClick, openSub });
@@ -213,7 +216,7 @@ function MenuBody({
             controls: `${id}-s${i}-m`,
             open: sub === i,
             // 가리켜서 먼저 열린 것을 누르면 닫지 않는다
-            onToggle: (e) => (sub === i && !(submenu.beside && e.detail) ? openSub(null, false) : openSub(i, true)),
+            onToggle: () => (sub === i && !byHover.current ? openSub(null, false) : openSub(i, true)),
           })}
         />
       </div>
@@ -241,7 +244,7 @@ interface Parent {
   id: string;
   controls: string;
   open: boolean;
-  onToggle: (e: MouseEvent<HTMLElement>) => void;
+  onToggle: () => void;
 }
 
 function Entries({ items, pick, submenu }: { items: readonly MenuEntry[]; pick: PickItem; submenu?: (index: number) => Parent }) {

@@ -241,6 +241,7 @@ Items with `href` are links. To open them with your router, call `event.preventD
     { label: "Repeat", icon: <Loop />, pressed: loop, onSelect: toggleLoop },
     "separator",
     { label: "Sort", items: [{ label: "Name", checked: byName, radio: true, onSelect: sortByName }] },
+    "separator",
     { label: "Done", variant: "primary", overflow: "never", onSelect: finish },
   ]}
 />

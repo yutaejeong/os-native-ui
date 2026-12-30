@@ -241,6 +241,7 @@ export const Example = () => (
     { label: "반복", icon: <Loop />, pressed: loop, onSelect: toggleLoop },
     "separator",
     { label: "정렬", items: [{ label: "이름순", checked: byName, radio: true, onSelect: sortByName }] },
+    "separator",
     { label: "완료", variant: "primary", overflow: "never", onSelect: finish },
   ]}
 />

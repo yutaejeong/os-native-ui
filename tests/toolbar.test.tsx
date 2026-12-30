@@ -72,6 +72,27 @@ describe("하위 메뉴와 빠른 동작", () => {
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
     expect(spy).not.toHaveBeenCalled();
   });
+  it("옆에 여는 디자인도 누른 것을 다시 누르면 닫히고, 가리켜서 열린 것은 처음 누를 때 닫지 않는다", () => {
+    vi.useFakeTimers();
+    try {
+      show(<Menu defaultOpen label="m" items={items} anchor={document.body} />, "android");
+      const expanded = () => parent().getAttribute("aria-expanded");
+      const click = () => fireEvent.click(parent(), { detail: 1 });
+      click();
+      expect(expanded()).toBe("true");
+      click();
+      expect(expanded()).toBe("false");
+      fireEvent.pointerMove(parent(), { pointerType: "mouse" });
+      act(() => void vi.advanceTimersByTime(400));
+      expect(expanded()).toBe("true");
+      click();
+      expect([expanded(), focused()]).toEqual(["true", "여름"]);
+      click();
+      expect(expanded()).toBe("false");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("마우스로 가리키면 잠시 뒤 열리고, 초점은 옮기지 않는다. iOS는 눌러야 연다", async () => {
     vi.useFakeTimers();
     try {
@@ -228,6 +249,23 @@ describe("Toolbar", () => {
     expect(focused()).toBe("더 보기");
     to(1000);
     expect(focused()).toBe("뒤로");
+  });
+  it("메뉴를 연 단추가 막대에서 사라지면 메뉴를 닫는다", async () => {
+    show(<Toolbar label="도구" moreLabel="더 보기" items={items()} />);
+    await userEvent.click(screen.getByRole("button", { name: "정렬" }));
+    expect(focused()).toBe("이름순");
+    to(300);
+    expect(focused()).toBe("더 보기");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    to(1000);
+    expect(screen.queryByRole("menu")).toBeNull();
+    // 넘침 메뉴도 같다
+    to(300);
+    await userEvent.click(screen.getByRole("button", { name: "더 보기" }));
+    to(1000);
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    to(300);
+    expect(screen.queryByRole("menu")).toBeNull();
   });
   it("켜고 끄는 단추는 aria-pressed, 라벨이 보이는 것도 같다", async () => {
     show(<Toolbar label="도구" moreLabel="더 보기" items={[{ label: "반복", icon: "R", showLabel: true, pressed: true, onSelect: () => spy(1) }]} />);

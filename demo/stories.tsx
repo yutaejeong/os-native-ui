@@ -411,8 +411,9 @@ function Tools() {
           "separator",
           { label: "정렬", items: [{ label: "이름순", checked: true, radio: true }, { label: "날짜순", checked: false, radio: true }] },
           { label: "설정", icon: <Glyph d={GEAR} />, disabled: true },
-          { label: "완료", variant: "primary", overflow: "never" },
           { label: "모두 지우기", tone: "danger", overflow: "always" },
+          "separator",
+          { label: "완료", variant: "primary", overflow: "never" },
         ]}
       />
     </div>
