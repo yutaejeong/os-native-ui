@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-
 export interface AccentProps {
   /** 브랜드 색. 생략하면 바깥 NativeUI를 따르고, 바깥에도 없으면 디자인의 기본 강조색 */
   accent?: string;
@@ -40,7 +38,7 @@ export function onColor(color: string): string | undefined {
 }
 
 /** base.css의 [data-nui-accent] 규칙이 읽는 입력값. 빠진 값은 CSS가 기본값을 갖는다 */
-export function accentStyle({ accent, accentDark, onAccent, onAccentDark }: AccentProps): CSSProperties {
+export function accentStyle({ accent, accentDark, onAccent, onAccentDark }: AccentProps): Record<string, string> {
   if (!accent) return {};
   const vars = {
     "--nui-accent": accent,
@@ -48,5 +46,5 @@ export function accentStyle({ accent, accentDark, onAccent, onAccentDark }: Acce
     "--nui-on-accent": onAccent ?? onColor(accent),
     "--nui-on-accent-dark": onAccentDark ?? (accentDark ? onColor(accentDark) : undefined),
   };
-  return Object.fromEntries(Object.entries(vars).filter(([, v]) => v !== undefined)) as CSSProperties;
+  return Object.fromEntries(Object.entries(vars).filter(([, v]) => v !== undefined)) as Record<string, string>;
 }

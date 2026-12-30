@@ -573,7 +573,8 @@
 .nui-toolbar:where([data-overflowing]) > .nui-toolbar__more { display: flex; }
 .nui-toolbar__item { flex: none; display: flex; }
 :is(.nui-toolbar__group, .nui-toolbar__item):where([data-hidden]) { display: none; }
-.nui-toolbar__separator { display: none; flex: none; inline-size: var(--nui-toolbar-separator-width); block-size: var(--nui-toolbar-separator-height); margin-inline-end: var(--nui-toolbar-gap); background: var(--nui-color-separator); }
+/* 선이 없는 디자인에서는 여백도 없다 */
+.nui-toolbar__separator { display: none; flex: none; inline-size: var(--nui-toolbar-separator-width); block-size: var(--nui-toolbar-separator-height); margin-inline-end: min(var(--nui-toolbar-gap), var(--nui-toolbar-separator-width) * 100); background: var(--nui-color-separator); }
 .nui-toolbar__group:where(:not([data-hidden])) ~ .nui-toolbar__group > .nui-toolbar__separator { display: block; }
 :is(.nui-button, .nui-icon-button):where([aria-pressed="true"][data-variant="plain"]):where(.nui-toolbar *) { --_bg: var(--nui-toolbar-item-bg-selected); --_bg-hover: var(--_bg); --_bg-press: var(--_bg); --_fg: var(--nui-toolbar-item-fg-selected); }
 .nui-toolbar__more > .nui-icon-button .nui-icon > svg { rotate: var(--nui-toolbar-more-rotate); stroke-width: 3; }

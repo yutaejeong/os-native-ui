@@ -4,9 +4,7 @@ import { useIsoLayoutEffect } from "../behaviors/index.js";
 import { PATHS } from "../icons.js";
 import { parts } from "../parts.js";
 
-export type Size = "small" | "medium" | "large";
-export type Variant = "primary" | "secondary" | "outline" | "plain";
-export type Tone = "neutral" | "accent" | "danger" | "success" | "warning";
+export type { Size, Tone, Variant } from "../vocabulary.js";
 
 /** 보이는 라벨이 없으면 스크린 리더가 읽을 이름을 반드시 준다 */
 export type Named = { "aria-label": string; "aria-labelledby"?: string } | { "aria-label"?: undefined; "aria-labelledby": string };

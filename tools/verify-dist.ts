@@ -13,11 +13,42 @@ const walk = (v: unknown): string[] => (typeof v === "string" ? [v] : Object.val
 for (const path of new Set([pkg.main, pkg.module, pkg.types, ...walk(pkg.exports)] as string[])) {
   if (!existsSync(join(root, path))) errors.push(`없음: ${path}`);
 }
-for (const [file, client] of [["index.js", true], ["index.cjs", true], ["detect.js", false], ["detect.cjs", false]] as const) {
+for (const [file, client] of [["index.js", true], ["index.cjs", true], ["detect.js", false], ["detect.cjs", false], ["dom.js", false], ["dom.cjs", false]] as const) {
   const path = join(root, "dist", file);
   if (!existsSync(path)) continue;
   const has = /^\s*("use strict";\s*)?"use client"/.test(readFileSync(path, "utf8"));
   if (has !== client) errors.push(`dist/${file}: "use client"가 ${client ? "없습니다" : "있으면 안 됩니다"}`);
+}
+
+// 빌드 없는 앱이 그대로 부르는 파일. React도, 따로 가져올 파일도 없어야 한다
+for (const file of ["dom.js", "dom.cjs"]) {
+  const path = join(root, "dist", file);
+  if (!existsSync(path)) continue;
+  const { outputFiles, metafile } = await build({ entryPoints: [path], bundle: true, write: false, metafile: true, format: "esm", packages: "external", platform: "neutral", logLevel: "silent" });
+  const imports = Object.values(metafile.outputs).flatMap((o) => o.imports.map((i) => i.path));
+  if (imports.length) errors.push(`dist/${file}: 다른 파일을 가져옵니다: ${imports.join(", ")}`);
+  if (/react|jsx/i.test(outputFiles[0]!.text)) errors.push(`dist/${file}: React의 흔적이 있습니다`);
+}
+/** 타입도 React의 타입 없이 읽혀야 한다 */
+const typed = new Set<string>();
+const visit = (path: string) => {
+  if (typed.has(path)) return;
+  typed.add(path);
+  if (!existsSync(path)) return void errors.push(`없음: ${path}`);
+  for (const [, from] of readFileSync(path, "utf8").matchAll(/(?:from |import\()"([^"]+)"/g)) {
+    if (from!.startsWith(".")) visit(join(path, "..", from!.replace(/\.js$/, ".d.ts")));
+    else errors.push(`${path}: ${from}의 타입이 필요합니다`);
+  }
+};
+visit(join(root, "dist/types/dom/index.d.ts"));
+
+/** 파일 크기의 한도(gzip). 넘으면 늘린 까닭이 맞는지 보고 고친다 */
+for (const [file, limit] of [["dom.js", 23000], ["init.js", 400], ["styles.min.css", 30000]] as const) {
+  const path = join(root, "dist", file);
+  if (!existsSync(path)) continue;
+  const size = gzipSync(readFileSync(path)).length;
+  console.log(`dist/${file}: ${readFileSync(path).length}바이트, gzip ${size}바이트`);
+  if (size > limit) errors.push(`dist/${file}이 gzip ${size}바이트로 한도 ${limit}바이트를 넘습니다`);
 }
 
 /** Button만 가져온 번들의 한도(gzip, React 제외). 넘으면 늘린 까닭이 맞는지 보고 고친다 */

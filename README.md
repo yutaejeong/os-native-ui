@@ -24,7 +24,7 @@ You write `<Switch>` once. An iPhone gets a Liquid Glass style switch, an Androi
 - **Automatic, or your choice.** Follow the device, or force one design for the whole app or any part of it.
 - **More than colors.** Dialog button order, sheet gestures, menu placement and navigation layout follow each platform too.
 - **Server-rendering friendly.** The design is set before first paint, without a hydration mismatch.
-- **No runtime dependencies.** Only React 18 or later as a peer.
+- **No runtime dependencies.** Only React 18 or later as a peer, or [no React at all](#without-react-or-a-build-step).
 
 ## Same code, three designs
 
@@ -47,6 +47,8 @@ The button order in this dialog comes from the design. The code only says which 
 ```sh
 npm install os-native-ui
 ```
+
+The React components need `react` and `react-dom` 18 or later. npm does not warn when they are missing, because [`os-native-ui/dom`](#without-react-or-a-build-step) works without them.
 
 ```tsx
 import { Button, List, ListItem, NativeUI, Switch } from "os-native-ui";
@@ -195,7 +197,7 @@ Toasts wait their turn, except errors: a toast with `tone: "danger"` appears rig
 | `beforeClose` | Runs when the user tries to close. Return `false`, or a promise of it, to stay open. It receives the reason: `escape`, `scrim`, `drag`, `back` or `button`. |
 | `history` | Lets the back button close it. Adds one history entry, however many are open, and never cancels a navigation your app starts while closing. In browsers without the Navigation API, `router.back()` right after closing only leaves that entry, so navigate to a URL instead. |
 | `dismissOnScrim` | Overrides whether a press outside closes it. |
-| `returnFocus` | Chooses what gets focus afterwards. |
+| `returnFocus` | Chooses what gets focus afterwards. The default is the element that had it before. If your own change then removes or disables that element, such as a deleted row, focus the next one yourself after drawing. |
 | `scrollLock` | Set it to `false` if your app locks page scrolling itself. |
 
 `Sheet` also takes `size="full"`, a fixed `header` and `footer`, and `onSubmit`, which turns it into a form so that Enter acts like the confirm button. A full sheet covers the screen; on Android it becomes a centered dialog from 600px wide, as Android’s guidance recommends. `Layer` is a modal without any look, for a photo viewer or a map.
@@ -301,6 +303,76 @@ const [picked, setPicked] = useState<string[]>([]);
 - **Pull to refresh:** works with the nearest scrolling element, or the window.
 
 Swiping and pulling work with touch only. Always offer the same action another way, such as a button or a menu item. For refresh, pass `refreshing` to show the same indicator when a button started it. `doneLabel` is read out after success only: a rejected promise skips it, and its error reaches `unhandledrejection` unless you handle it. If you use `refreshing`, leave `doneLabel` out after a failure.
+
+## Without React or a build step
+
+`os-native-ui/dom` gives a plain HTML page the same look and behavior. Copy `dom.js`, `init.js` and `styles.min.css` from `node_modules/os-native-ui/dist` to your site. Each is a single file, and `dom.js` is about 21 KB with gzip. The CommonJS and ES module builds also work with a bundler.
+
+```html
+<html lang="en">
+  <head>
+    <link rel="stylesheet" href="/os-native-ui/styles.min.css">
+    <script src="/os-native-ui/init.js" data-fallback="windows"></script>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
+```
+
+```js
+import { button, createOverlays, html, list, listItem, mount, update } from "/os-native-ui/dom.js";
+
+const app = document.querySelector("#app");
+let notes = [{ id: 1, text: "Buy milk" }, { id: 2, text: "Call Sam" }];
+
+const draw = () => update(app, html`
+  <h1>Notes</h1>
+  ${list({ items: notes.map((n) => listItem({ label: n.text, attrs: { "data-key": n.id } })) })}
+  ${button({ label: "Delete all", tone: "danger", attrs: { "data-do": "clear" } })}
+`);
+const ui = createOverlays({ toastLabel: "Notifications", closeLabel: "Close" });
+
+app.addEventListener("click", async (e) => {
+  if (!e.target.closest("[data-do=clear]")) return;
+  const ok = await ui.confirm({ title: "Delete all notes?", confirm: { label: "Delete", tone: "danger" }, cancel: { label: "Cancel" } });
+  if (!ok) return;
+  notes = [];
+  draw();
+  ui.toast({ title: "Deleted" });
+});
+
+draw();
+mount();
+```
+
+| Function | What it does |
+|---|---|
+| `button()`, `textField()`, `listItem()`… | Return the same markup as the React components. The options have the same names, except `class` and `attrs` |
+| `html`, `raw()` | Build your own markup. `html` escapes every value |
+| `update(element, markup)` | Draws the markup and changes only what differs, so focus, typed text and animations stay |
+| `mount()` | Adds press effects, dragging and keyboard support, also for what you draw later. Call it once |
+| `createOverlays()` | Opens `dialog`, `confirm`, `sheet`, `layer`, `menu`, `contextMenu` and `toast` with a function call |
+| `configure(element, { design, scheme, accent })` | Changes the design, usually on `<html>` |
+
+`init.js` sets the design on `<html>` before the first paint. Load it in `<head>`, without `defer`. Its `data-design`, `data-scheme` and `data-fallback` attributes are optional.
+
+- **State stays in your app.** Listen for events on a parent element, change your state, and call `update()` again.
+- **Give items in a list a `data-key`** when they can move, or when some can be added or removed.
+- **Inputs:** a field with `value` follows the markup, and one without it keeps what was typed. Checkboxes, radio buttons and switches always follow `checked`.
+- **`update()` waits** while something inside is pressed or an input method is composing text. It then draws only the latest markup.
+- **`data-nui-keep`** on an element tells `update()` to leave it and its contents alone, for example a video player.
+
+### Escaping
+
+Text you pass in is always escaped, in options and in `html`. Event handler attributes such as `onclick` throw an error, and `javascript:` addresses are removed. `raw()` turns this off for one string, so never give it anything a user wrote. Everything works with a Content Security Policy without `unsafe-inline`.
+
+### What is missing
+
+`AppBar`, `Navigation`, `Toolbar`, `PullToRefresh`, and swiping or reordering list rows are only in the React package. Do not load both packages on one page, because they do not know about each other's dialogs.
+
+[`demo/plain`](https://github.com/yutaejeong/os-native-ui/tree/main/demo/plain) is a complete example.
 
 ## Components
 
@@ -430,7 +502,8 @@ These minimums come from the CSS features used. Firefox before 146 has no `@scop
 This is an independent interpretation of three public guidelines, not a port of the system toolkits.
 
 - **Most iOS measurements are estimates.** Apple’s Human Interface Guidelines describe principles but publish few numbers. Sizes, radii, motion and glass values are our reading of them.
-- **The pressed `plain` button is faint on Android.** Its fill barely differs from the background, so also show a check or a filled icon when it is on. Material has no toggle for text buttons.
+- **The pressed `plain` button is faint on Android.** Its fill barely differs from the background, so also show a check or a filled icon when it is on. Material has no toggle for text buttons. A pressed `plain` `IconButton` changes only the color of its icon, so use a filled icon there too.
+- **Use one `variant` for all toggles in a toolbar.** On Android a pressed `plain` icon looks the same as an unpressed `secondary` one.
 - **`Select` styles only the closed control.** The open list is the one of the device, so keyboards, phones and assistive technology work as usual.
 - **iOS has no standard checkbox, radio button or toast.** They exist here so that shared code keeps working, and their look is our own.
 - **Android brand colors are approximations.** With `accent`, the related colors are mixed in CSS. They are not produced by Material’s color algorithm.

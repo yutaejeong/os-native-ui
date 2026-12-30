@@ -1,0 +1,5 @@
+body { margin: 0; background: var(--nui-color-bg); color: var(--nui-color-text); font-family: var(--nui-font-family); }
+main { box-sizing: border-box; max-inline-size: 640px; margin-inline: auto; padding: 16px; display: grid; gap: 16px; }
+h1 { margin: 0; font-size: 1.5rem; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.form { display: grid; gap: 16px; }

@@ -48,6 +48,8 @@
 npm install os-native-ui
 ```
 
+React 컴포넌트를 쓰려면 `react`와 `react-dom` 18 이상이 필요합니다. [`os-native-ui/dom`](#react나-빌드-없이-쓰기)은 React 없이도 동작하므로, 둘이 없어도 npm이 경고하지 않습니다.
+
 ```tsx
 import { Button, List, ListItem, NativeUI, Switch } from "os-native-ui";
 import "os-native-ui/styles.css";
@@ -195,7 +197,7 @@ export const Example = () => (
 | `beforeClose` | 사용자가 닫으려 할 때 먼저 부릅니다. `false`나 `false`가 되는 Promise를 돌려주면 열어 둡니다. 닫으려는 까닭(`escape` `scrim` `drag` `back` `button`)을 받습니다. |
 | `history` | 뒤로 가기로 닫습니다. 몇 겹이 열려 있든 방문 기록에는 하나만 더합니다. 닫으면서 시작한 화면 이동은 취소하지 않습니다. Navigation API가 없는 브라우저에서는 닫자마자 `router.back()`을 불러도 그 하나만 지나가므로, 주소를 정해 이동하세요. |
 | `dismissOnScrim` | 바깥을 눌러 닫을지 직접 정합니다. |
-| `returnFocus` | 닫힌 뒤 초점을 받을 요소를 정합니다. |
+| `returnFocus` | 닫힌 뒤 초점을 받을 요소를 정합니다. 기본은 열기 전에 초점이 있던 요소입니다. 그 뒤에 행을 지우는 것처럼 그 요소를 없애거나 비활성으로 만들면, 다시 그린 다음 이웃한 요소에 직접 초점을 주세요. |
 | `scrollLock` | 앱이 직접 페이지 스크롤을 막는다면 `false`로 끕니다. |
 
 `Sheet`는 `size="full"`, 고정된 `header`와 `footer`, `onSubmit`도 받습니다. `onSubmit`을 주면 시트가 폼이 되어 Enter가 완료 버튼과 같아집니다. `full`은 화면을 다 덮고, Android에서는 공식 문서대로 너비 600px부터 가운데 대화 상자가 됩니다. `Layer`는 모양이 없는 모달로, 사진 보기나 지도에 씁니다.
@@ -301,6 +303,76 @@ const [picked, setPicked] = useState<string[]>([]);
 - **당겨서 새로 고침:** 가장 가까운 스크롤 영역을 찾고, 없으면 창을 씁니다.
 
 밀기와 당기기는 터치에서만 움직입니다. 같은 일을 단추나 메뉴로도 할 수 있게 해 주세요. 새로 고침 단추로 시작했을 때 같은 표시를 보이려면 `refreshing`을 주면 됩니다. `doneLabel`은 성공했을 때만 읽습니다. Promise가 거절되면 읽지 않고, 다루지 않은 오류는 `unhandledrejection`으로 갑니다. `refreshing`을 쓴다면 실패했을 때 `doneLabel`을 비우세요.
+
+## React나 빌드 없이 쓰기
+
+`os-native-ui/dom`은 보통의 HTML 페이지에 같은 모습과 동작을 줍니다. `node_modules/os-native-ui/dist`에서 `dom.js`, `init.js`, `styles.min.css`를 사이트로 복사하세요. 모두 파일 하나로 되어 있고, `dom.js`는 gzip으로 약 21KB입니다. ES 모듈과 CommonJS로 모두 제공하므로 번들러에서도 쓸 수 있습니다.
+
+```html
+<html lang="ko">
+  <head>
+    <link rel="stylesheet" href="/os-native-ui/styles.min.css">
+    <script src="/os-native-ui/init.js" data-fallback="windows"></script>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
+```
+
+```js
+import { button, createOverlays, html, list, listItem, mount, update } from "/os-native-ui/dom.js";
+
+const app = document.querySelector("#app");
+let notes = [{ id: 1, text: "우유 사기" }, { id: 2, text: "전화하기" }];
+
+const draw = () => update(app, html`
+  <h1>메모</h1>
+  ${list({ items: notes.map((n) => listItem({ label: n.text, attrs: { "data-key": n.id } })) })}
+  ${button({ label: "모두 지우기", tone: "danger", attrs: { "data-do": "clear" } })}
+`);
+const ui = createOverlays({ toastLabel: "알림", closeLabel: "닫기" });
+
+app.addEventListener("click", async (e) => {
+  if (!e.target.closest("[data-do=clear]")) return;
+  const ok = await ui.confirm({ title: "메모를 모두 지울까요?", confirm: { label: "지우기", tone: "danger" }, cancel: { label: "취소" } });
+  if (!ok) return;
+  notes = [];
+  draw();
+  ui.toast({ title: "지웠습니다" });
+});
+
+draw();
+mount();
+```
+
+| 함수 | 하는 일 |
+|---|---|
+| `button()`, `textField()`, `listItem()`… | React 컴포넌트와 같은 마크업을 돌려줍니다. 옵션 이름도 같고, `class`와 `attrs`만 다릅니다 |
+| `html`, `raw()` | 직접 마크업을 만듭니다. `html`은 넣는 값을 모두 이스케이프합니다 |
+| `update(element, markup)` | 마크업을 그립니다. 달라진 곳만 고치므로 초점, 입력한 글자, 애니메이션이 이어집니다 |
+| `mount()` | 누름 효과, 끌기, 키보드 조작을 붙입니다. 나중에 그린 것에도 적용되니 한 번만 부르세요 |
+| `createOverlays()` | `dialog`, `confirm`, `sheet`, `layer`, `menu`, `contextMenu`, `toast`를 함수로 엽니다 |
+| `configure(element, { design, scheme, accent })` | 디자인을 바꿉니다. 보통 `<html>`에 씁니다 |
+
+`init.js`는 첫 화면이 그려지기 전에 `<html>`의 디자인을 정합니다. `<head>`에서 `defer` 없이 불러오세요. `data-design`, `data-scheme`, `data-fallback` 속성은 필요할 때만 적습니다.
+
+- **상태는 앱이 갖습니다.** 부모 요소에서 이벤트를 듣고, 상태를 바꾼 뒤 `update()`를 다시 부르세요.
+- **목록의 항목에는 `data-key`를 주세요.** 순서가 바뀌거나 늘고 줄 때 필요합니다.
+- **입력:** `value`를 준 칸은 마크업을 따르고, 주지 않은 칸은 입력한 글자를 지킵니다. 확인란, 라디오, 스위치는 언제나 `checked`를 따릅니다.
+- **`update()`가 기다릴 때가 있습니다.** 안쪽을 누르고 있거나 한글을 조합하는 중이면, 끝난 뒤에 마지막 마크업만 그립니다.
+- **`data-nui-keep`**을 준 요소는 `update()`가 안쪽까지 그대로 둡니다. 동영상 플레이어 같은 것에 쓰세요.
+
+### 이스케이프
+
+옵션과 `html`에 넣은 글자는 언제나 이스케이프합니다. `onclick` 같은 이벤트 속성은 오류를 내고, `javascript:` 주소는 지웁니다. `raw()`는 문자열 하나에 대해 이 보호를 끄므로, 사용자가 쓴 글을 절대 넣지 마세요. `unsafe-inline`이 없는 콘텐츠 보안 정책(CSP)에서도 모두 동작합니다.
+
+### 없는 것
+
+`AppBar`, `Navigation`, `Toolbar`, `PullToRefresh`, 목록의 행을 밀거나 순서를 바꾸는 기능은 React 패키지에만 있습니다. 한 페이지에서 두 패키지를 함께 쓰지 마세요. 서로의 대화 상자를 알지 못합니다.
+
+완성된 예제는 [`demo/plain`](https://github.com/yutaejeong/os-native-ui/tree/main/demo/plain)에 있습니다.
 
 ## 컴포넌트
 
@@ -430,7 +502,8 @@ import "os-native-ui/ios.css";
 공개된 세 가이드라인을 독자적으로 해석한 것이며, 시스템 UI를 옮긴 것이 아닙니다.
 
 - **iOS 치수는 대부분 추정입니다.** Apple의 Human Interface Guidelines는 원칙을 설명하지만 수치는 거의 밝히지 않습니다. 크기, 모서리, 움직임, 유리 값은 저희의 해석입니다.
-- **Android에서 켜진 `plain` 버튼은 옅게 보입니다.** 배경과 거의 구별되지 않으니, 켜졌을 때 체크나 채운 아이콘을 함께 보여 주세요. Material에는 텍스트 버튼의 토글이 없습니다.
+- **Android에서 켜진 `plain` 버튼은 옅게 보입니다.** 배경과 거의 구별되지 않으니, 켜졌을 때 체크나 채운 아이콘을 함께 보여 주세요. Material에는 텍스트 버튼의 토글이 없습니다. `plain`인 `IconButton`은 켜져도 아이콘 색만 바뀌니, 여기에도 채운 아이콘을 쓰세요.
+- **한 도구 막대의 토글은 `variant`를 하나로 맞추세요.** Android에서는 켜진 `plain` 아이콘과 꺼진 `secondary` 아이콘이 똑같이 보입니다.
 - **`Select`는 닫힌 모습만 디자인을 따릅니다.** 열린 목록은 기기의 것이라 키보드, 휴대폰, 보조 기술이 평소처럼 동작합니다.
 - **iOS에는 표준 체크박스, 라디오 버튼, 토스트가 없습니다.** 같은 코드가 그대로 돌아가도록 넣은 것이고 모양은 직접 정했습니다.
 - **Android의 브랜드 색은 근삿값입니다.** `accent`를 주면 관련 색을 CSS로 섞어 만듭니다. Material의 색 알고리즘으로 만든 색이 아닙니다.
