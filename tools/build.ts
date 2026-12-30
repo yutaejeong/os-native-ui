@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { build, type Plugin } from "esbuild";
+import { build, transform, type Plugin } from "esbuild";
 import MagicString from "magic-string";
+import { INIT_SCRIPT } from "../src/inline.ts";
 import { DESIGNS } from "../src/styles/contract.ts";
 
 const root = join(import.meta.dirname, "..");
@@ -47,11 +48,29 @@ for (const format of ["esm", "cjs"] as const) {
   });
 }
 
+// 빌드 없는 앱이 그대로 불러오는 것. 파일 하나로, 줄여서 낸다
+for (const format of ["esm", "cjs"] as const) {
+  await build({
+    absWorkingDir: root,
+    entryPoints: { dom: "src/dom/index.ts" },
+    outdir: dist,
+    outExtension: { ".js": format === "esm" ? ".js" : ".cjs" },
+    bundle: true,
+    minify: true,
+    format,
+    platform: "neutral",
+    target: "es2022",
+    sourcemap: true,
+    logLevel: "warning",
+  });
+}
+writeFileSync(join(dist, "init.js"), INIT_SCRIPT);
+
 // 타입
 execFileSync(process.execPath, [join(root, "node_modules/typescript/bin/tsc"), "-p", "tsconfig.build.json"], { cwd: root, stdio: "inherit" });
 cpSync(join(dist, "types"), join(dist, "types-cjs"), { recursive: true });
 writeFileSync(join(dist, "types-cjs/package.json"), '{ "type": "commonjs" }\n');
-// `import "os-native-ui/styles.css"`의 타입. 없으면 TypeScript 6부터 번들러 타입이 없는 프로젝트에서 오류가 난다(TS2882).
+// `import "os-native-ui/styles.css"`와 init.js의 타입. 없으면 TypeScript 6부터 번들러 타입이 없는 프로젝트에서 오류가 난다(TS2882).
 // CommonJS 선언은 ESM과 CJS 모두에서 가져올 수 있다
 writeFileSync(join(dist, "types-cjs/css.d.ts"), "export {};\n");
 
@@ -67,4 +86,7 @@ for (const name of ["base", ...DESIGNS]) {
   writeFileSync(join(dist, `${name}.css`), css);
   all += `${css.trimEnd()}\n`;
 }
-if (all) writeFileSync(join(dist, "styles.css"), all);
+if (all) {
+  writeFileSync(join(dist, "styles.css"), all);
+  writeFileSync(join(dist, "styles.min.css"), (await transform(all, { loader: "css", minify: true, logLevel: "warning" })).code);
+}
