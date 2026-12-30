@@ -430,6 +430,7 @@ These minimums come from the CSS features used. Firefox before 146 has no `@scop
 This is an independent interpretation of three public guidelines, not a port of the system toolkits.
 
 - **Most iOS measurements are estimates.** Apple’s Human Interface Guidelines describe principles but publish few numbers. Sizes, radii, motion and glass values are our reading of them.
+- **The pressed `plain` button is faint on Android.** Its fill barely differs from the background, so also show a check or a filled icon when it is on. Material has no toggle for text buttons.
 - **`Select` styles only the closed control.** The open list is the one of the device, so keyboards, phones and assistive technology work as usual.
 - **iOS has no standard checkbox, radio button or toast.** They exist here so that shared code keeps working, and their look is our own.
 - **Android brand colors are approximations.** With `accent`, the related colors are mixed in CSS. They are not produced by Material’s color algorithm.

@@ -129,6 +129,12 @@
 }
 
 @scope ([data-nui-design="android"]) to (:scope [data-nui-design]) {
+  /* 떠오른 라벨과 값이 함께 들어갈 높이. 기본 글자에서는 디자인의 높이보다 작고, 글자를 키우면 칸이 자란다 */
+  .nui-text-field:where([data-variant="secondary"]:has(.nui-text-field__label)) { --_min: calc(2.625rem + 6px); }
+  .nui-text-field:where([data-variant="outline"]:has(.nui-text-field__label)) { --_min: calc(2.25rem + 8px); }
+  .nui-text-field:where([data-size="small"]) { --_h: max(var(--nui-text-field-height-small), var(--_min, 0px)); }
+  .nui-text-field:where([data-size="medium"]) { --_h: max(var(--nui-text-field-height-medium), var(--_min, 0px)); }
+  .nui-text-field:where([data-size="large"]) { --_h: max(var(--nui-text-field-height-large), var(--_min, 0px)); }
   /* 라벨은 비어 있으면 입력 자리에, 초점이 있거나 값이 있으면 위로 떠오른다. 앞 아이콘(24)이 있으면 그만큼 비킨다 */
   .nui-text-field { --_shift: 0px; }
   .nui-text-field:where(:has(.nui-text-field__leading)) { --_shift: 32px; }
@@ -142,11 +148,11 @@
   .nui-text-field:where(:has(.nui-text-field__input:focus)) .nui-text-field__label { color: var(--nui-color-accent-text); }
   .nui-text-field:where(:has(.nui-text-field__input[aria-invalid="true"])) .nui-text-field__label { color: var(--nui-color-danger-text); }
   .nui-text-field:where(:has(.nui-text-field__label)) .nui-text-field__input:where(:not(:focus))::placeholder { opacity: 0; }
-  .nui-text-field:where([data-variant="secondary"]:not([data-multiline]):has(.nui-text-field__label)) .nui-text-field__control { padding-block-start: 20px; }
-  .nui-text-field:where([data-variant="secondary"][data-multiline]:has(.nui-text-field__label)) .nui-text-field__control { padding-block-start: 26px; }
+  .nui-text-field:where([data-variant="secondary"]:not([data-multiline]):has(.nui-text-field__label)) .nui-text-field__control { padding-block-start: calc(1.125rem + 2px); }
+  .nui-text-field:where([data-variant="secondary"][data-multiline]:has(.nui-text-field__label)) .nui-text-field__control { padding-block-start: calc(1.125rem + 8px); }
   /* select는 라벨 자리까지 눌려야 한다 */
   .nui-text-field:where([data-variant="secondary"]:has(.nui-text-field__label):has(.nui-text-field__arrow)) .nui-text-field__control { padding-block-start: 0; }
-  .nui-text-field:where([data-variant="secondary"]:has(.nui-text-field__label)) .nui-text-field__input:where(:has(~ .nui-text-field__arrow)) { padding-block-start: 20px; }
+  .nui-text-field:where([data-variant="secondary"]:has(.nui-text-field__label)) .nui-text-field__input:where(:has(~ .nui-text-field__arrow)) { padding-block-start: calc(1.125rem + 2px); }
   /* 떠오른 라벨의 위 절반이 들어갈 자리 */
   .nui-text-field:where([data-variant="outline"]:has(.nui-text-field__label)) { padding-block-start: .5rem; }
   .nui-text-field:where([data-variant="outline"]) > .nui-text-field__label { margin-block-start: .5rem; }

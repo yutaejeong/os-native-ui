@@ -126,6 +126,9 @@
   .nui-switch:where(:has(:disabled)) { --nui-switch-border: var(--nui-color-disabled-strong); --nui-switch-thumb-bg: var(--nui-color-on-disabled); --nui-switch-bg: transparent; --nui-switch-bg-hover: transparent; }
   .nui-checkbox:where(:has(:disabled)) { --nui-checkbox-border: var(--nui-color-disabled-strong); --nui-checkbox-bg: transparent; --nui-checkbox-bg-hover: transparent; }
   .nui-slider:where(:has(:disabled)) { --nui-slider-track-bg: var(--nui-color-disabled-strong); }
+  /* ComboBox의 꺾쇠는 칸 끝에서 14 */
+  .nui-text-field__arrow { margin-inline-end: 3px; }
+  .nui-text-field__input:where(:has(~ .nui-text-field__arrow)) { padding-inline-end: 29px; }
   .nui-text-field:where(:has(:disabled)) { --nui-text-field-outline-border: light-dark(#0000000f, #ffffff12); --nui-text-field-secondary-border: light-dark(#0000000f, #ffffff12); }
   .nui-radio-group__input:where(:checked:disabled) ~ .nui-radio-group__mark { background: var(--nui-color-on-disabled-strong); }
   @media (hover: hover) { .nui-segmented-control__item:where(:hover:not(:has(:disabled))) { color: var(--nui-color-text-secondary); } }
