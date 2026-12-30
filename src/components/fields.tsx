@@ -9,7 +9,7 @@ import {
 } from "react";
 import { setInputValue } from "../behaviors/dom.js";
 import { parts } from "../parts.js";
-import { Icon, joinIds, useMergedRef, type Size } from "./util.js";
+import { Icon, joinIds, useFormReset, useMergedRef, type Size } from "./util.js";
 
 interface FieldCommon {
   variant?: "outline" | "secondary";
@@ -125,8 +125,13 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
     label, hideLabel = false, options, placeholder, variant = "outline", size = "medium", leading, description, error,
     className, style, id, value, defaultValue, onChange, onValueChange, ...rest
   },
-  ref,
+  outer,
 ) {
+  const [inner, ref] = useMergedRef(outer);
+  // 제어하면 React가 기본 항목을 표시하지 않아, 폼을 초기화할 때 브라우저가 첫 항목을 고른다
+  useFormReset(inner, () => {
+    if (value !== undefined) inner.current!.value = value;
+  });
   const auto = useId();
   const input = id ?? auto;
   return (

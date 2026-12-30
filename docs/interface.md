@@ -357,7 +357,7 @@ button | a .nui-button [data-variant data-size data-tone data-pressed? aria-busy
 - `loading`이면 `__spinner`가 가운데에 겹치고 `__icon`과 `__label`은 자리를 지킨 채 투명해진다. 너비가 변하지 않는다. `aria-busy="true"`와 `aria-disabled="true"`를 쓰고 `disabled`는 쓰지 않아 초점을 잃지 않는다.
 - **iOS의 `primary` + `danger`는 채운 빨강이 아니라 회색 면에 빨간 글자다.** HIG가 파괴적 동작에 primary를 금지한다. `--nui-button-danger-*`로 푼다.
 
-- `pressed`를 주면 켜고 끄는 단추다. 라벨은 상태에 따라 바꾸지 않는다. 링크에는 쓰지 않는다. 켜진 모습은 `--nui-button-*-selected`로 푼다. iOS와 Windows는 강조색 면, Android는 secondary(tonal)와 inverse(outlined) 면에 모서리가 12로 바뀐다. 꺼진 `primary`는 옅은 회색 면이다. Material은 surface-container를 쓰지만, 다른 디자인과 같은 토큰(`--nui-color-neutral-soft`)으로 푼다. Android의 `plain`은 공식 형태가 없어 옅은 강조색 면으로 대체한다.
+- `pressed`를 주면 켜고 끄는 단추다. 라벨은 상태에 따라 바꾸지 않는다. 링크에는 쓰지 않는다. 켜진 모습은 `--nui-button-*-selected`로 푼다. iOS와 Windows는 강조색 면, Android는 secondary(tonal)와 inverse(outlined) 면에 모서리가 12로 바뀐다. 꺼진 `primary`는 `--nui-color-neutral-soft` 면이다(iOS는 옅은 회색, Android는 secondary container, Windows는 기본 단추의 면). Material의 꺼진 filled 토글은 surface-container라 그것과 다르다. Android의 `plain`은 공식 형태가 없어 옅은 강조색 면으로 대체한다.
 
 ### 7.2 IconButton — `nui-icon-button`
 
@@ -406,6 +406,7 @@ div.nui-text-field [data-variant data-size]
 
 - **디자인을 따르는 것은 닫힌 모습뿐이다.** 열린 목록은 기기의 것이다. 휴대폰에서는 시스템 목록이 나오고 키보드와 보조 기술도 그대로 따라온다.
 - `placeholder`는 값이 빈 문자열이고 다시 고를 수 없는 항목이다. `required`와 함께 쓰면 고를 때까지 폼을 보내지 않는다.
+- `options`가 첫 렌더보다 늦게 오면 `defaultValue`가 듣지 않고 첫 항목이 골라진다. 그때는 `value`로 제어한다.
 - 여러 개 고르기는 받지 않는다. 다섯 개보다 적으면 RadioGroup을 먼저 생각한다.
 
 ### 7.4 SearchField — `nui-search-field`

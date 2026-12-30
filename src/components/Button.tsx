@@ -84,7 +84,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     );
   }
   return (
-    <button {...shared} ref={ref} type={type} disabled={disabled} aria-disabled={loading || undefined} aria-pressed={pressed}>
+    <button {...shared} ref={ref} type={type} disabled={disabled} aria-disabled={loading || undefined} {...(pressed !== undefined && { "aria-pressed": pressed })}>
       {body}
     </button>
   );

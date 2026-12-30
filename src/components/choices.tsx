@@ -2,6 +2,7 @@ import {
   forwardRef,
   useEffect,
   useId,
+  useRef,
   type ComponentPropsWithoutRef,
   type CSSProperties,
   type ReactElement,
@@ -10,7 +11,7 @@ import {
 } from "react";
 import { useIndicator, usePress } from "../behaviors/index.js";
 import { parts } from "../parts.js";
-import { Icon, Lens, joinIds, Press, useControlled, useFormReset, useMergedRef, type Labelled, type Tone } from "./util.js";
+import { Icon, Lens, joinIds, Press, useControlled, useFormReset, useKeepChecked, useMergedRef, type Labelled, type Tone } from "./util.js";
 
 type NativeInput = Omit<ComponentPropsWithoutRef<"input">, "size" | "type" | "role" | "children" | "aria-label" | "aria-labelledby">;
 interface CheckProps extends NativeInput {
@@ -30,8 +31,10 @@ const toggle = parts("switch");
 
 export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
   { tone = "accent", label, onLabel, offLabel, className, style, onChange, onCheckedChange, ...rest },
-  ref,
+  outer,
 ) {
+  const [inner, ref] = useMergedRef(outer);
+  useKeepChecked(inner, rest.checked);
   return (
     <label {...toggle("root", { tone }, className)} style={style}>
       <input
@@ -73,9 +76,11 @@ const CheckBox = () => (
 
 /** 라벨이 바깥에 있는 확인란(목록의 행) */
 export function BareCheckbox({ onCheckedChange, ...rest }: NativeInput & { onCheckedChange?: (checked: boolean) => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  useKeepChecked(ref, rest.checked);
   return (
     <span {...checkbox("root", { tone: "accent" })}>
-      <input {...rest} {...checkbox("input")} type="checkbox" onChange={(e) => onCheckedChange?.(e.target.checked)} />
+      <input {...rest} {...checkbox("input")} ref={ref} type="checkbox" onChange={(e) => onCheckedChange?.(e.target.checked)} />
       <CheckBox />
     </span>
   );
@@ -87,6 +92,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
   outer,
 ) {
   const [inner, ref] = useMergedRef(outer);
+  useKeepChecked(inner, rest.checked);
   const id = useId();
   // DOM 속성으로만 줄 수 있고, 누르면 브라우저가 풀어 버리므로 그릴 때마다 맞춘다
   useEffect(() => {
@@ -133,6 +139,12 @@ function useRadioName(name: string | undefined) {
   return name === undefined ? { name: id, form: "" } : { name };
 }
 
+/** 제어하는 라디오 묶음이 폼 초기화 뒤에도 지금 값을 지키게 한다 */
+function keepRadio(root: HTMLElement, value: string | undefined) {
+  if (value === undefined) return;
+  for (const input of root.querySelectorAll<HTMLInputElement>("input[type=radio]")) input.checked = input.value === value;
+}
+
 export interface RadioGroupProps<V extends string = string>
   extends Omit<ComponentPropsWithoutRef<"fieldset">, "children" | "onChange" | "defaultValue"> {
   /** 묶음의 이름 */
@@ -157,7 +169,10 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(funct
   const native = useRadioName(name);
   const [inner, ref] = useMergedRef(outer);
   const [current, set, reset] = useControlled(value, defaultValue ?? "", onValueChange);
-  useFormReset(inner, () => reset(defaultValue ?? ""));
+  useFormReset(inner, () => {
+    reset(defaultValue ?? "");
+    keepRadio(inner.current!, value);
+  });
   return (
     <fieldset
       {...rest}
@@ -246,7 +261,10 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
   const [inner, ref] = useMergedRef(outer);
   const first = defaultValue ?? options[0]?.value ?? "";
   const [current, set, reset] = useControlled(value, first, onValueChange);
-  useFormReset(inner, () => reset(first));
+  useFormReset(inner, () => {
+    reset(first);
+    keepRadio(inner.current!, value);
+  });
   const index = Math.max(0, options.findIndex((o) => o.value === current));
   const lifted = useIndicator(inner, {
     name: "segmented-control",
