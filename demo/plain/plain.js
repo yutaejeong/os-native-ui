@@ -19,7 +19,7 @@ function draw() {
   if (state.sort === "name") notes.sort((a, b) => a.text.localeCompare(b.text));
   update(app, html`
     <h1>Notes</h1>
-    ${segmentedControl({ label: "Design", name: "design", value: state.design, options: ["ios", "android", "windows"].map((value) => ({ value, label: value })) })}
+    ${segmentedControl({ label: "Design", name: "design", value: state.design, options: ["ios", "macos", "android", "windows"].map((value) => ({ value, label: value })) })}
     ${searchField({ id: "query", label: "Search", value: state.query, placeholder: "Search", clearLabel: "Clear" })}
     <div class="row">
       ${button({ label: "Add", variant: "primary", attrs: { "data-do": "add" } })}

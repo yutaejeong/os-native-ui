@@ -387,14 +387,20 @@ export function createOverlays(options: OverlaysOptions): Overlays {
     };
     // 디자인은 놓인 자리를 따르므로 먼저 놓는다
     home().append(el);
-    render(false);
+    // 처음 초점이 맨 앞 단추로 가므로, 쌓일 것을 알면 처음부터 쌓은 차례로 그린다
+    render(o.actions.length > behavior().maxInlineActions);
     fill(pick(el, ".nui-dialog__body"), first.content);
     const button_ = (a: Action | undefined) => (a ? pick(el, `[${ACTION}="nui-action-${o.actions.indexOf(a)}"]`) : null);
     const m = open(el, () => o, {
       blocked: () => !!(cancel()?.disabled || cancel()?.loading),
       // Escape와 바깥 누르기는 취소와 같다
       onDismiss: (close) => (cancel() ? run(cancel()!, close) : close()),
-      initialFocus: () => (o.actions.some((a) => a.role === "confirm" && a.tone === "danger") ? button_(cancel()) : null),
+      initialFocus: () => {
+        const main = o.actions.find((a) => a.role === "confirm");
+        if (main?.tone === "danger") return button_(cancel());
+        // 브라우저가 본문의 입력을 골랐으면 그대로 둔다
+        return behavior().confirmFocus && row().contains(document.activeElement) ? button_(main) : null;
+      },
       scrim: () => (o.dismissOnScrim ?? behavior().dismissOnScrim.dialog) && !o.alert,
     });
     layout();

@@ -309,7 +309,7 @@ Swiping and pulling work with touch only. Always offer the same action another w
 
 ## Without React or a build step
 
-`os-native-ui/dom` gives a plain HTML page the same look and behavior. Copy `dom.js`, `init.js` and `styles.min.css` from `node_modules/os-native-ui/dist` to your site. Each is a single file, and `dom.js` is about 21 KB with gzip. The CommonJS and ES module builds also work with a bundler.
+`os-native-ui/dom` gives a plain HTML page the same look and behavior. Copy `dom.js`, `init.js` and `styles.min.css` from `node_modules/os-native-ui/dist` to your site. Each is a single file, and `dom.js` is about 22 KB with gzip. The CommonJS and ES module builds also work with a bundler.
 
 ```html
 <html lang="en">

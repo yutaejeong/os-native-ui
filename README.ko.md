@@ -309,7 +309,7 @@ const [picked, setPicked] = useState<string[]>([]);
 
 ## React나 빌드 없이 쓰기
 
-`os-native-ui/dom`은 보통의 HTML 페이지에 같은 모습과 동작을 줍니다. `node_modules/os-native-ui/dist`에서 `dom.js`, `init.js`, `styles.min.css`를 사이트로 복사하세요. 모두 파일 하나로 되어 있고, `dom.js`는 gzip으로 약 21KB입니다. ES 모듈과 CommonJS로 모두 제공하므로 번들러에서도 쓸 수 있습니다.
+`os-native-ui/dom`은 보통의 HTML 페이지에 같은 모습과 동작을 줍니다. `node_modules/os-native-ui/dist`에서 `dom.js`, `init.js`, `styles.min.css`를 사이트로 복사하세요. 모두 파일 하나로 되어 있고, `dom.js`는 gzip으로 약 22KB입니다. ES 모듈과 CommonJS로 모두 제공하므로 번들러에서도 쓸 수 있습니다.
 
 ```html
 <html lang="ko">
