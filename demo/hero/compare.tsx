@@ -6,11 +6,9 @@ import {
 import { back, bell, cloud, disk, home, homeFill, person, personFill, plus, shelf, shelfFill } from "./glyphs.js";
 
 type Shot = { scheme: "light" | "dark"; shot: string };
-/** README의 그림에 넣는 디자인 */
-const PICTURED = ["ios", "android", "windows"] as const;
 const NAMES: Record<Design, string> = { ios: "iOS", macos: "macOS", android: "Android", windows: "Windows" };
 
-/** 세 디자인이 똑같이 쓰는 화면 하나 */
+/** 모든 디자인이 똑같이 쓰는 화면 하나 */
 function App({ shot }: { shot: string }) {
   const [range, setRange] = useState("Week");
   return (
@@ -30,15 +28,19 @@ function App({ shot }: { shot: string }) {
         trailing={<Menu defaultOpen={shot === "menu"} trigger={(p) => <IconButton {...p} label="Add">{plus}</IconButton>} items={[{ label: "New folder" }, { label: "Sort by name", checked: true }, "separator", { label: "Delete", tone: "danger" }]} />}
       />
       <div className="screen">
+        <div className="column">
         <SegmentedControl label="Range" options={["Day", "Week", "Month"].map((v) => ({ value: v, label: v }))} value={range} onValueChange={setRange} />
         <List variant="secondary" title="Device">
           <ListItem leading={bell} label="Notifications" trailing={<Switch aria-label="Notifications" defaultChecked />} />
           <ListItem leading={cloud} label="Backup" trailing={<Switch aria-label="Backup" />} />
           <ListItem leading={disk} label="Storage" value="64 GB" navigates onClick={() => {}} />
         </List>
+        </div>
+        <div className="column">
         <Card><Slider label="Brightness" defaultValue={60} /></Card>
         <TextField label="Device name" defaultValue="Studio" />
         <div className="actions"><Button variant="primary">Save</Button><Button>Cancel</Button></div>
+        </div>
       </div>
       <Dialog
         defaultOpen={shot === "dialog"}
@@ -61,14 +63,20 @@ export function AppView({ design, scheme, shot }: Shot & { design: Design }) {
 
 /** 대화상자와 막대가 화면 크기를 따르므로 디자인마다 따로 된 화면(iframe)에 그린다 */
 export function Compare({ scheme, shot }: Shot) {
+  const frame = (d: Design) => (
+    <figure key={d}>
+      <iframe title={NAMES[d]} src={`?view=app&design=${d}&scheme=${scheme}&shot=${shot}`} />
+      <figcaption>{NAMES[d]}</figcaption>
+    </figure>
+  );
   return (
     <main className="compare">
-      {PICTURED.map((d) => (
-        <figure key={d}>
-          <iframe title={NAMES[d]} src={`?view=app&design=${d}&scheme=${scheme}&shot=${shot}`} />
-          <figcaption>{NAMES[d]}</figcaption>
-        </figure>
-      ))}
+      {frame("ios")}
+      {frame("android")}
+      <div className="wides">
+        {frame("macos")}
+        {frame("windows")}
+      </div>
     </main>
   );
 }

@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/hero-dark.webp">
-  <img alt="iOS, Android, Windows 판 위에 떠 있는 os-native-ui의 같은 컴포넌트들" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/hero-light.webp" width="100%">
+  <img alt="iOS, Android, macOS, Windows 판 위에 떠 있는 os-native-ui의 같은 컴포넌트들" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/hero-light.webp" width="100%">
 </picture>
 
 # os-native-ui
@@ -26,20 +26,18 @@
 - **서버 렌더링을 고려했습니다.** 첫 화면이 그려지기 전에 디자인이 정해지고 hydration이 어긋나지 않습니다.
 - **런타임 의존성이 없습니다.** peer로 React 18 이상만 있으면 됩니다.
 
-## 같은 코드, 저마다의 디자인
-
-그림에는 네 디자인 가운데 셋이 있습니다. 새로 더한 macOS 디자인은 아직 그림에 없습니다.
+## 같은 코드, 네 디자인
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-screen-dark.webp">
-  <img alt="같은 설정 화면을 iOS, Android, Windows 디자인으로 그린 모습" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-screen-light.webp" width="100%">
+  <img alt="같은 설정 화면을 iOS, Android, macOS, Windows 디자인으로 그린 모습. 휴대폰은 아래쪽 막대, Mac은 사이드바, PC는 내비게이션 창을 쓴다" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-screen-light.webp" width="100%">
 </picture>
 
 아래 대화 상자의 버튼 순서는 디자인이 정합니다. 코드에는 어느 버튼이 확인이고 어느 버튼이 취소인지만 적습니다.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-dialog-dark.webp">
-  <img alt="같은 삭제 확인 창을 세 디자인으로 그린 모습. Windows만 버튼 순서가 다르다" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-dialog-light.webp" width="100%">
+  <img alt="같은 삭제 확인 창을 네 디자인으로 그린 모습. Windows만 버튼 순서가 다르다" src="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-dialog-light.webp" width="100%">
 </picture>
 
 <sub>두 이미지 모두 실제 컴포넌트를 데스크톱 Chrome에서 찍은 것이며, 글꼴은 그 PC에 있는 것을 썼습니다.</sub>

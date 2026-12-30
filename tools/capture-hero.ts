@@ -124,8 +124,8 @@ try {
     }
     if (only !== "hero")
       for (const shot of ["screen", "dialog"]) {
-        const page = await open(`view=compare&scheme=${scheme}&shot=${shot}`, 1320, 860, 1.25);
-        await page.until("document.querySelectorAll('iframe').length === 3 && [...document.querySelectorAll('iframe')].every((f) => f.contentDocument.querySelector('.app'))");
+        const page = await open(`view=compare&scheme=${scheme}&shot=${shot}`, 1500, 860, 1.25);
+        await page.until("document.querySelectorAll('iframe').length === 4 && [...document.querySelectorAll('iframe')].every((f) => f.contentDocument.querySelector('.app'))");
         await sleep(1500);
         const png = join(work, "still.png");
         await page.shot(png);

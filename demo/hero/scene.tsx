@@ -57,22 +57,40 @@ function Layer({ x, y, w, h, z, lift, r = 12, drop = true, children, style }: {
 const TABS = ["home", "library", "you"] as const;
 const RANGES = ["Day", "Week", "Month"];
 
-/** 세 판에 똑같은 컴포넌트를 준다. 다른 것은 자리(좁은 판, 넓은 판)뿐이다 */
+type Place = "bar" | "range" | "list" | "card" | "check" | "field" | "act" | "prog" | "nav";
+/** 판의 크기와 층의 자리 [x, y, 너비]. 0이면 내용에 맞춘다 */
+const PHONE: { size: [number, number]; at: Record<Place, [number, number, number]> } = {
+  size: [340, 740],
+  at: { bar: [0, 0, 340], range: [16, 88, 308], list: [16, 146, 308], card: [16, 344, 308], check: [16, 452, 296], field: [16, 502, 308], act: [16, 606, 0], prog: [16, 0, 0], nav: [0, 656, 340] },
+};
+const FRAMES: Record<Design, typeof PHONE> = {
+  ios: PHONE,
+  android: PHONE,
+  macos: {
+    size: [760, 400],
+    at: { bar: [236, 0, 524], range: [252, 60, 0], list: [252, 106, 236], card: [508, 106, 236], check: [510, 196, 230], field: [252, 246, 236], act: [508, 265, 0], prog: [252, 340, 492], nav: [0, 0, 236] },
+  },
+  windows: {
+    size: [720, 500],
+    at: { bar: [49, 0, 671], range: [73, 78, 0], list: [73, 140, 300], card: [397, 140, 300], check: [397, 270, 288], field: [73, 324, 300], act: [397, 360, 0], prog: [73, 446, 624], nav: [0, 0, 48] },
+  },
+};
+
+/** 네 판에 똑같은 컴포넌트를 준다. 다른 것은 자리(좁은 판, 넓은 판)뿐이다 */
 function Slab({ design, scheme, t, phase, name, by, style }: {
   design: Design; scheme: "light" | "dark"; t: number; phase: number; name: string; by: string; style: CSSProperties;
 }) {
-  const wide = design === "windows";
-  const [W, H] = wide ? [720, 500] : [340, 740];
+  const { size: [W, H], at } = FRAMES[design];
+  const wide = FRAMES[design] !== PHONE;
+  const glass = design === "ios" || design === "macos";
+  const round = design === "macos" ? 10 : wide ? 4 : 20;
   // 층이 벌어졌다 모인다
   const lift = 0.78 + 0.62 * wave(t, phase);
   // 상태는 판마다 조금씩 늦게 바뀐다
   const s = t - 260 * (phase / 2.1);
   const tab = TABS[during(s, 1200, 3100) ? 1 : during(s, 3100, 5000) ? 2 : 0]!;
   const range = RANGES[during(s, 1700, 3700) ? 2 : during(s, 3700, 5500) ? 0 : 1]!;
-  const at = wide
-    ? { bar: [49, 0, 671], range: [73, 78, 0], list: [73, 140, 300], card: [397, 140, 300], check: [397, 270, 288], field: [73, 324, 300], act: [397, 360, 0], prog: [73, 446, 624] }
-    : { bar: [0, 0, 340], range: [16, 88, 308], list: [16, 146, 308], card: [16, 344, 308], check: [16, 452, 296], field: [16, 502, 308], act: [16, 606, 0], prog: [16, 0, 0] };
-  const place = (k: keyof typeof at) => ({ x: at[k][0]!, y: at[k][1]!, w: at[k][2] || undefined });
+  const place = (k: Place) => ({ x: at[k][0], y: at[k][1], w: at[k][2] || undefined });
 
   return (
     <>
@@ -82,24 +100,24 @@ function Slab({ design, scheme, t, phase, name, by, style }: {
       <div className="plate" />
       <p className="caption"><b>{name}</b> {by}</p>
 
-      <Layer {...place("bar")} z={12} lift={lift} r={0} drop={design !== "ios"} style={design === "ios" ? {} : { overflow: "hidden", borderRadius: wide ? "0 12px 0 0" : "34px 34px 0 0" }}>
+      <Layer {...place("bar")} z={12} lift={lift} r={0} drop={!glass} style={glass ? {} : { overflow: "hidden", borderRadius: wide ? "0 12px 0 0" : "34px 34px 0 0" }}>
         <AppBar
           title="Settings"
           leading={<IconButton label="Back">{back}</IconButton>}
           trailing={<IconButton label="Add">{plus}</IconButton>}
         />
       </Layer>
-      <Layer {...place("range")} z={26} lift={lift} r={18} drop={!wide}>
+      <Layer {...place("range")} z={26} lift={lift} r={design === "macos" ? 8 : 18} drop={design !== "windows"}>
         <SegmentedControl label="Range" options={RANGES.map((v) => ({ value: v, label: v }))} value={range} onValueChange={() => {}} />
       </Layer>
-      <Layer {...place("list")} z={20} lift={lift} r={wide ? 4 : 20}>
+      <Layer {...place("list")} z={20} lift={lift} r={round}>
         <List variant="secondary">
           <ListItem leading={bell} label="Notifications" trailing={<Switch aria-label="Notifications" checked={!during(s, 900, 4300)} onChange={() => {}} />} />
           <ListItem leading={cloud} label="Backup" trailing={<Switch aria-label="Backup" checked={during(s, 2300, 6000)} onChange={() => {}} />} />
           <ListItem leading={disk} label="Storage" value="64 GB" navigates onClick={() => {}} />
         </List>
       </Layer>
-      <Layer {...place("card")} z={46} lift={lift} r={wide ? 4 : 20}>
+      <Layer {...place("card")} z={46} lift={lift} r={round}>
         <Card variant="raised">
           <Slider label="Brightness" value={Math.round(1000 * (0.52 - 0.3 * wave(t, phase * 0.4))) / 10} step={0.1} onValueChange={() => {}} />
         </Card>
@@ -121,7 +139,7 @@ function Slab({ design, scheme, t, phase, name, by, style }: {
           <Progress aria-label="Backup" value={55 + 35 * wave(t, -1.2)} />
         </Layer>
       )}
-      <Layer x={0} y={wide ? 0 : H - 84} w={wide ? 48 : W} h={wide ? H : 84} z={wide ? 12 : 40} lift={lift} r={wide ? 0 : 28} style={wide ? { overflow: "hidden", borderRadius: "12px 0 0 12px" } : design === "android" ? { overflow: "hidden", borderRadius: "0 0 34px 34px" } : {}}>
+      <Layer {...place("nav")} h={wide ? H : 84} z={wide ? 12 : 40} lift={lift} r={design === "macos" ? 18 : wide ? 0 : 28} drop={design !== "macos"} style={design === "windows" ? { overflow: "hidden", borderRadius: "12px 0 0 12px" } : design === "android" ? { overflow: "hidden", borderRadius: "0 0 34px 34px" } : {}}>
         <div style={{ width: W, height: "100%" }}>
           <Navigation
             label="Main"
@@ -149,10 +167,11 @@ export function Hero({ scheme }: { scheme: "light" | "dark" }) {
         <h1>os-native-ui</h1>
         <p>One set of React components.<br />Native on every platform.</p>
       </header>
-      <div className="world" style={{ transform: "translateY(26px) scale(.9) rotateX(52deg) rotateZ(-34deg)" }}>
+      <div className="world" style={{ transform: "translate(-34px, 62px) scale(.85) rotateX(52deg) rotateZ(-34deg)" }}>
         <Slab {...slab} design="ios" name="iOS" by="Liquid Glass" phase={0} style={{ left: -634, top: -514 }} />
-        <Slab {...slab} design="android" name="Android" by="Material 3" phase={2.1} style={{ left: -285, top: -424 }} />
-        <Slab {...slab} design="windows" name="Windows" by="Fluent 2" phase={4.2} style={{ left: 94, top: -133 }} />
+        <Slab {...slab} design="android" name="Android" by="Material 3" phase={1.6} style={{ left: -285, top: -424 }} />
+        <Slab {...slab} design="macos" name="macOS" by="Liquid Glass" phase={3.2} style={{ left: 96, top: -590 }} />
+        <Slab {...slab} design="windows" name="Windows" by="Fluent 2" phase={4.8} style={{ left: 96, top: -50 }} />
       </div>
     </main>
   );
