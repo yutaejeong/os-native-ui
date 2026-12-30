@@ -302,6 +302,76 @@ const [picked, setPicked] = useState<string[]>([]);
 
 밀기와 당기기는 터치에서만 움직입니다. 같은 일을 단추나 메뉴로도 할 수 있게 해 주세요. 새로 고침 단추로 시작했을 때 같은 표시를 보이려면 `refreshing`을 주면 됩니다. `doneLabel`은 성공했을 때만 읽습니다. Promise가 거절되면 읽지 않고, 다루지 않은 오류는 `unhandledrejection`으로 갑니다. `refreshing`을 쓴다면 실패했을 때 `doneLabel`을 비우세요.
 
+## React나 빌드 없이 쓰기
+
+`os-native-ui/dom`은 보통의 HTML 페이지에 같은 모습과 동작을 줍니다. `node_modules/os-native-ui/dist`에서 `dom.js`, `init.js`, `styles.min.css`를 사이트로 복사하세요. 모두 파일 하나로 되어 있고, `dom.js`는 gzip으로 약 21KB입니다. ES 모듈과 CommonJS로 모두 제공하므로 번들러에서도 쓸 수 있습니다.
+
+```html
+<html lang="ko">
+  <head>
+    <link rel="stylesheet" href="/os-native-ui/styles.min.css">
+    <script src="/os-native-ui/init.js" data-fallback="windows"></script>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
+```
+
+```js
+import { button, createOverlays, html, list, listItem, mount, update } from "/os-native-ui/dom.js";
+
+const app = document.querySelector("#app");
+let notes = [{ id: 1, text: "우유 사기" }, { id: 2, text: "전화하기" }];
+
+const draw = () => update(app, html`
+  <h1>메모</h1>
+  ${list({ items: notes.map((n) => listItem({ label: n.text, attrs: { "data-key": n.id } })) })}
+  ${button({ label: "모두 지우기", tone: "danger", attrs: { "data-do": "clear" } })}
+`);
+const ui = createOverlays({ toastLabel: "알림", closeLabel: "닫기" });
+
+app.addEventListener("click", async (e) => {
+  if (!e.target.closest("[data-do=clear]")) return;
+  const ok = await ui.confirm({ title: "메모를 모두 지울까요?", confirm: { label: "지우기", tone: "danger" }, cancel: { label: "취소" } });
+  if (!ok) return;
+  notes = [];
+  draw();
+  ui.toast({ title: "지웠습니다" });
+});
+
+draw();
+mount();
+```
+
+| 함수 | 하는 일 |
+|---|---|
+| `button()`, `textField()`, `listItem()`… | React 컴포넌트와 같은 마크업을 돌려줍니다. 옵션 이름도 같고, `class`와 `attrs`만 다릅니다 |
+| `html`, `raw()` | 직접 마크업을 만듭니다. `html`은 넣는 값을 모두 이스케이프합니다 |
+| `update(element, markup)` | 마크업을 그립니다. 달라진 곳만 고치므로 초점, 입력한 글자, 애니메이션이 이어집니다 |
+| `mount()` | 누름 효과, 끌기, 키보드 조작을 붙입니다. 나중에 그린 것에도 적용되니 한 번만 부르세요 |
+| `createOverlays()` | `dialog`, `confirm`, `sheet`, `layer`, `menu`, `contextMenu`, `toast`를 함수로 엽니다 |
+| `configure(element, { design, scheme, accent })` | 디자인을 바꿉니다. 보통 `<html>`에 씁니다 |
+
+`init.js`는 첫 화면이 그려지기 전에 `<html>`의 디자인을 정합니다. `<head>`에서 `defer` 없이 불러오세요. `data-design`, `data-scheme`, `data-fallback` 속성은 필요할 때만 적습니다.
+
+- **상태는 앱이 갖습니다.** 부모 요소에서 이벤트를 듣고, 상태를 바꾼 뒤 `update()`를 다시 부르세요.
+- **목록의 항목에는 `data-key`를 주세요.** 순서가 바뀌거나 늘고 줄 때 필요합니다.
+- **입력:** `value`를 준 칸은 마크업을 따르고, 주지 않은 칸은 입력한 글자를 지킵니다. 확인란, 라디오, 스위치는 언제나 `checked`를 따릅니다.
+- **`update()`가 기다릴 때가 있습니다.** 안쪽을 누르고 있거나 한글을 조합하는 중이면, 끝난 뒤에 마지막 마크업만 그립니다.
+- **`data-nui-keep`**을 준 요소는 `update()`가 안쪽까지 그대로 둡니다. 동영상 플레이어 같은 것에 쓰세요.
+
+### 이스케이프
+
+옵션과 `html`에 넣은 글자는 언제나 이스케이프합니다. `onclick` 같은 이벤트 속성은 오류를 내고, `javascript:` 주소는 지웁니다. `raw()`는 문자열 하나에 대해 이 보호를 끄므로, 사용자가 쓴 글을 절대 넣지 마세요. `unsafe-inline`이 없는 콘텐츠 보안 정책(CSP)에서도 모두 동작합니다.
+
+### 없는 것
+
+`AppBar`, `Navigation`, `Toolbar`, `PullToRefresh`, 목록의 행을 밀거나 순서를 바꾸는 기능은 React 패키지에만 있습니다. 한 페이지에서 두 패키지를 함께 쓰지 마세요. 서로의 대화 상자를 알지 못합니다.
+
+완성된 예제는 [`demo/plain`](https://github.com/yutaejeong/os-native-ui/tree/main/demo/plain)에 있습니다.
+
 ## 컴포넌트
 
 | 컴포넌트 | iOS | Android | Windows |

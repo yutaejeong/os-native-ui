@@ -763,6 +763,26 @@ div.nui-toolbar [role=toolbar aria-label data-overflowing?]
 
 ---
 
+### React 없이: `os-native-ui/dom`
+
+마크업, 클래스, 토큰, `src/behaviors`의 엔진은 React와 같은 것을 쓴다. `src/dom`은 React가 하던 일만 대신한다.
+
+| 파일 | 맡는 일 |
+|---|---|
+| `html.ts` | 이스케이프와 템플릿. 문자열을 HTML로 바꾸는 길은 여기뿐이다 |
+| `markup.ts` | 컴포넌트마다 함수 하나. `tests/markup.test.tsx`가 React의 출력과 비교한다 |
+| `mount.ts` | 이벤트를 루트에서 위임으로 듣고, 엔진은 처음 만질 때 붙인다 |
+| `update.ts` | 있는 요소를 두고 달라진 곳만 고친다 |
+| `overlays.ts` | 떠 있는 것의 일생. 앱이 준 내용이 든 자리에는 `data-nui-keep`을 두어 다시 그려도 남긴다 |
+
+- **넣는 값은 모두 글자다.** `raw()`만 예외다. `on*`과 `srcdoc`, 따옴표 없는 자리, 태그와 속성 이름 자리, `<script>`와 `<style>` 안은 오류로 거절한다. 안전하지 않은 주소는 옵션에서는 버리고, `html`에서는 `about:invalid#`로 바꾼다.
+- **부르기만 해서는 아무 일도 하지 않는다.** `mount()`나 `createOverlays()`를 불러야 듣기 시작한다.
+- `style`은 속성 대신 CSSOM으로 옮겨 넣어 `unsafe-inline` 없는 CSP에서도 듣는다.
+- `dist/dom.js`에는 React가 없고 다른 파일을 가져오지도 않는다. `npm run verify`가 타입까지 확인하고 크기의 한도를 본다.
+- React에서 컴포넌트를 고치면 `markup.ts`도 고친다. 어긋나면 비교 시험이 실패한다. 아직 없는 것은 AppBar, Navigation, Toolbar, PullToRefresh, 행 밀기와 순서 바꾸기다.
+
+---
+
 ## 8. 확장 절차
 
 **새 variant·size·tone·옵션**

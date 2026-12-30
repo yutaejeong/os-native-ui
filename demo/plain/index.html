@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <!-- No inline script or style is needed, so a strict policy works -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+    <title>os-native-ui without a build step</title>
+    <link rel="stylesheet" href="../../dist/styles.min.css">
+    <link rel="stylesheet" href="plain.css">
+    <!-- Not a module and not deferred: it picks the design before the first paint -->
+    <script src="../../dist/init.js" data-fallback="windows"></script>
+    <script type="module" src="plain.js"></script>
+  </head>
+  <body>
+    <main id="app"></main>
+  </body>
+</html>
