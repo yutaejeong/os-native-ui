@@ -1,5 +1,9 @@
+import { attachKeyboard } from "./keyboard.js";
+
 /** 열려 있는 모달. 뒤가 위다. Toast가 맨 위 모달을 따라간다 */
 const stack: HTMLDialogElement[] = [];
+/** 그 가운데 문서의 스크롤을 막는 것 */
+const locking = new Set<HTMLDialogElement>();
 const listeners = new Set<() => void>();
 export const topModal = () => stack.at(-1) ?? null;
 export function subscribeModals(fn: () => void) {
@@ -7,7 +11,7 @@ export function subscribeModals(fn: () => void) {
   return () => void listeners.delete(fn);
 }
 
-/** 모달이 하나라도 있는 동안 문서가 뒤에서 스크롤되지 않게 한다 */
+/** 막는 모달이 하나라도 있는 동안 문서가 뒤에서 스크롤되지 않게 한다 */
 let unlock = () => {};
 function lockScroll() {
   const { style, clientWidth } = document.documentElement;
@@ -19,11 +23,54 @@ function lockScroll() {
   unlock = () => Object.assign(style, { overflow, paddingInlineEnd });
 }
 function change(fn: () => void) {
-  const before = stack.length;
+  const before = locking.size;
   fn();
-  if (!before && stack.length) lockScroll();
-  if (before && !stack.length) unlock();
+  if (!before && locking.size) lockScroll();
+  if (before && !locking.size) unlock();
   listeners.forEach((l) => l());
+}
+
+/**
+ * 닫으려는 까닭. Android의 뒤로 가기는 브라우저가 Escape와 똑같이 알리기도 하므로 "escape"로 올 수 있다.
+ * "button"은 머리의 닫기 단추다. 대화 상자의 동작 단추와 시트의 완료 단추는 답을 고른 것이라 묻지 않는다.
+ */
+export type DismissReason = "escape" | "scrim" | "drag" | "back" | "button";
+/** false(또는 false가 되는 Promise)를 돌려주면 열어 둔다 */
+export type BeforeClose = (reason: DismissReason) => boolean | Promise<boolean>;
+
+export interface DismissOptions {
+  isOpen: () => boolean;
+  beforeClose: () => BeforeClose | undefined;
+  onDismiss: () => void;
+}
+
+/** 닫는 길을 하나로 모은다. 묻는 동안 또 닫으려 해도 다시 묻지 않는다. 열림이 바뀌거나 사라지면 forget을 불러 묻던 것을 버린다 */
+export function createDismiss({ isOpen, beforeClose, onDismiss }: DismissOptions) {
+  /** 지금의 물음. 버린 물음의 답은 쓰지 않는다 */
+  let asking: object | null = null;
+  const dismiss = (reason: DismissReason) => {
+    if (asking || !isOpen()) return;
+    const question = (asking = {});
+    const finish = (ok: boolean) => {
+      if (asking !== question) return;
+      asking = null;
+      if (ok && isOpen()) onDismiss();
+    };
+    let answer: boolean | Promise<boolean>;
+    try {
+      answer = beforeClose()?.(reason) ?? true;
+    } catch (e) {
+      asking = null;
+      throw e;
+    }
+    if (typeof answer === "boolean") return finish(answer);
+    // 묻다가 실패하면 닫지 않는다. 오류는 삼키지 않는다
+    void answer.then(finish, (e: unknown) => {
+      finish(false);
+      throw e;
+    });
+  };
+  return { dismiss, forget: () => void (asking = null) };
 }
 
 /** 함수는 쓸 때마다 부르므로 언제나 지금 값을 돌려준다 */
@@ -34,6 +81,10 @@ export interface ModalOptions {
   onRequestClose: () => void;
   /** 처음 초점을 줄 요소. 없으면 브라우저가 고른다(autofocus나 첫 요소) */
   initialFocus?: () => HTMLElement | null | undefined;
+  /** 닫힌 뒤 초점을 받을 요소. 없으면 브라우저가 열기 전 자리로 돌려준다 */
+  returnFocus?: () => HTMLElement | null | undefined;
+  /** 뒤의 문서가 스크롤되지 않게 막을지. 열 때 한 번 본다 */
+  scrollLock?: boolean;
 }
 
 /**
@@ -58,7 +109,7 @@ export function createScrimPress(onPress: () => void) {
  * 화면을 덮는 투명한 <dialog>를 모달로 띄운다. 초점 가두기와 되돌리기는 브라우저가 한다.
  * 돌려주는 함수는 닫고 붙인 것을 모두 거둔다. el이 문서에서 빠지기 전에 불러야 초점이 돌아간다.
  */
-export function attachModal(el: HTMLDialogElement, { isOpen, onRequestClose, initialFocus }: ModalOptions) {
+export function attachModal(el: HTMLDialogElement, { isOpen, onRequestClose, initialFocus, returnFocus, scrollLock = true }: ModalOptions) {
   const request = () => {
     if (isOpen()) onRequestClose();
   };
@@ -81,13 +132,22 @@ export function attachModal(el: HTMLDialogElement, { isOpen, onRequestClose, ini
   el.addEventListener("cancel", cancel);
   el.addEventListener("close", close);
   el.showModal();
+  const detachKeyboard = attachKeyboard(el);
   initialFocus?.()?.focus();
-  change(() => stack.push(el));
+  change(() => {
+    stack.push(el);
+    if (scrollLock) locking.add(el);
+  });
   return () => {
-    change(() => stack.splice(stack.indexOf(el), 1));
+    change(() => {
+      stack.splice(stack.indexOf(el), 1);
+      locking.delete(el);
+    });
+    detachKeyboard();
     el.removeEventListener("cancel", cancel);
     el.removeEventListener("close", close);
     // 화면에서 빠지기 전에 닫아야 브라우저가 초점을 원래 자리로 돌려준다
     if (el.open) el.close();
+    returnFocus?.()?.focus();
   };
 }

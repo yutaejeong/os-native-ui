@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -12,9 +13,10 @@ import {
 import { createPortal } from "react-dom";
 import { settled } from "../behaviors/dom.js";
 import { useBehavior, useIsoLayoutEffect } from "../behaviors/index.js";
-import { attachToastHost, createCountdown, enqueue } from "../behaviors/toast.js";
+import { attachToastHost, createCountdown, enqueue, revise } from "../behaviors/toast.js";
 import { useNativeUI } from "../NativeUI.js";
 import { parts } from "../parts.js";
+import { Progress } from "./surfaces.js";
 import { Icon, type Tone } from "./util.js";
 
 export interface ToastOptions {
@@ -26,15 +28,23 @@ export interface ToastOptions {
   action?: { label: ReactNode; onSelect: () => void };
   /** 보이는 시간(ms). null이면 저절로 사라지지 않는다. 기본값은 디자인을 따른다 */
   duration?: number | null;
+  /** 같은 일을 가리키는 이름. 같은 key의 알림이 있으면 줄을 세우지 않고 그 자리에서 바꾼다 */
+  key?: string;
+  /** 진행률 0~1. 얼마나 걸릴지 모르면 "indeterminate". 있는 동안에는 저절로 사라지지 않는다 */
+  progress?: number | "indeterminate";
 }
 export interface ToastApi {
   /** 띄우고 번호를 돌려준다 */
   show: (toast: ToastOptions) => number;
+  /** 떠 있는 알림의 일부를 바꾼다. 진행률만 바꾸는 것이 아니면 보이는 시간을 다시 센다. 이미 닫힌 알림이면 아무 일도 없으므로, 꼭 알릴 결과는 같은 key로 show를 부른다 */
+  update: (id: number, patch: Partial<Omit<ToastOptions, "key">>) => void;
   dismiss: (id: number) => void;
 }
 interface Entry extends ToastOptions {
   id: number;
   closing: boolean;
+  /** 내용이 바뀐 횟수. 바뀌면 보이는 시간을 다시 센다 */
+  revision: number;
 }
 
 const ToastContext = createContext<ToastApi | null>(null);
@@ -60,6 +70,8 @@ const toast = parts("toast");
 export function Toaster({ label, closeLabel, children }: ToasterProps) {
   const [entries, setEntries] = useState<readonly Entry[]>([]);
   const next = useRef(1);
+  /** key마다 번호를 하나씩 정해 둔다 */
+  const ids = useRef(new Map<string, number>());
   const { max } = useBehavior().toast;
   const limit = useRef(max);
   useIsoLayoutEffect(() => {
@@ -68,10 +80,25 @@ export function Toaster({ label, closeLabel, children }: ToasterProps) {
   const api = useMemo<ToastApi>(
     () => ({
       show: (options) => {
-        const id = next.current++;
-        setEntries((all) => enqueue(all, { ...options, id, closing: false }, limit.current));
+        const { key } = options;
+        const id = (key !== undefined && ids.current.get(key)) || next.current++;
+        if (key !== undefined) ids.current.set(key, id);
+        setEntries((all) => {
+          const old = all.find((t) => t.id === id);
+          const entry = { ...options, id, closing: false, revision: (old?.revision ?? 0) + 1 };
+          if (!old) return enqueue(all, entry, limit.current);
+          // 새 알림에 없는 것은 지운다
+          const blank = Object.fromEntries(Object.keys(old).map((k) => [k, undefined]));
+          return revise(all, id, { ...blank, ...entry }, limit.current);
+        });
         return id;
       },
+      update: (id, patch) =>
+        setEntries((all) => {
+          const old = all.find((t) => t.id === id);
+          const same = Object.keys(patch).every((k) => k === "progress") && patch.progress !== undefined;
+          return old ? revise(all, id, { ...patch, revision: old.revision + (same ? 0 : 1) }, limit.current) : all;
+        }),
       dismiss: (id) => setEntries((all) => all.map((t) => (t.id === id ? { ...t, closing: true } : t))),
     }),
     [],
@@ -155,11 +182,14 @@ function Item({
   /** 초점을 가진 채 사라질 때 */
   release: () => void;
 }) {
-  const { id, title, description, icon, tone = "neutral", action, closing } = entry;
+  const { id, title, description, icon, tone = "neutral", action, closing, progress, revision } = entry;
+  const titleId = useId();
   const defaults = useBehavior().toast;
-  const duration = entry.duration !== undefined ? entry.duration : action ? defaults.durationWithAction : defaults.duration;
+  const duration =
+    progress !== undefined ? null : entry.duration !== undefined ? entry.duration : action ? defaults.durationWithAction : defaults.duration;
   const ref = useRef<HTMLLIElement>(null);
-  const [countdown] = useState(createCountdown);
+  // 내용이 바뀌면 처음부터 다시 센다
+  const countdown = useMemo(createCountdown, [revision]);
 
   useEffect(() => {
     if (duration === null || closing || paused) return;
@@ -188,10 +218,24 @@ function Item({
 
   return (
     <li {...toast("item", { tone, state: closing ? "closing" : "open" })} ref={ref} role={tone === "danger" ? "alert" : "status"}>
-      {icon && <Icon as={toast("icon")}>{icon}</Icon>}
+      {progress === "indeterminate" ? (
+        <Progress shape="circular" size="small" tone="neutral" aria-labelledby={titleId} className={toast("progress").className} />
+      ) : (
+        icon && <Icon as={toast("icon")}>{icon}</Icon>
+      )}
       <div {...toast("content")}>
-        <div {...toast("title")}>{title}</div>
-        {description && <div {...toast("description")}>{description}</div>}
+        <div {...toast("title")} id={titleId}>
+          {title}
+        </div>
+        {description && (
+          // 진행 중에는 "3개 중 2개"처럼 자주 바뀐다. 시작과 끝만 읽는다
+          <div {...toast("description")} aria-live={progress === undefined ? undefined : "off"}>
+            {description}
+          </div>
+        )}
+        {typeof progress === "number" && (
+          <Progress value={progress} max={1} tone="neutral" aria-labelledby={titleId} className={toast("progress").className} />
+        )}
       </div>
       {action && (
         <button

@@ -404,11 +404,11 @@
 
 /* ── Dialog · Sheet ── */
 .nui-dialog, .nui-sheet { box-sizing: border-box; position: fixed; inset: 0; inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: var(--nui-color-text); font: var(--nui-font-body-weight) var(--nui-font-body-size) / var(--nui-font-body-line) var(--nui-font-family); letter-spacing: var(--nui-font-body-tracking); text-align: start; outline: none; }
-:is(.nui-dialog, .nui-sheet):where([open]) { display: grid; }
+:is(.nui-dialog, .nui-sheet):where([open]) { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 :is(.nui-dialog, .nui-sheet)::backdrop { background: var(--nui-color-scrim); animation: nui-fade var(--nui-motion-duration-medium) linear; }
 :is(.nui-dialog, .nui-sheet):where([data-state="closing"])::backdrop { opacity: 0; transition: opacity var(--nui-motion-duration-medium) linear; }
 .nui-dialog__panel, .nui-sheet__panel { box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; border: var(--nui-stroke-thin) solid var(--nui-layer-modal-border); background: var(--nui-layer-modal-bg); -webkit-backdrop-filter: var(--nui-layer-modal-filter); backdrop-filter: var(--nui-layer-modal-filter); box-shadow: var(--nui-layer-modal-shadow); }
-.nui-dialog { padding: max(var(--nui-space-large), env(safe-area-inset-top)) var(--nui-space-large) max(var(--nui-space-large), env(safe-area-inset-bottom)); }
+.nui-dialog { padding: max(var(--nui-space-large), env(safe-area-inset-top)) var(--nui-space-large) max(var(--nui-space-large), env(safe-area-inset-bottom), calc(var(--nui-run-keyboard, 0px) + var(--nui-space-small))); }
 .nui-dialog:where([data-size="small"]) { --_w: var(--nui-dialog-width-small); }
 .nui-dialog:where([data-size="medium"]) { --_w: var(--nui-dialog-width-medium); }
 .nui-dialog:where([data-size="large"]) { --_w: var(--nui-dialog-width-large); }
@@ -430,18 +430,41 @@
 .nui-sheet:where([data-size="small"]) { --_w: var(--nui-sheet-width-small); --_h: var(--nui-sheet-height-small); }
 .nui-sheet:where([data-size="medium"]) { --_w: var(--nui-sheet-width-medium); --_h: var(--nui-sheet-height-medium); }
 .nui-sheet:where([data-size="large"]) { --_w: var(--nui-sheet-width-large); --_h: var(--nui-sheet-height-large); }
-.nui-sheet__panel { place-self: var(--nui-sheet-place); inline-size: min(100%, var(--_w)); block-size: var(--_h); max-block-size: var(--nui-sheet-max-height); border-width: var(--nui-sheet-stroke); border-radius: var(--nui-sheet-radius); translate: 0 var(--nui-run-drag, 0px); --_from: var(--nui-sheet-from); animation: nui-slide var(--nui-motion-duration-slow) var(--nui-motion-ease-enter); transition: translate var(--nui-motion-duration-medium) var(--nui-motion-ease-standard); }
+.nui-sheet { container: nui-sheet / size; padding-block-end: var(--nui-run-keyboard, 0px); }
+.nui-sheet__panel { place-self: var(--nui-sheet-place); inline-size: min(100%, var(--_w)); block-size: var(--_h); max-block-size: min(100%, var(--nui-sheet-max-height)); border-width: var(--nui-sheet-stroke); border-radius: var(--nui-sheet-radius); translate: 0 var(--nui-run-drag, 0px); --_from: var(--nui-sheet-from); animation: nui-slide var(--nui-motion-duration-slow) var(--nui-motion-ease-enter); transition: translate var(--nui-motion-duration-medium) var(--nui-motion-ease-standard); }
+.nui-sheet:where([data-size="full"]) > .nui-sheet__panel { place-self: center; inline-size: min(100%, var(--nui-sheet-width-full)); block-size: var(--nui-sheet-height-full); max-block-size: min(100%, var(--nui-sheet-max-height-full)); padding: var(--nui-sheet-inset-full); border-radius: var(--nui-sheet-radius-full); }
+.nui-sheet:where([data-size="full"]) > .nui-sheet__panel > .nui-sheet__handle { display: none; }
 .nui-sheet__panel:where([data-dragging]) { transition: none; }
 .nui-sheet:where([data-state="closing"]) > .nui-sheet__panel { animation: nui-slide-out var(--nui-motion-duration-medium) var(--nui-motion-ease-exit) forwards; }
 .nui-sheet__handle { display: var(--nui-sheet-handle-display); flex: none; align-self: center; inline-size: var(--nui-sheet-handle-width); block-size: var(--nui-sheet-handle-height); margin-block: var(--nui-sheet-handle-margin); border-radius: var(--nui-radius-full); background: var(--nui-sheet-handle-bg); }
 .nui-sheet__header { display: grid; grid-template-columns: var(--nui-sheet-header-columns); align-items: center; gap: var(--nui-space-small); flex: none; padding: var(--nui-sheet-header-padding); touch-action: none; }
+.nui-sheet:where([data-size="full"]) > .nui-sheet__panel > .nui-sheet__header { grid-template-columns: var(--nui-sheet-header-columns-full); padding: var(--nui-sheet-header-padding-full); }
 .nui-sheet__title { margin: 0; min-inline-size: 0; font: var(--nui-font-title-weight) var(--nui-font-title-size) / var(--nui-font-title-line) var(--nui-font-family); letter-spacing: var(--nui-font-title-tracking); }
 .nui-sheet__close { justify-self: start; }
 .nui-sheet__confirm { justify-self: end; }
+/* 안의 내용이 머리의 열 너비를 부풀리지 않게 한다 */
+.nui-sheet__extra { grid-column: 1 / -1; inline-size: 0; min-inline-size: 100%; touch-action: pan-x; }
 .nui-sheet__body { flex: 1; min-block-size: 0; overflow: auto; overscroll-behavior: contain; padding: 0 var(--nui-sheet-padding) max(var(--nui-sheet-padding), env(safe-area-inset-bottom)); }
+.nui-sheet__body:where(:has(+ .nui-sheet__footer)) { padding-block-end: var(--nui-space-small); }
+.nui-sheet__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: var(--nui-sheet-footer-justify); gap: var(--nui-space-small); flex: none; padding: var(--nui-sheet-footer-padding); border-block-start: 1px solid transparent; transition: border-color var(--nui-motion-duration-fast) linear; }
+.nui-sheet__footer:where([data-more]) { border-block-start-color: var(--nui-sheet-footer-border); }
+.nui-sheet__footer > * { flex: var(--nui-sheet-footer-flex); }
+/* 낮은 화면(눕힌 휴대폰, 크게 확대, 키보드). 시트를 키우고, 더 낮으면 머리와 동작 줄도 함께 스크롤한다 */
+@container nui-sheet (max-height: 600px) {
+  .nui-sheet:where([data-size="medium"]) > .nui-sheet__panel { block-size: 100%; }
+}
+@container nui-sheet (max-height: 400px) {
+  .nui-sheet__panel { overflow: auto; overscroll-behavior: contain; }
+  .nui-sheet__body { flex: 1 0 auto; overflow: visible; }
+}
+
+/* ── Layer ── */
+.nui-overlay { box-sizing: border-box; position: fixed; inset: 0; inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none; margin: 0; padding: 0; border: 0; background: none; color: var(--nui-color-text); font: var(--nui-font-body-weight) var(--nui-font-body-size) / var(--nui-font-body-line) var(--nui-font-family); letter-spacing: var(--nui-font-body-tracking); text-align: start; outline: none; }
+.nui-overlay::backdrop { background: none; }
+.nui-overlay:where([data-state="closing"]) { pointer-events: none; }
 
 /* ── Menu ── */
-.nui-menu { box-sizing: border-box; position: fixed; inset: auto; margin: 0; padding: var(--nui-menu-padding); min-inline-size: var(--nui-menu-min-width); max-inline-size: min(var(--nui-menu-max-width), calc(100vw - 16px)); max-block-size: calc(100dvh - 16px); overflow: auto; overscroll-behavior: contain; border: var(--nui-stroke-thin) solid var(--nui-layer-overlay-border); border-radius: var(--nui-radius-overlay); background: var(--nui-layer-overlay-bg); -webkit-backdrop-filter: var(--nui-layer-overlay-filter); backdrop-filter: var(--nui-layer-overlay-filter); box-shadow: var(--nui-layer-overlay-shadow); color: var(--nui-color-text); font: var(--nui-font-body-weight) var(--nui-font-body-size) / var(--nui-font-body-line) var(--nui-font-family); letter-spacing: var(--nui-font-body-tracking); text-align: start; white-space: normal; transform-origin: var(--nui-run-anchor-x, 0px) var(--nui-run-anchor-y, 0px); --_from: var(--nui-menu-from); }
+.nui-menu { box-sizing: border-box; position: fixed; inset: auto; margin: 0; padding: var(--nui-menu-padding); min-inline-size: var(--nui-menu-min-width); max-inline-size: min(var(--nui-menu-max-width), calc(100vw - 16px)); max-block-size: calc(100dvh - 16px); overflow: auto; overscroll-behavior: contain; border: var(--nui-stroke-thin) solid var(--nui-layer-overlay-border); border-radius: var(--nui-radius-overlay); background: var(--nui-layer-overlay-bg); -webkit-backdrop-filter: var(--nui-layer-overlay-filter); backdrop-filter: var(--nui-layer-overlay-filter); box-shadow: var(--nui-layer-overlay-shadow); color: var(--nui-color-text); font: var(--nui-font-body-weight) var(--nui-font-body-size) / var(--nui-font-body-line) var(--nui-font-family); letter-spacing: var(--nui-font-body-tracking); text-align: start; white-space: normal; transform-origin: var(--nui-run-anchor-x, 0px) var(--nui-run-anchor-y, 0px); outline: none; --_from: var(--nui-menu-from); }
 .nui-menu:where(:popover-open) { animation: nui-enter var(--nui-motion-duration-medium) var(--nui-motion-ease-enter); }
 .nui-menu:where([data-state="closing"]) { animation: nui-fade var(--nui-motion-duration-fast) linear reverse forwards; }
 .nui-menu__title { padding: var(--nui-menu-title-padding); font: var(--nui-font-caption-weight) var(--nui-font-caption-size) / var(--nui-font-caption-line) var(--nui-font-family); color: var(--nui-color-text-secondary); }
@@ -457,6 +480,10 @@
 .nui-menu__icon { color: var(--_lead, currentColor); }
 .nui-menu__label { flex: 1; min-inline-size: 0; }
 .nui-menu__hint { flex: none; margin-inline-start: var(--nui-space-large); font: var(--nui-font-caption-weight) var(--nui-font-caption-size) / var(--nui-font-caption-line) var(--nui-font-family); color: var(--nui-color-text-secondary); }
+/* 상자를 만들지 않으므로 안쪽 배치가 그대로다 */
+.nui-context-menu { display: contents; }
+/* 길게 누르는 동안 글자가 골라지거나 iOS의 링크 미리 보기가 뜨지 않게 한다 */
+@media (pointer: coarse) { .nui-context-menu { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } }
 .nui-menu__separator { block-size: var(--nui-stroke-thin); margin: var(--nui-menu-separator-margin); border: 0; background: var(--nui-color-separator); }
 
 /* ── Navigation ── */
@@ -504,7 +531,7 @@
 .nui-app-bar__headline { margin: 0; padding: var(--nui-app-bar-headline-padding); font: var(--nui-app-bar-headline-weight) var(--nui-app-bar-headline-text) var(--nui-font-family); letter-spacing: var(--nui-app-bar-headline-tracking); color: var(--nui-color-text); background: var(--nui-app-bar-bg); }
 
 /* ── Toast ── */
-.nui-toast { box-sizing: border-box; position: fixed; inset: auto 0 0; inline-size: auto; block-size: auto; max-inline-size: none; margin: 0; padding: var(--nui-toast-margin); padding-block-end: max(var(--nui-toast-margin-end), env(safe-area-inset-bottom)); border: 0; overflow: visible; background: none; pointer-events: none; text-align: start; white-space: normal; }
+.nui-toast { box-sizing: border-box; position: fixed; inset: auto 0 0; inline-size: auto; block-size: auto; max-inline-size: none; margin: 0; padding: var(--nui-toast-margin); padding-block-end: calc(max(var(--nui-toast-margin-end), env(safe-area-inset-bottom)) + var(--nui-toast-inset, 0px)); border: 0; overflow: visible; background: none; pointer-events: none; text-align: start; white-space: normal; }
 .nui-toast__list { display: flex; flex-direction: column; align-items: var(--nui-toast-align); gap: var(--nui-toast-gap); margin: 0; padding: 0; list-style: none; }
 .nui-toast__item { box-sizing: border-box; display: flex; align-items: center; gap: var(--nui-space-medium); inline-size: var(--nui-toast-width); max-inline-size: min(100%, var(--nui-toast-max-width)); min-block-size: var(--nui-toast-height); padding: var(--nui-toast-padding); border: var(--nui-stroke-thin) solid var(--nui-toast-border); border-radius: var(--nui-toast-radius); background: var(--nui-toast-bg); -webkit-backdrop-filter: var(--nui-toast-filter); backdrop-filter: var(--nui-toast-filter); box-shadow: var(--nui-toast-shadow); color: var(--nui-toast-fg); font: var(--nui-toast-text) var(--nui-font-family); pointer-events: auto; --_from: var(--nui-toast-from); --_tone: currentColor; --_icon: var(--nui-toast-icon-size); animation: nui-enter var(--nui-motion-duration-medium) var(--nui-motion-ease-enter); }
 .nui-toast__item:where([data-state="closing"]) { animation: nui-fade var(--nui-motion-duration-fast) linear reverse forwards; }
@@ -537,6 +564,10 @@
 .nui-progress:where([data-shape="circular"]) > .nui-progress__fill { background: conic-gradient(currentColor calc(var(--nui-run-value, 0) * 1turn), #0000 0); }
 .nui-progress:where([data-shape="circular"]:not([aria-valuenow])) > .nui-progress__track { display: none; }
 .nui-progress:where([data-shape="circular"]:not([aria-valuenow])) > .nui-progress__fill { border-radius: 0; background: currentColor; mask: var(--nui-progress-spinner) center / contain no-repeat; animation: nui-spin var(--nui-progress-spin-duration) var(--nui-progress-spin-ease) infinite; }
+/* 알림의 바탕은 화면과 명암이 반대일 수 있어 알림의 글자색에서 색을 얻는다 */
+.nui-toast__progress { flex: none; color: var(--nui-toast-action-fg); }
+.nui-toast__content > .nui-toast__progress { margin-block: var(--nui-space-small) 4px; }
+.nui-toast__progress > .nui-progress__track { background: color-mix(in srgb, currentColor 30%, transparent); }
 
 /* ── 움직임 ── */
 @keyframes nui-fade { from { opacity: 0; } }
@@ -583,6 +614,8 @@
   .nui-slider__track::after, .nui-progress:where([data-shape]) > .nui-progress__track { background: GrayText; }
   .nui-slider__thumb { background: ButtonText; }
   :is(.nui-switch, .nui-checkbox, .nui-slider):where(:has(:disabled)), .nui-radio-group__option:where(:has(:disabled)) { --_on-bg: GrayText; --_on-fg: Canvas; color: GrayText; }
+  .nui-toast__progress { color: Highlight; }
+  .nui-menu__item:where(:disabled, [aria-disabled="true"]) { color: GrayText; }
   .nui-segmented-control { border: 1px solid ButtonBorder; }
   .nui-segmented-control__indicator::before { background: none; }
   .nui-segmented-control__item:where(:has(:disabled)), .nui-text-field__input:where(:disabled) { color: GrayText; }

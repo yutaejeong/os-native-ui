@@ -229,6 +229,23 @@ describe("시트 끌기", () => {
     vi.advanceTimersByTime(200);
     expect(offset(el)).toBe("0px");
   });
+  it.each([[0, 1], [150, 0]])("빠르게 조금 내리고 %ims 머물다 놓으면 닫힘 %i번", (still, n) => {
+    const onDismiss = vi.fn();
+    const { getByTestId } = show("ios", <Sheet onDismiss={onDismiss} />);
+    const el = getByTestId("sheet");
+    // 높이의 비율로는 닫히지 않게 한다. 속도만 남는다
+    Object.defineProperty(el, "offsetHeight", { value: 1000 });
+    const send = (type: string, y: number, at: number) => {
+      const e = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(e, "touches", { value: type === "touchend" ? [] : [{ clientX: 0, clientY: y }] });
+      Object.defineProperty(e, "timeStamp", { value: at });
+      el.dispatchEvent(e);
+    };
+    send("touchstart", 0, 0);
+    for (const k of [1, 2, 3, 4]) send("touchmove", 20 * k, 10 * k);
+    send("touchend", 80, 40 + still);
+    expect(onDismiss).toHaveBeenCalledTimes(n);
+  });
   it("안쪽이 스크롤되어 있거나 옆으로 움직이면 끌지 않는다", () => {
     const onDismiss = vi.fn();
     const { getByTestId } = show("android", <Sheet onDismiss={onDismiss} />);

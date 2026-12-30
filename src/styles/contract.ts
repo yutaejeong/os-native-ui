@@ -146,9 +146,10 @@ export const contract = {
       "actions-stacked-align", "action-flex", "action-only-width", "from",
     ],
     sheet: [
-      "place", "width-small", "width-medium", "width-large", "height-small", "height-medium", "height-large",
-      "max-height", "stroke", "radius", "padding", "from", "handle-display", "handle-width", "handle-height",
-      "handle-margin", "handle-bg", "header-columns", "header-padding",
+      "place", "width-small", "width-medium", "width-large", "width-full", "height-small", "height-medium", "height-large",
+      "height-full", "max-height", "max-height-full", "inset-full", "radius-full", "stroke", "radius", "padding", "from", "handle-display", "handle-width", "handle-height",
+      "handle-margin", "handle-bg", "header-columns", "header-columns-full", "header-padding", "header-padding-full",
+      "footer-padding", "footer-justify", "footer-flex", "footer-border",
     ],
     menu: [
       "padding", "min-width", "max-width", "from", "title-padding", "item-height", "item-padding",
@@ -181,6 +182,7 @@ export const contract = {
     "--nui-accent-dark": "어두울 때의 브랜드 색. 없으면 --nui-accent",
     "--nui-on-accent": "브랜드 색 위의 글자색. 없으면 흰색",
     "--nui-on-accent-dark": "어두울 때 브랜드 색 위의 글자색",
+    "--nui-toast-inset": "알림을 화면 끝에서 더 띄울 거리. 아래에 앱의 막대가 있을 때 쓴다. 없으면 0",
     "--nui-font": "글꼴 스택. 없으면 디자인의 시스템 글꼴",
   },
   run: {
@@ -198,6 +200,7 @@ export const contract = {
     "--nui-run-shift": "순서를 바꾸는 동안 행이 제자리에서 비켜난 거리(px)",
     "--nui-run-pull": "당겨서 새로 고칠 때 따라 내려온 거리(px)",
     "--nui-run-value": "Slider와 Progress의 채워진 정도, 당겨서 새로 고칠 때 문턱까지의 정도 0~1",
+    "--nui-run-keyboard": "화면 키보드가 가린 높이(px). 모달에만 쓴다",
     "--nui-run-count": "SegmentedControl과 Navigation의 칸 수",
     "--nui-run-anchor-x": "메뉴가 펼쳐지는 기준점(px, 메뉴의 왼쪽 위 기준)",
     "--nui-run-anchor-y": "메뉴가 펼쳐지는 기준점(px)",
@@ -263,15 +266,18 @@ export const contract = {
       focusable: ["body", "actions", "action"],
     },
     sheet: {
-      parts: ["panel", "handle", "header", "close", "title", "confirm", "body"],
-      attrs: { size: SIZE, state: STATE, dragging: true },
-      focusable: ["header", "close", "confirm", "body"],
+      parts: ["panel", "handle", "header", "close", "title", "confirm", "extra", "body", "footer"],
+      attrs: { size: { values: [...SIZE.values, "full"] }, state: STATE, dragging: true, more: true },
+      focusable: ["header", "close", "confirm", "extra", "body", "footer"],
     },
+    // Layer 컴포넌트. `nui-layer`는 공급자의 자리가 쓴다
+    overlay: { parts: [], attrs: { state: STATE }, focusable: ["root"] },
     menu: {
       parts: ["title", "item", "separator", "check", "icon", "label", "hint"],
       attrs: { state: STATE, tone: ITEM_TONE, pressed: true },
       focusable: ["item"],
     },
+    "context-menu": { parts: [], attrs: {} },
     navigation: {
       parts: ["bar", "skip", "toggle", "pane", "list", "indicator", "lens", "copy", "item", "icon", "badge", "label", "content"],
       attrs: { state: { values: ["expanded", "collapsed"] }, dragging: true, pressed: true },
@@ -283,7 +289,7 @@ export const contract = {
       focusable: ["leading", "trailing"],
     },
     toast: {
-      parts: ["list", "item", "icon", "content", "title", "description", "action", "close"],
+      parts: ["list", "item", "icon", "content", "title", "description", "progress", "action", "close"],
       attrs: { tone: TONE, state: STATE },
       focusable: ["item", "action", "close"],
     },

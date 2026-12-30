@@ -1,3 +1,5 @@
+import type { LongPress } from "./longPress.js";
+
 export interface SheetDrag {
   /** 높이의 이 비율만큼 내리면 닫는다 */
   ratio: number;
@@ -26,6 +28,9 @@ export interface RefreshBehavior {
   ratio: number;
 }
 
+/** extra는 소비자가 넣은 요소다. 한 줄을 다 쓴다 */
+export type SheetHeaderPart = "close" | "title" | "confirm" | "extra";
+
 export type ActionRole = "confirm" | "cancel" | "other";
 
 /**
@@ -42,8 +47,8 @@ export interface DesignBehavior {
   indicatorMagnify: boolean;
   /** 시트를 아래로 끌어 닫기 */
   sheetDrag: SheetDrag | null;
-  /** 시트 머리의 요소 순서. DOM 순서이자 초점 순서다 */
-  sheetHeader: readonly ("close" | "title" | "confirm")[];
+  /** 시트 머리의 요소 순서. DOM 순서이자 초점 순서다. full은 `size="full"`일 때 */
+  sheetHeader: { panel: readonly SheetHeaderPart[]; full: readonly SheetHeaderPart[] };
   /** 대화 상자 단추의 순서. 나란히 놓을 때와 쌓을 때 */
   actionOrder: { inline: readonly ActionRole[]; stacked: readonly ActionRole[] };
   /** 나란히 놓을 수 있는 단추의 최대 개수. 폭이 모자라면 이보다 적어도 쌓는다 */
@@ -62,4 +67,15 @@ export interface DesignBehavior {
   swipe: SwipeBehavior;
   /** 당겨서 새로 고침 */
   refresh: RefreshBehavior;
+
+  contextMenu: {
+    /** 메뉴와 누른 자리 사이(px) */
+    offset: number;
+    /** 터치로 여는 길게 누르기 */
+    longPress: LongPress;
+    /** 비활성 항목을 보일지 */
+    showDisabled: boolean;
+    /** 단축키를 보일지 */
+    showHint: boolean;
+  };
 }
