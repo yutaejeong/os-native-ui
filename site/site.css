@@ -141,7 +141,7 @@ footer a { margin-inline-end: 14px; }
   .top nav { gap: 14px; }
   .top .brand { font-size: 0; gap: 0; }
   .top button { padding-inline: 6px; }
-  .pick { overflow-x: auto; }
+  .pick { overflow-x: auto; scrollbar-width: none; }
   .picker[data-many] { flex: none; inline-size: 460px; }
   .panes { grid-template-columns: minmax(0, 1fr); }
   .demo { padding-inline: 12px; }
