@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The selection of a segmented control or tab bar no longer points at the old item when the design changes away from iOS together with the value.
+
 ## 0.2.0
 
 ### New

@@ -45,6 +45,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+it("끌 수 있는 디자인을 떠나면서 값도 바뀌면 새 값이 남는다", () => {
+  const ui = (design: Design, index: number) => <NativeUI design={design}><Tabs index={index} onSelect={() => {}} /></NativeUI>;
+  const { getByTestId, rerender } = render(ui("ios", 0));
+  rerender(ui("windows", 2));
+  expect(position(getByTestId("tabs"))).toBe(2);
+});
+
 describe("누름", () => {
   it("모든 디자인에서 누른 자리와 상태만 알리고, 밖에서 떼도 거둔다", () => {
     for (const design of ["ios", "android", "windows"] as const) {
