@@ -1,7 +1,10 @@
 node_modules/
 dist/
 demo/dist/
+site/dist/
 coverage/
 *.tgz
 *.log
 .DS_Store
+.vercel
+.env*

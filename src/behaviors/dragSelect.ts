@@ -186,8 +186,8 @@ export function attachDragSelect(
       removeEventListener("pointerup", drop);
       removeEventListener("pointercancel", drop);
       el.removeEventListener("click", click, true);
-      // index는 컴포넌트도 쓰는 값이라 지우지 않고 제자리로 돌려놓는다
-      set("index", selected);
+      // index는 컴포넌트도 쓰는 값이라 지우지 않고 제자리로 돌려놓는다. 그사이 컴포넌트가 새 값을 썼으면 그대로 둔다
+      if (el.style.getPropertyValue("--nui-run-index") === p.toFixed(4)) set("index", selected);
       el.style.removeProperty("--nui-run-lift");
       el.style.removeProperty("--nui-run-stretch");
       delete el.dataset.dragging;

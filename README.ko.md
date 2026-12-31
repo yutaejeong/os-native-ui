@@ -14,6 +14,8 @@
 [![types](https://img.shields.io/npm/types/os-native-ui)](https://www.typescriptlang.org/)
 ![runtime dependencies: 0](https://img.shields.io/badge/runtime_dependencies-0-brightgreen)
 
+**[컴포넌트](https://os-native-ui.vercel.app)** · **[데모](https://os-native-ui.vercel.app/demo)**
+
 [English](https://github.com/yutaejeong/os-native-ui/blob/main/README.md) · 한국어
 
 </div>
@@ -27,6 +29,8 @@
 - **런타임 의존성이 없습니다.** peer로 React 18 이상만 있으면 됩니다.
 
 ## 같은 코드, 네 디자인
+
+[데모 앱을 써 보세요](https://os-native-ui.vercel.app/demo). 무언가 바꾼 뒤 플랫폼을 바꾸면 내용은 그대로 남고 모습만 바뀝니다.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-screen-dark.webp">
@@ -377,6 +381,8 @@ mount();
 
 ## 컴포넌트
 
+모든 컴포넌트를 네 디자인으로 직접 써 보고 코드와 props까지 볼 수 있습니다: [os-native-ui.vercel.app](https://os-native-ui.vercel.app)
+
 | 컴포넌트 | iOS | macOS | Android | Windows |
 |---|---|---|---|---|
 | `Button` | 캡슐 버튼 | 둥근 사각형 버튼, 큰 것은 캡슐 | filled, tonal, outlined, text | accent, 기본, outline, subtle |
@@ -519,7 +525,8 @@ import "os-native-ui/ios.css";
 
 ```sh
 npm install
-npm run dev        # 컴포넌트 모아 보기
+npm run dev        # 개발용으로 모든 상태 모아 보기
+npm run dev:site   # 문서 사이트와 데모 앱
 npm test
 npm run typecheck
 npm run check:css  # CSS가 계약을 지키는지 검사
