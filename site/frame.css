@@ -1,0 +1,6 @@
+html, body, #app { block-size: 100%; margin: 0; }
+.frame { display: block; block-size: 100%; overflow: auto; background: var(--nui-color-bg); color: var(--nui-color-text); font: var(--nui-font-body-size) / var(--nui-font-body-line) var(--nui-font-family); }
+.frame-pad { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; padding: 20px; }
+/* 틀 안에서는 그 기기처럼: 휴대폰은 스크롤바가 자리를 차지하지 않는다 */
+.frame, .frame * { scrollbar-width: thin; }
+.frame:is([data-nui-design="ios"], [data-nui-design="android"]), .frame:is([data-nui-design="ios"], [data-nui-design="android"]) * { scrollbar-width: none; }

@@ -16,7 +16,9 @@
     "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["node", "vite/client"]
+    "resolveJsonModule": true,
+    "types": ["node", "vite/client"],
+    "paths": { "os-native-ui": ["./src/index.ts"] }
   },
-  "include": ["src", "tests", "tools", "demo", "*.config.ts"]
+  "include": ["src", "tests", "tools", "demo", "site", "*.config.ts"]
 }

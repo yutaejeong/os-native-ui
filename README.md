@@ -14,6 +14,8 @@
 [![types](https://img.shields.io/npm/types/os-native-ui)](https://www.typescriptlang.org/)
 ![runtime dependencies: 0](https://img.shields.io/badge/runtime_dependencies-0-brightgreen)
 
+**[Components](https://os-native-ui.vercel.app)** · **[Live demo](https://os-native-ui.vercel.app/demo)**
+
 English · [한국어](https://github.com/yutaejeong/os-native-ui/blob/main/README.ko.md)
 
 </div>
@@ -27,6 +29,8 @@ You write `<Switch>` once. An iPhone gets a Liquid Glass style switch, a Mac get
 - **No runtime dependencies.** Only React 18 or later as a peer, or [no React at all](#without-react-or-a-build-step).
 
 ## Same code, four designs
+
+[Try the demo app](https://os-native-ui.vercel.app/demo): change something in it, then switch the platform.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yutaejeong/os-native-ui/main/docs/assets/compare-screen-dark.webp">
@@ -377,6 +381,8 @@ Text you pass in is always escaped, in options and in `html`. Event handler attr
 
 ## Components
 
+See every component live in all four designs, with code and props, at [os-native-ui.vercel.app](https://os-native-ui.vercel.app).
+
 | Component | iOS | macOS | Android | Windows |
 |---|---|---|---|---|
 | `Button` | Capsule buttons | Rounded button, capsule when large | Filled, tonal, outlined, text | Accent, standard, outline, subtle |
@@ -519,7 +525,8 @@ This is an independent interpretation of public guidelines, not a port of the sy
 
 ```sh
 npm install
-npm run dev        # component gallery
+npm run dev        # every state of every component, for development
+npm run dev:site   # the documentation site and demo app
 npm test
 npm run typecheck
 npm run check:css  # CSS against the contract

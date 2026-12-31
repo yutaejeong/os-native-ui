@@ -104,6 +104,8 @@
   },
   "scripts": {
     "dev": "vite demo",
+    "dev:site": "vite site",
+    "build:site": "vite build site",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "build": "node tools/build.ts",
