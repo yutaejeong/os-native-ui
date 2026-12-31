@@ -1,6 +1,6 @@
 {
   "name": "os-native-ui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "One set of React components that looks native on iOS and macOS (Liquid Glass), Android (Material 3) and Windows (Fluent 2).",
   "keywords": [
     "react",
